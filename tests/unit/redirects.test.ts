@@ -24,6 +24,28 @@ describe("_redirects", () => {
     }
   }
 
+  // Short links said out loud in the "AI untuk Kerja" class. 302, so the
+  // targets can change for the next class without browsers caching the old one.
+  const KELAS_LINKS = [
+    { from: "/feedback", to: "https://forms.gle/3GtAJ9uj8XPxmCwW6" },
+    { from: "/alumni", to: "https://chat.whatsapp.com/G9rdl7Rq4BdDkDVOpook9y" },
+  ];
+  for (const link of KELAS_LINKS) {
+    // The "/" row catches a link typed with a slash at the end.
+    for (const from of [link.from, `${link.from}/`]) {
+      it(`sends ${from} to ${link.to} with a 302`, () => {
+        expect(rules).toContainEqual([from, link.to, "302"]);
+      });
+    }
+
+    it(`keeps ${link.from} free of any page or Pages Function`, () => {
+      const name = link.from.slice(1);
+      for (const file of [`src/pages/${name}.astro`, `src/pages/${name}/index.astro`, `functions/${name}.ts`, `functions/${name}`]) {
+        expect(existsSync(new URL(`../../${file}`, import.meta.url)), file).toBe(false);
+      }
+    });
+  }
+
   // Pitch codes are handled by Pages Functions; a _redirects rule would shadow them.
   it("leaves /p/<code> and /<lane>/<code> to the Pages Functions", () => {
     expect(rules.filter(([from]) => from!.includes(":code"))).toEqual([]);
