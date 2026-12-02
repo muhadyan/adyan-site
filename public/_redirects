@@ -6,3 +6,10 @@
 /b.  /?utm_source=threads&utm_medium=bio    302
 # /p/<code> and /<lane>/<code> pitch links are Pages Functions (functions/), because
 # _redirects left ":code" unreplaced in the query string on the live site.
+# Short links said out loud in the "AI untuk Kerja" class. 302, so the targets can
+# change for the next class. The "/" rows catch a link typed with a slash at the end.
+# Do not link to them from any page.
+/feedback   https://forms.gle/3GtAJ9uj8XPxmCwW6               302
+/feedback/  https://forms.gle/3GtAJ9uj8XPxmCwW6               302
+/alumni     https://chat.whatsapp.com/G9rdl7Rq4BdDkDVOpook9y  302
+/alumni/    https://chat.whatsapp.com/G9rdl7Rq4BdDkDVOpook9y  302
