@@ -29,6 +29,17 @@ test.describe("page /kelas/", () => {
     }
   });
 
+  test("says what people make in class between the hero subtitle and the chips, and only there", async ({ page }) => {
+    await openAt(page, OPEN);
+    const makes = page.getByText("Kamu bikin 3 hal pakai AI: laporan dari data pengeluaran berantakan, memo dari catatan rapat, dan satu tugas dari kerjaanmu sendiri.", { exact: true });
+    await expect(makes).toHaveCount(1);
+    await expect(makes).toBeVisible();
+    await expect(page.locator(".hero > .subtitle + p + .chips")).toBeVisible();
+    await expect(page.locator(".hero > .subtitle + p")).toHaveText(/^Kamu bikin 3 hal pakai AI: /);
+    const fontSize = (selector: string) => page.locator(selector).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(await fontSize(".hero > .subtitle + p")).toBeLessThan(await fontSize(".hero > .subtitle"));
+  });
+
   test("sets the page title and share preview", async ({ page }) => {
     await openAt(page, OPEN);
     const title = "AI untuk Kerja · Kelas gratis 12 Des";
@@ -49,7 +60,7 @@ test.describe("page /kelas/", () => {
       await expect(button).toHaveAttribute("href", KELAS.formUrl);
       await expect(button).toHaveAttribute("target", "_blank");
       await expect(button).toHaveAttribute("rel", "noopener");
-      await expect(button).toContainText("Daftar (5 menit)");
+      await expect(button).toContainText("Daftar (1 menit)");
     }
   });
 
