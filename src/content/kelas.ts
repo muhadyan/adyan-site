@@ -11,10 +11,11 @@ export const kelas = {
   hero: {
     title: "AI untuk Kerja",
     subtitle: "Kelas praktik 2 jam untuk orang non-IT.",
+    makes: "Kamu bikin 3 hal pakai AI: laporan dari data pengeluaran berantakan, memo dari catatan rapat, dan satu tugas dari kerjaanmu sendiri.",
     chips: ["Gratis", "10 kursi", "Sabtu, 12 Des 2026", "09.30-11.30 WIB", "Zoom"],
   },
   apply: {
-    cta: "Daftar (5 menit)",
+    cta: "Daftar (1 menit)",
     closeNote: "Pendaftaran tutup Selasa, 8 Des 2026, 23.59 WIB.",
     closed: "Pendaftaran sudah ditutup",
   },
@@ -42,7 +43,7 @@ export const kelas = {
   steps: {
     title: "Cara daftar",
     items: [
-      "Isi form (5 menit).",
+      "Isi form (1 menit).",
       "Aku pilih peserta pada Rabu 9 Des.",
       "Konfirmasi sebelum Kamis 10 Des jam 12.00 dan masuk grup WhatsApp.",
       "Ikut kelas Sabtu 12 Des.",

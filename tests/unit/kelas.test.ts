@@ -48,6 +48,19 @@ describe("kelas copy", () => {
     expect(kelas.hero.chips.join(" · ")).toBe("Gratis · 10 kursi · Sabtu, 12 Des 2026 · 09.30-11.30 WIB · Zoom");
   });
 
+  // Adyan (2026-12-03): the first phone screen says what people make in class.
+  it("says in the hero which 3 things people make in class", () => {
+    expect(kelas.hero.makes).toBe(
+      "Kamu bikin 3 hal pakai AI: laporan dari data pengeluaran berantakan, memo dari catatan rapat, dan satu tugas dari kerjaanmu sendiri.",
+    );
+  });
+
+  // Adyan (2026-12-03): the form is shorter now (8 required questions), so about 1 minute.
+  it("says the sign-up form takes 1 minute, on the buttons and in step 1", () => {
+    expect(kelas.apply.cta).toBe("Daftar (1 menit)");
+    expect(kelas.steps.items[0]).toBe("Isi form (1 menit).");
+  });
+
   it("lists the four sign-up steps", () => {
     expect(kelas.steps.items).toHaveLength(4);
   });
