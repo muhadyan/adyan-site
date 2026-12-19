@@ -147,8 +147,8 @@ export function rescueJsonLd(): string {
         serviceType: "Backend Engineering Rescue Sprint",
         offers: {
           "@type": "AggregateOffer",
-          minPrice: 500,
-          maxPrice: 750,
+          lowPrice: 500,
+          highPrice: 750,
           priceCurrency: "USD",
           offerCount: 2,
         },

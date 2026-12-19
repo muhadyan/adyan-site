@@ -6,7 +6,6 @@ export const SITE = {
   email: "madyanr@gmail.com",
   github: "https://github.com/muhadyan",
   linkedin: "https://www.linkedin.com/in/adyan-rohutomo",
-  cv: "/M_Adyan_Rohutomo_CV.pdf",
   // Umami website ID (self-hosted at stats.admos.id). Public by design: it ships in every page.
   umamiId: "27ab60d7-b40c-43fd-a291-79d167236aea",
   umamiSrc: "https://stats.admos.id/script.js",

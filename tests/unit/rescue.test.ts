@@ -26,14 +26,23 @@ describe("rescue page data", () => {
     const graph = JSON.parse(raw)["@graph"] as Node[];
     const service = graph.find((n) => n["@type"] === "Service");
     expect(service?.url).toBe(`https://adyan.admos.id${RESCUE_META.path}`);
-    expect(service?.offers).toMatchObject({ minPrice: 500, maxPrice: 750, priceCurrency: "USD" });
+    expect(service?.offers).toMatchObject({
+      "@type": "AggregateOffer",
+      lowPrice: 500,
+      highPrice: 750,
+      priceCurrency: "USD",
+      offerCount: 2,
+    });
+    expect(service?.offers).not.toHaveProperty("minPrice");
+    expect(service?.offers).not.toHaveProperty("maxPrice");
   });
 
-  it("does not reference adyan.jpg (XMP Google AI metadata) in rescue templates", () => {
+  it("does not reference adyan.jpg (XMP Google AI metadata) or the removed CV PDF in rescue templates", () => {
     const pageSrc = readFileSync(new URL("../../src/pages/en/rescue.astro", import.meta.url), "utf8");
     const ogSrc = readFileSync(new URL("../../src/pages/og/rescue.astro", import.meta.url), "utf8");
     expect(pageSrc).not.toContain("adyan.jpg");
     expect(ogSrc).not.toContain("adyan.jpg");
+    expect(pageSrc).not.toContain("M_Adyan_Rohutomo_CV.pdf");
     expect(pageSrc).not.toContain(BUSINESS.phone);
   });
 });

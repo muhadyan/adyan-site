@@ -465,7 +465,6 @@ export const id: Copy = {
     visit: "Datang langsung (janjian dulu via WhatsApp)",
     hours: "Senin sampai Sabtu, 09.00 sampai 17.00",
     map: "Lokasi Admos ERP di Google Maps",
-    cv: "Unduh CV (PDF, bahasa Inggris)",
     github: "GitHub",
     linkedin: "LinkedIn",
   },

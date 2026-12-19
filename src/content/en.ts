@@ -465,7 +465,6 @@ export const en: Copy = {
     visit: "Visit in person (book on WhatsApp first)",
     hours: "Monday to Saturday, 09:00 to 17:00",
     map: "Admos ERP location on Google Maps",
-    cv: "Download CV (PDF)",
     github: "GitHub",
     linkedin: "LinkedIn",
   },

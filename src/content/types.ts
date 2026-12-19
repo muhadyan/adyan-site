@@ -105,7 +105,6 @@ export type Copy = {
     visit: string;
     hours: string;
     map: string;
-    cv: string;
     github: string;
     linkedin: string;
   };

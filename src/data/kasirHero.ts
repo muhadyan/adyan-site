@@ -29,7 +29,7 @@ export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
   id: {
     ready: {
       badge: "Siap pakai",
-      title: "Coba Admos Laris",
+      title: "Admos Laris",
       body: "Gratis 100 pesanan lunas pertama/bulan, lalu Rp100/pesanan (biaya QRIS 0,70% dari penyedia tetap berlaku).",
       cta: "Coba Admos Laris",
     },
@@ -44,7 +44,7 @@ export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
   en: {
     ready: {
       badge: "Ready to use",
-      title: "Try Admos Laris",
+      title: "Admos Laris",
       body: "Free for the first 100 paid orders/month, then Rp100/order (QRIS 0.70% payment-provider fee always applies).",
       cta: "Try Admos Laris",
     },

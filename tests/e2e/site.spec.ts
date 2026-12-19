@@ -59,13 +59,9 @@ for (const p of PAGES) {
       if (p.lane !== "home") expect(text).toMatch(p.lane === "kasir" ? /kasir|POS/ : new RegExp(p.lane === "website" ? "website" : "pembukuan|bookkeeping"));
     });
 
-    // Umami sends same-tab links with location.href, which drops "download",
-    // so the CV link opens in a new tab to keep the download working.
-    test("tracks CV downloads without breaking the download", async ({ page }) => {
-      const cv = page.locator(`a[href="${SITE.cv}"]`);
-      await expect(cv).toHaveAttribute("data-umami-event", "cv-download");
-      await expect(cv).toHaveAttribute("target", "_blank");
-      await expect(cv).toHaveAttribute("download", "");
+    // Unredacted CV PDF was removed from public/ to prevent NDA/metric leaks.
+    test("does not link to the removed CV PDF", async ({ page }) => {
+      await expect(page.locator('a[href*="M_Adyan_Rohutomo_CV.pdf"]')).toHaveCount(0);
     });
 
     test("switches language with the toggle", async ({ page }) => {
@@ -220,11 +216,22 @@ test("unknown paths return a styled 404 page", async ({ page }) => {
   await expect(page.locator('a[href="/"]')).toBeVisible();
 });
 
+test("removed CV PDF is not served or linked anywhere", async ({ page, request }) => {
+  const response = await request.get("/M_Adyan_Rohutomo_CV.pdf");
+  expect(response.status()).toBe(404);
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="M_Adyan_Rohutomo_CV"]'), path).toHaveCount(0);
+  }
+});
+
 test("/kasir/ hero shows both Admos Laris and custom build paths with captioned mockups", async ({ page }) => {
   await page.goto("/kasir/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Kasir HP & stok");
+  await expect(page.locator(".path-ready h2")).toHaveText("Admos Laris");
   const laris = page.locator('a[data-umami-event="laris-click"]');
   await expect(laris).toHaveAttribute("href", "https://laris.admos.id");
+  await expect(laris).toHaveText("Coba Admos Laris");
   await expect(laris).toHaveAttribute("data-umami-event-lane", "kasir");
   await expect(page.locator(".hero .cta .button")).toHaveAttribute("data-umami-event-lane", "kasir");
   await expect(page.locator(".hero figcaption")).toBeVisible();
@@ -257,7 +264,12 @@ test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, and no h
   await expect(page.getByRole("article", { name: /Tier 1/ })).toContainText("$500");
   await expect(page.getByRole("article", { name: /Tier 2/ })).toContainText("$750");
   const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(jsonLd).toContain('"@type":"AggregateOffer"');
+  expect(jsonLd).toContain('"lowPrice":500');
+  expect(jsonLd).toContain('"highPrice":750');
   expect(jsonLd).toContain('"priceCurrency":"USD"');
+  expect(jsonLd).not.toContain('"minPrice"');
+  expect(jsonLd).not.toContain('"maxPrice"');
   expect(jsonLd).not.toContain("6285717913273");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
