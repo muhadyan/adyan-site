@@ -3,6 +3,9 @@ import { id } from "../../src/content/id";
 import { en } from "../../src/content/en";
 import { WORK } from "../../src/data/work";
 import { OFFERS, RENEWAL, rupiah } from "../../src/data/offers";
+import { KASIR_HERO, LARIS_PRICING } from "../../src/data/kasirHero";
+import { QUICK_START } from "../../src/data/quickstart";
+import { RESCUE_FAQ, RESCUE_META, RESCUE_STEPS, RESCUE_TIERS, RESCUE_TRACK_RECORD } from "../../src/data/rescue";
 
 /** Collects "path:type" pairs so two copy trees can be compared by shape. */
 function shape(value: unknown, path = ""): string[] {
@@ -193,7 +196,7 @@ describe("prices", () => {
       [...Object.values(OFFERS).map((o) => o.from), ...Object.values(RENEWAL)].flatMap((n) => [
         rupiah(n, locale),
         rupiah(n, locale, true),
-      ]),
+      ]).concat([`Rp${LARIS_PRICING.perOrder}`]),
     );
 
   // A price typed by hand could drift from OFFERS, the JSON-LD and Maps.
@@ -239,9 +242,18 @@ describe("testimonial", () => {
 });
 
 describe("work data", () => {
-  const slugs = [...id.products.items.map((p) => p.slug), ...id.clients.featured.map((c) => c.slug)];
+  const ANONYMIZED = new Set(["trading-card-platform"]);
+  const slugs = [...id.products.items.map((p) => p.slug), ...id.clients.featured.map((c) => c.slug)].filter(
+    (slug) => !ANONYMIZED.has(slug),
+  );
 
-  it("has a live https url and a screenshot for every project and client", () => {
+  it("keeps anonymized clients out of WORK", () => {
+    for (const slug of ANONYMIZED) {
+      expect(WORK[slug], slug).toBeUndefined();
+    }
+  });
+
+  it("has a live https url and a screenshot for every project and public client", () => {
     for (const slug of slugs) {
       const work = WORK[slug];
       expect(work, slug).toBeDefined();
@@ -264,5 +276,44 @@ describe("work data", () => {
         expect(shot.alt.en.trim(), slug).not.toBe("");
       }
     }
+  });
+});
+
+describe("privacy and copy compliance", () => {
+  const BANNED = [
+    /\u2014/,
+    /search[\s-]?array/i,
+    /sera creative studio/i,
+    /46k users/i,
+    /46 ribu pengguna/i,
+    /gmv\s*\+11%/i,
+    /gmv per (visitor|pengunjung)/i,
+    /promo page to order/i,
+    /halaman promo ke order/i,
+    /pre-launch,\s*piloting/i,
+    /pra-rilis/i,
+    /p95 under 90/i,
+    /-99% server errors/i,
+    /jurnal otomatis/i,
+    /automatic journal entries/i,
+  ];
+
+  it("contains zero em dashes, NDA leaks, or banned claims across all site copy", () => {
+    const all = [id, en, KASIR_HERO, QUICK_START, RESCUE_META, RESCUE_TIERS, RESCUE_TRACK_RECORD, RESCUE_STEPS, RESCUE_FAQ];
+    const text = all.flatMap(strings).join("\n");
+    for (const pattern of BANNED) {
+      expect(text, String(pattern)).not.toMatch(pattern);
+    }
+  });
+
+  it("clarifies Plugo storefront setup for Ummu Alfatih", () => {
+    expect(id.showcase.body).toContain("Toko online (Plugo) aku bantu siapkan");
+    expect(en.showcase.body).toContain("I helped set up their Plugo online shop");
+  });
+
+  it("states live Admos Laris fee line without merchant or order counts", () => {
+    expect(en.products.items.find((p) => p.slug === "admos-laris")?.status).toBe(
+      "Live. Free for the first 100 paid orders/month, then Rp100/order (QRIS 0.70% payment-provider fee always applies).",
+    );
   });
 });

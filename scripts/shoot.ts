@@ -14,7 +14,6 @@ const SHOTS: Shot[] = [
   { name: "ummu-alfatih", url: "https://ummualfatih.id/products" },
   { name: "ummu-alfatih-mobile", url: "https://ummualfatih.id/", phone: true, dismiss: "Tutup" },
   { name: "ummu-alfatih-produk-mobile", url: "https://ummualfatih.id/products/916417/nara-outer-stripe", phone: true },
-  { name: "search-array", url: "https://search-array.com/" },
   { name: "katalis", url: "https://katalis.ai/" },
   { name: "wateriq", url: "https://wateriq.solarchapter.com/" },
   { name: "tokopedia-promo", url: "https://www.tokopedia.com/promo" },

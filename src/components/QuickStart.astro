@@ -1,0 +1,182 @@
+---
+import { waLink } from "../config";
+import { AUTOMATION_WA_MESSAGE, QUICK_START } from "../data/quickstart";
+import WaIcon from "./WaIcon.astro";
+
+interface Props {
+  heading: string;
+}
+
+const { heading } = Astro.props;
+---
+
+<section class="section quickstart" aria-labelledby="quickstart-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="quickstart-title">{heading}</h2>
+      <p>{QUICK_START.subline}</p>
+    </div>
+    <ul class="grid">
+      {
+        QUICK_START.items.map((item) => (
+          <li class:list={["card", { highlight: item.kind === "wa" }]}>
+            <div class="top">
+              <h3>{item.title}</h3>
+              <p class="price">
+                <span class="total">{item.price}</span>
+                <span class="note">{item.note}</span>
+              </p>
+            </div>
+            <p class="body">{item.body}</p>
+            {item.kind === "wa" ? (
+              <a
+                class="cta-link wa"
+                href={waLink(AUTOMATION_WA_MESSAGE)}
+                rel="noopener"
+                target="_blank"
+                data-umami-event="wa-click"
+                data-umami-event-spot="quickstart"
+                data-umami-event-lane="otomasi"
+              >
+                <WaIcon />
+                {item.cta}
+              </a>
+            ) : (
+              <a
+                class="cta-link"
+                href={item.href}
+                rel="noopener"
+                target="_blank"
+                data-umami-event="quickstart-click"
+                data-umami-event-item={item.id}
+              >
+                {item.cta}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .quickstart .section-head {
+    margin-bottom: clamp(20px, 3vw, 32px);
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 720px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    padding: 18px 18px 20px;
+    background: var(--slip);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+
+  .card.highlight {
+    border-color: var(--ledger);
+  }
+
+  .top {
+    display: grid;
+    gap: 8px;
+  }
+
+  h3 {
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+    font-variation-settings: "wdth" 112;
+  }
+
+  .price {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+  }
+
+  .price .total {
+    font-size: 1.1875rem;
+  }
+
+  .note {
+    font-size: 0.78125rem;
+    color: var(--ink-soft);
+  }
+
+  .body {
+    flex: 1;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    margin-top: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .cta-link.wa {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    background: var(--ledger);
+    color: #fff;
+    text-decoration: none;
+    transition:
+      background-color 120ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  .cta-link.wa:active {
+    background: var(--ledger-deep);
+    color: #fff;
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cta-link.wa:hover {
+      background: var(--ledger-deep);
+      color: #fff;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-link.wa:active {
+      transform: none;
+    }
+  }
+
+  .cta-link.wa :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+</style>

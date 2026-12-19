@@ -107,10 +107,10 @@ export const en: Copy = {
           cta: "See the POS package",
         },
         hero: {
-          title: "A POS and stock system that follows how your shop sells.",
-          lede: "POS on a phone or tablet, stock drops with every sale, and the daily report is ready on its own.",
+          title: "Phone POS & stock for fashion shops and bazaars.",
+          lede: "Scan QR labels per variant, stock drops when paid, and cash sales keep working when the venue network drops (QRIS needs a connection).",
           scope: "for 1 outlet, cashier + admin accounts",
-          ctaNote: "Send a photo of a receipt or your stock spreadsheet, and I’ll reply with an estimated cost and timeline.",
+          ctaNote: "Tell me your shop type and outlet count first, no need to send files yet.",
         },
         packages: [
           {
@@ -164,17 +164,17 @@ export const en: Copy = {
         meta: {
           title: "Bookkeeping & ERP Systems from Rp10 million | Adyan Rohutomo · Admos ERP",
           description:
-            "Bookkeeping straight from transactions: journal, profit and loss, balance sheet, cash flow. From Rp10 million for 1-3 branches. Finance, HR & GA ERP by module from Rp25 million. Yogyakarta.",
+            "Bookkeeping with AI-drafted journal entries from receipts and transactions: profit and loss, balance sheet, cash flow. From Rp10 million for 1-3 branches. Finance, HR & GA ERP by module from Rp25 million. Yogyakarta.",
         },
         wa: "Hi Adyan, I saw the bookkeeping package on adyan.admos.id. My business: ... Number of branches: ...",
         card: {
           title: "Bookkeeping & ERP",
-          body: "Automatic journal entries from transactions up to profit and loss and the balance sheet. ERP by module for Finance, HR and GA.",
+          body: "AI drafts journal entries from receipts and transactions; you review and approve before they post, up to profit and loss and the balance sheet. ERP by module for Finance, HR and GA.",
           cta: "See the bookkeeping package",
         },
         hero: {
-          title: "Financial reports that build themselves from your sales.",
-          lede: "Journal, profit and loss, balance sheet and cash flow, done automatically. ERP for Finance, HR and GA, module by module.",
+          title: "Bookkeeping with journal drafts you approve.",
+          lede: "AI drafts journal entries from receipts and transactions; you approve them. ERP for Finance, HR and GA, module by module.",
           scope: "for 1-3 branches, opening data imported from Excel",
           ctaNote: "Send a sample report or the spreadsheet you use now, and I’ll reply with an estimated cost and timeline.",
         },
@@ -183,7 +183,7 @@ export const en: Copy = {
             offer: "pembukuan",
             title: "Bookkeeping package",
             lines: [
-              "Automatic journal entries from transactions",
+              "AI drafts journal entries from receipts and transactions; you approve",
               "Profit and loss, balance sheet, cash flow",
               "1-3 branches",
               "Opening data imported from Excel",
@@ -255,7 +255,7 @@ export const en: Copy = {
   },
   proof: [
     { value: "5+", label: "years in Finance, HR and GA" },
-    { value: "2023–2025", label: "software engineer at Tokopedia" },
+    { value: "2023-2025", label: "software engineer at Tokopedia" },
     { value: "3", label: "systems running at Ummu Alfatih since 2025" },
     { value: "90 days", label: "bug warranty on every package" },
   ],
@@ -273,7 +273,7 @@ export const en: Copy = {
         summary:
           "Journal, chart of accounts, assets and financial reports in one place. Snap a receipt, AI drafts the journal entry, you approve it.",
         points: [
-          "5 automatic reports: profit and loss, balance sheet, cash flow, general ledger, trial balance",
+          "5 financial reports once saved: profit and loss, balance sheet, cash flow, general ledger, trial balance",
           "Subscriptions paid by QRIS and 14 other methods (Duitku)",
           "3,500+ automated tests keep the numbers right",
         ],
@@ -291,7 +291,8 @@ export const en: Copy = {
           "Balances kept as a ledger that cannot be silently edited",
           "One Admos account with Admos Accounting. Laris sales go straight into the books, if the business also uses Accounting",
         ],
-        status: "Pre-launch, piloting with the first merchant",
+        status:
+          "Live. Free for the first 100 paid orders/month, then Rp100/order (QRIS 0.70% payment-provider fee always applies).",
         stack: ["Go", "PostgreSQL", "Next.js PWA", "QRIS"],
       },
       {
@@ -312,14 +313,14 @@ export const en: Copy = {
   },
   showcase: {
     title: "Ummu Alfatih: online shop, bookkeeping and bazaar till",
-    body: "A muslimah fashion brand from Yogyakarta. I set up their online shop, their books run on Admos Accounting, and their bazaar till is piloting Admos Laris.",
+    body: "A muslimah fashion brand from Yogyakarta. I helped set up their Plugo online shop, their books run on Admos Accounting, and their bazaar till is piloting Admos Laris.",
     visit: "See the shop",
     testimonial: {
       quote:
         "We used to record bazaar sales and stock by hand, and the recap took ages. Now our online shop, bookkeeping and bazaar till are connected, so we see the reports much sooner. Mas Adyan is also quick to help when something comes up.",
       by: "Ummu Alfatih, muslimah fashion brand, Yogyakarta (translated from Indonesian)",
     },
-    workedAt: "Worked at: Tokopedia, Search Array (Sera Creative Studio), Katalis AI, Solarchapter, Refactory.",
+    workedAt: "Worked at: Tokopedia, Katalis AI, Solarchapter, Refactory.",
   },
   clients: {
     title: "Clients and employers",
@@ -333,22 +334,23 @@ export const en: Copy = {
         role: "Online shop and business systems",
         period: "2025 to now",
         summary:
-          "A Muslim womenswear brand from Yogyakarta. I set up their online shop, their books run on Admos Accounting, and their bazaar stand is piloting Admos Laris.",
+          "A Muslim womenswear brand from Yogyakarta. I helped set up their Plugo online shop, their books run on Admos Accounting, and their bazaar stand is piloting Admos Laris.",
         figures: [
           { value: "3", label: "systems: online shop, books, bazaar till" },
           { value: "2025 →", label: "still running today" },
         ],
       },
       {
-        slug: "search-array",
-        name: "Search Array",
-        role: "Senior Backend Engineer, Sera Creative Studio",
+        slug: "trading-card-platform",
+        name: "Japanese trading-card search platform",
+        role: "Senior Backend Engineer",
         period: "2025 to now",
         summary:
-          "A Japanese trading-card platform with 46K users and 20M requests a month. I rewrote its backend from Laravel to Go.",
+          "Core search API rewritten from Laravel to Go (20M+ req/month, 2.77M peak day). Same 16 GB box cut latency from ~80ms to ~16ms avg (~200ms to ~55ms p95); downsized to 2 vCPU / 4 GB at ~$40/mo (-75% from ~$159/mo) with ~92ms daily p95.",
         figures: [
-          { value: "−80%", label: "response time" },
-          { value: "−75%", label: "server cost" },
+          { value: "~80ms → ~16ms", label: "avg latency (16 GB box)" },
+          { value: "~$159 → ~$40", label: "monthly server cost (-75%)" },
+          { value: "~92ms", label: "daily p95 (2 vCPU / 4 GB)" },
         ],
       },
       {
@@ -356,11 +358,10 @@ export const en: Copy = {
         name: "Tokopedia",
         role: "Software Engineer, Backend (Promotion)",
         period: "2023 to 2025",
-        summary: "Joined Tokopedia's promotion system with TikTok Shop, including free-shipping vouchers.",
+        summary: "Promotion backend integration with TikTok Shop, including vouchers and free-shipping rules.",
         figures: [
-          { value: "+11%", label: "GMV" },
-          { value: "+9.6%", label: "GMV per visitor" },
-          { value: "+11.3%", label: "promo page to order" },
+          { value: "2023-2025", label: "Promotion backend" },
+          { value: "ex Tokopedia", label: "TikTok Shop integration" },
         ],
       },
       {
@@ -464,7 +465,6 @@ export const en: Copy = {
     visit: "Visit in person (book on WhatsApp first)",
     hours: "Monday to Saturday, 09:00 to 17:00",
     map: "Admos ERP location on Google Maps",
-    cv: "Download CV (PDF)",
     github: "GitHub",
     linkedin: "LinkedIn",
   },

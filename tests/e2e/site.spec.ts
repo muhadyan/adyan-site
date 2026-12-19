@@ -37,7 +37,7 @@ for (const p of PAGES) {
 
     test("tracks every WhatsApp button click with its spot and lane", async ({ page }) => {
       const spots = await page
-        .locator('a[href^="https://wa.me/"]')
+        .locator('a[href^="https://wa.me/"]:not([data-umami-event-spot="quickstart"])')
         .evaluateAll((els) =>
           els.map((e) => [
             e.getAttribute("data-umami-event"),
@@ -52,20 +52,16 @@ for (const p of PAGES) {
 
     test("prefills the same WhatsApp message on every button of the page", async ({ page }) => {
       const hrefs = await page
-        .locator('a[href^="https://wa.me/"]')
+        .locator('a[href^="https://wa.me/"]:not([data-umami-event-spot="quickstart"])')
         .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
       expect(new Set(hrefs).size).toBe(1);
       const text = new URL(hrefs[0]!).searchParams.get("text") ?? "";
       if (p.lane !== "home") expect(text).toMatch(p.lane === "kasir" ? /kasir|POS/ : new RegExp(p.lane === "website" ? "website" : "pembukuan|bookkeeping"));
     });
 
-    // Umami sends same-tab links with location.href, which drops "download",
-    // so the CV link opens in a new tab to keep the download working.
-    test("tracks CV downloads without breaking the download", async ({ page }) => {
-      const cv = page.locator(`a[href="${SITE.cv}"]`);
-      await expect(cv).toHaveAttribute("data-umami-event", "cv-download");
-      await expect(cv).toHaveAttribute("target", "_blank");
-      await expect(cv).toHaveAttribute("download", "");
+    // Unredacted CV PDF was removed from public/ to prevent NDA/metric leaks.
+    test("does not link to the removed CV PDF", async ({ page }) => {
+      await expect(page.locator('a[href*="M_Adyan_Rohutomo_CV.pdf"]')).toHaveCount(0);
     });
 
     test("switches language with the toggle", async ({ page }) => {
@@ -207,8 +203,105 @@ test("privacy page names the TikTok scopes", async ({ page }) => {
 test("removed /kelas/ page is not served or linked", async ({ page, request }) => {
   const response = await request.get("/kelas/");
   expect(response.status()).toBe(404);
-  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/privacy/", "/terms/"]) {
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/", "/privacy/", "/terms/"]) {
     await page.goto(path);
     await expect(page.locator('a[href*="kelas"]'), path).toHaveCount(0);
+  }
+});
+
+test("unknown paths return a styled 404 page", async ({ page }) => {
+  const res = await page.goto("/this-page-does-not-exist/");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("tidak ditemukan");
+  await expect(page.locator('a[href="/"]')).toBeVisible();
+});
+
+test("removed CV PDF is not served or linked anywhere", async ({ page, request }) => {
+  const response = await request.get("/M_Adyan_Rohutomo_CV.pdf");
+  expect(response.status()).toBe(404);
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="M_Adyan_Rohutomo_CV"]'), path).toHaveCount(0);
+  }
+});
+
+test("/kasir/ hero shows both Admos Laris and custom build paths with captioned mockups", async ({ page }) => {
+  await page.goto("/kasir/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Kasir HP & stok");
+  await expect(page.locator(".path-ready h2")).toHaveText("Admos Laris");
+  const laris = page.locator('a[data-umami-event="laris-click"]');
+  await expect(laris).toHaveAttribute("href", "https://laris.admos.id");
+  await expect(laris).toHaveText("Coba Admos Laris");
+  await expect(laris).toHaveAttribute("data-umami-event-lane", "kasir");
+  await expect(page.locator(".hero .cta .button")).toHaveAttribute("data-umami-event-lane", "kasir");
+  await expect(page.locator(".hero figcaption")).toBeVisible();
+  await expect(page.locator(".hero figcaption")).toContainText("Tampilan Admos Laris di HP (contoh data).");
+});
+
+test("/ and /pembukuan/ show the ID SME quick-start callout with otomasi WA tracking", async ({ page }) => {
+  for (const path of ["/", "/pembukuan/"]) {
+    await page.goto(path);
+    await expect(page.locator(".quickstart")).toContainText("Rp 1.250.000");
+    await expect(page.locator(".quickstart")).toContainText("Rp 1.000.000");
+    await expect(page.locator(".quickstart")).toContainText("Rp 1.999.000");
+    const wa = page.locator('a[data-umami-event-spot="quickstart"]');
+    await expect(wa).toHaveAttribute("data-umami-event-lane", "otomasi");
+    await expect(wa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/${SITE.whatsapp}\\?text=`));
+  }
+});
+
+test("/en/ links subtly to /en/rescue/ while / does not", async ({ page }) => {
+  await page.goto("/en/");
+  await expect(page.locator('a[href="/en/rescue/"]')).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator('a[href="/en/rescue/"]')).toHaveCount(0);
+});
+
+test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, and no horizontal overflow", async ({ page }) => {
+  await page.goto("/en/rescue/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("48 hours");
+  await expect(page.getByRole("article", { name: /Tier 1/ })).toContainText("$500");
+  await expect(page.getByRole("article", { name: /Tier 2/ })).toContainText("$750");
+  const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(jsonLd).toContain('"@type":"AggregateOffer"');
+  expect(jsonLd).toContain('"lowPrice":500');
+  expect(jsonLd).toContain('"highPrice":750');
+  expect(jsonLd).toContain('"priceCurrency":"USD"');
+  expect(jsonLd).not.toContain('"minPrice"');
+  expect(jsonLd).not.toContain('"maxPrice"');
+  expect(jsonLd).not.toContain("6285717913273");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  const heroWa = page.locator('.hero a[href^="https://wa.me/"]');
+  await expect(heroWa).toHaveAttribute("data-umami-event-lane", "rescue");
+  await expect(heroWa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/${SITE.whatsapp}\\?text=`));
+});
+
+test("rendered pages contain zero em dashes and zero banned privacy strings", async ({ page }) => {
+  const banned = [
+    "\u2014",
+    "Search Array",
+    "Sera Creative Studio",
+    "search-array.com",
+    "46K users",
+    "GMV +11%",
+    "GMV per visitor",
+    "promo page to order",
+    "Pre-launch, piloting",
+    "p95 under 90",
+    "-99% server errors",
+  ];
+  for (const path of ["/", "/en/", "/kasir/", "/pembukuan/", "/en/rescue/"]) {
+    await page.goto(path);
+    const body = await page.evaluate(() => document.body.innerText);
+    for (const term of banned) {
+      expect(body, `${path}: ${term}`).not.toContain(term);
+    }
+    if (path !== "/en/rescue/") {
+      expect(body, `${path}: Pre-launch`).not.toContain("Pre-launch");
+    }
   }
 });

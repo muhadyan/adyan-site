@@ -1,0 +1,100 @@
+---
+import "../styles/global.css";
+import { SITE } from "../config";
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f2f4ef" />
+    <title>Halaman tidak ditemukan (404) | {SITE.name}</title>
+    <meta name="description" content="Halaman yang kamu cari tidak tersedia." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="not-found wrap">
+      <p class="code num">404</p>
+      <h1>Halaman tidak ditemukan</h1>
+      <p class="lede">
+        Tautan yang kamu buka sudah dipindahkan atau tidak tersedia. / This page does not exist or has moved.
+      </p>
+      <div class="actions">
+        <a class="button" href="/">Ke beranda (ID)</a>
+        <a class="button ghost" href="/en/">English home</a>
+      </div>
+      <nav aria-label="Layanan">
+        <ul class="links">
+          <li><a href="/website/">Website usaha</a></li>
+          <li><a href="/kasir/">Kasir & stok</a></li>
+          <li><a href="/pembukuan/">Pembukuan & ERP</a></li>
+          <li><a href="/en/rescue/">48-Hour Backend Rescue (EN)</a></li>
+        </ul>
+      </nav>
+    </main>
+  </body>
+</html>
+
+<style>
+  .not-found {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: 16px;
+    min-height: 100svh;
+    padding-block: 64px;
+  }
+
+  .code {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--ledger-tint);
+    color: var(--ledger-deep);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    font-variation-settings: "wdth" 122;
+  }
+
+  .lede {
+    max-width: 36rem;
+    color: var(--ink-soft);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .button.ghost {
+    background: transparent;
+    color: var(--ledger);
+    border: 1px solid var(--ledger);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .button.ghost:hover {
+      background: var(--ledger-tint);
+      color: var(--ledger-deep);
+    }
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 12px;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+</style>

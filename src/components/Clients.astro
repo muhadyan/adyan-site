@@ -23,10 +23,10 @@ const { clients, locale, skip = [] } = Astro.props;
     <ul class="list">
       {
         clients.featured.filter((c) => !skip.includes(c.slug)).map((client) => {
-          const work = WORK[client.slug]!;
-          const shot = work.shots[0];
+          const work = WORK[client.slug];
+          const shot = work?.shots[0];
           return (
-            <li class="row">
+            <li class:list={["row", { "no-shot": !shot }]}>
               <div class="who">
                 <h3>{client.name}</h3>
                 <p class="role">{client.role}</p>
@@ -35,10 +35,12 @@ const { clients, locale, skip = [] } = Astro.props;
               <div class="what">
                 <p>{client.summary}</p>
                 <Figures figures={client.figures} />
-                <a href={work.url} rel="noopener" target="_blank">
-                  {clients.visit}
-                  <span class="visually-hidden">: {client.name}</span>
-                </a>
+                {work && (
+                  <a href={work.url} rel="noopener" target="_blank">
+                    {clients.visit}
+                    <span class="visually-hidden">: {client.name}</span>
+                  </a>
+                )}
               </div>
               {shot && (
                 <figure class="shot">
@@ -89,6 +91,10 @@ const { clients, locale, skip = [] } = Astro.props;
     .row {
       grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3.2fr);
       gap: 40px;
+    }
+
+    .row.no-shot .what {
+      grid-column: 2 / -1;
     }
   }
 
