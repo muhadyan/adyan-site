@@ -203,3 +203,12 @@ test("privacy page names the TikTok scopes", async ({ page }) => {
   await page.goto("/privacy/");
   await expect(page.getByText(/video\.upload/).first()).toBeVisible();
 });
+
+test("removed /kelas/ page is not served or linked", async ({ page, request }) => {
+  const response = await request.get("/kelas/");
+  expect(response.status()).toBe(404);
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/privacy/", "/terms/"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="kelas"]'), path).toHaveCount(0);
+  }
+});
