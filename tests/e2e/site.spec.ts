@@ -275,6 +275,34 @@ test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, and no h
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+  const heroContra = page.locator('.hero a[data-umami-event="contra-click"]');
+  await expect(heroContra).toHaveAttribute("href", "https://contra.com/m_adyan_rohutomo_jrf7e1cm");
+  await expect(heroContra).toHaveAttribute("target", "_blank");
+  await expect(heroContra).toHaveAttribute("rel", /noopener/);
+  await expect(heroContra).toHaveAttribute("data-umami-event-spot", "hero");
+  await expect(heroContra).toHaveAttribute("data-umami-event-lane", "rescue");
+  const tier1Contra = page.getByRole("article", { name: /Tier 1/ }).locator('a[data-umami-event="contra-click"]');
+  await expect(tier1Contra).toHaveAttribute(
+    "href",
+    "https://contra.com/s/36LWrXOk-48-hour-ai-app-and-postgres-rls-production-rescue",
+  );
+  await expect(tier1Contra).toHaveAttribute("target", "_blank");
+  await expect(tier1Contra).toHaveAttribute("rel", /noopener/);
+  await expect(tier1Contra).toHaveAttribute("data-umami-event-spot", "tier-1");
+  await expect(tier1Contra).toHaveAttribute("data-umami-event-lane", "rescue");
+  const tier2Contra = page.getByRole("article", { name: /Tier 2/ }).locator('a[data-umami-event="contra-click"]');
+  await expect(tier2Contra).toHaveAttribute(
+    "href",
+    "https://contra.com/s/rq72UcmX-48-hour-backend-latency-and-aws-cost-rescue",
+  );
+  await expect(tier2Contra).toHaveAttribute("target", "_blank");
+  await expect(tier2Contra).toHaveAttribute("rel", /noopener/);
+  await expect(tier2Contra).toHaveAttribute("data-umami-event-spot", "tier-2");
+  await expect(tier2Contra).toHaveAttribute("data-umami-event-lane", "rescue");
+  await expect(page.locator('a[href*="RM6OEPYk"]')).toHaveCount(0);
+  const heroMailto = page.locator('.hero a[data-umami-event="email-click"]');
+  await expect(heroMailto).toHaveAttribute("href", new RegExp(`^mailto:${SITE.email.replace(".", "\\.")}\\?`));
+  await expect(heroMailto).toHaveAttribute("data-umami-event-lane", "rescue");
   const heroWa = page.locator('.hero a[href^="https://wa.me/"]');
   await expect(heroWa).toHaveAttribute("data-umami-event-lane", "rescue");
   await expect(heroWa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/${SITE.whatsapp}\\?text=`));
