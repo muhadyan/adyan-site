@@ -1,7 +1,7 @@
 import { SITE } from "../config";
 
-/** Replace with Adyan's public Contra profile URL once created. Null avoids shipping a dead link. */
-export const CONTRA_URL: string | null = null;
+/** Public Contra profile URL (Free 0% freelancer fee tier). */
+export const CONTRA_URL: string = "https://contra.com/m_adyan_rohutomo_jrf7e1cm";
 
 export const RESCUE_MAILTO =
   `mailto:${SITE.email}` +
@@ -26,6 +26,7 @@ export const RESCUE_TIERS = [
     price: "$500",
     title: "Diagnosis + Priority Fix",
     duration: "48 Hours",
+    contraUrl: "https://contra.com/s/36LWrXOk-48-hour-ai-app-and-postgres-rls-production-rescue",
     fit: "One concrete production bug, slow endpoint/query, runaway AWS cost driver, or critical auth/data-leak review on an AI-built app.",
     deliverables: [
       "Root-cause write-up",
@@ -40,6 +41,7 @@ export const RESCUE_TIERS = [
     price: "$750",
     title: "Deep Rescue + Hardening Sprint",
     duration: "48 Hours",
+    contraUrl: "https://contra.com/s/rq72UcmX-48-hour-backend-latency-and-aws-cost-rescue",
     fit: "Multi-tenant PostgreSQL RLS audit & policy migration, Laravel/Node-to-Go hotspot extraction plan + first fix PR, or full pre-launch hardening checklist (rate limits, input validation, idempotency, CI test guards).",
     deliverables: [
       "Everything in Tier 1",

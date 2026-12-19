@@ -104,9 +104,10 @@ const jsonLd = rescueJsonLd();
               <a
                 class="button"
                 href={CONTRA_URL}
-                rel="noopener"
+                rel="noopener noreferrer"
                 target="_blank"
                 data-umami-event="contra-click"
+                data-umami-event-spot="hero"
                 data-umami-event-lane="rescue"
               >
                 Book via Contra (0% client setup hassle)
@@ -210,6 +211,19 @@ const jsonLd = rescueJsonLd();
                       </li>
                     ))}
                   </ul>
+                  <div class="tier-cta">
+                    <a
+                      class="button secondary tier-btn"
+                      href={tier.contraUrl}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      data-umami-event="contra-click"
+                      data-umami-event-spot={tier.id}
+                      data-umami-event-lane="rescue"
+                    >
+                      Book {tier.label} ({tier.price}) on Contra
+                    </a>
+                  </div>
                 </article>
               ))
             }
@@ -516,8 +530,8 @@ const jsonLd = rescueJsonLd();
   }
 
   .slip {
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
     padding: 24px 22px 26px;
     background: var(--slip);
@@ -570,6 +584,16 @@ const jsonLd = rescueJsonLd();
   .tick {
     color: var(--ledger);
     font-weight: 600;
+  }
+
+  .tier-cta {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .tier-btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .follow-on {

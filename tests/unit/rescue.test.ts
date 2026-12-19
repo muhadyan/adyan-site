@@ -10,12 +10,14 @@ describe("rescue page data", () => {
     expect(RESCUE_TIERS.map((t) => t.price)).toEqual(["$500", "$750"]);
   });
 
-  it("uses valid mailto and WhatsApp inquiry links without dead placeholders", () => {
+  it("uses live Contra profile and tier URLs plus valid mailto and WhatsApp inquiry links", () => {
     expect(RESCUE_MAILTO).toMatch(/^mailto:madyanr@gmail\.com\?subject=/);
     expect(RESCUE_WA_MESSAGE).toContain("/en/rescue/");
-    if (CONTRA_URL !== null) {
-      expect(CONTRA_URL).toMatch(/^https:\/\//);
-    }
+    expect(CONTRA_URL).toBe("https://contra.com/m_adyan_rohutomo_jrf7e1cm");
+    expect(RESCUE_TIERS.map((t) => t.contraUrl)).toEqual([
+      "https://contra.com/s/36LWrXOk-48-hour-ai-app-and-postgres-rls-production-rescue",
+      "https://contra.com/s/rq72UcmX-48-hour-backend-latency-and-aws-cost-rescue",
+    ]);
   });
 
   it("emits individual-contractor JSON-LD with USD 500-750 offers and no Admos ERP phone", () => {
