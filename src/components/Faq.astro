@@ -1,10 +1,9 @@
 ---
-import type { RichFaq } from "../content/types";
+import type { Faq } from "../content/types";
 
 interface Props {
   title: string;
-  /** Plain answers, or answers with inline links (RichText). */
-  items: RichFaq[];
+  items: Faq[];
 }
 
 const { title, items } = Astro.props;
@@ -18,11 +17,7 @@ const { title, items } = Astro.props;
         items.map((item) => (
           <details>
             <summary>{item.q}</summary>
-            <p>
-              {typeof item.a === "string"
-                ? item.a
-                : item.a.map((part) => (typeof part === "string" ? part : <a href={part.href}>{part.text}</a>))}
-            </p>
+            <p>{item.a}</p>
           </details>
         ))
       }

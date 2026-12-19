@@ -1,11 +1,11 @@
 // Builds the link-preview images from the /og/<card>/ pages.
 // Usage: bun run og [card ...]   (needs `bun run dev` running on port 4321)
-// e.g. `bun run og kelas` renders only public/og-kelas.png.
+// e.g. `bun run og id` renders only public/og-id.png.
 import { chromium } from "@playwright/test";
 
 const BASE = process.env.OG_BASE ?? "http://localhost:4321";
 const OUT = new URL("../public/", import.meta.url).pathname;
-const CARDS = ["id", "en", ...["website", "kasir", "pembukuan"].flatMap((lane) => [`${lane}-id`, `${lane}-en`]), "kelas"];
+const CARDS = ["id", "en", ...["website", "kasir", "pembukuan"].flatMap((lane) => [`${lane}-id`, `${lane}-en`])];
 const only = process.argv.slice(2);
 const unknown = only.filter((card) => !CARDS.includes(card));
 if (unknown.length) throw new Error(`Unknown card(s): ${unknown.join(", ")}. Known: ${CARDS.join(", ")}`);
