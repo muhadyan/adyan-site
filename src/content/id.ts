@@ -107,10 +107,10 @@ export const id: Copy = {
           cta: "Lihat paket kasir",
         },
         hero: {
-          title: "Kasir dan stok yang ikut cara tokomu jualan.",
-          lede: "Kasir di HP atau tablet, stok ikut berkurang tiap ada yang terjual, dan laporan harian langsung jadi.",
+          title: "Kasir HP & stok untuk toko fashion dan bazar.",
+          lede: "Scan QR tiap varian, stok berkurang saat lunas, dan penjualan tunai tetap jalan walau sinyal bazar hilang (QRIS butuh jaringan).",
           scope: "untuk 1 outlet, akun kasir + admin",
-          ctaNote: "Kirim foto nota atau file Excel stokmu, aku balas dengan perkiraan biaya & waktu.",
+          ctaNote: "Ceritakan jenis toko & jumlah cabangmu dulu, belum perlu kirim file.",
         },
         packages: [
           {
@@ -164,17 +164,17 @@ export const id: Copy = {
         meta: {
           title: "Sistem Pembukuan & ERP untuk Usaha mulai Rp10 juta | Adyan Rohutomo · Admos ERP",
           description:
-            "Pembukuan otomatis dari transaksi: jurnal, laba rugi, neraca, arus kas. Mulai Rp10 juta untuk 1-3 cabang. ERP Finance, HR & GA per modul mulai Rp25 juta. Yogyakarta.",
+            "Pembukuan dengan draf jurnal dari transaksi: laba rugi, neraca, arus kas. Mulai Rp10 juta untuk 1-3 cabang. ERP Finance, HR & GA per modul mulai Rp25 juta. Yogyakarta.",
         },
         wa: "Halo Adyan, aku lihat paket pembukuan di adyan.admos.id. Usahaku: ... Jumlah cabang: ...",
         card: {
           title: "Pembukuan & ERP",
-          body: "Jurnal otomatis dari transaksi sampai laba rugi dan neraca. ERP per modul untuk Finance, HR, dan GA.",
+          body: "AI menyusun draf jurnal dari foto nota atau transaksi, kamu tinggal setujui, sampai laba rugi dan neraca. ERP per modul untuk Finance, HR, dan GA.",
           cta: "Lihat paket pembukuan",
         },
         hero: {
-          title: "Laporan keuangan yang tersusun sendiri dari transaksi.",
-          lede: "Jurnal, laba rugi, neraca, dan arus kas jadi otomatis. Untuk usaha yang lebih besar, ERP Finance, HR, dan GA dibangun per modul.",
+          title: "Pembukuan dengan draf jurnal yang kamu setujui.",
+          lede: "AI menyusun draf jurnal dari nota atau transaksi, kamu tinggal setujui. ERP Finance, HR, dan GA dibangun per modul.",
           scope: "untuk 1-3 cabang, impor data awal dari Excel",
           ctaNote: "Kirim contoh laporan atau file Excel yang sekarang kamu pakai, aku balas dengan perkiraan biaya & waktu.",
         },
@@ -183,7 +183,7 @@ export const id: Copy = {
             offer: "pembukuan",
             title: "Paket Pembukuan",
             lines: [
-              "Jurnal otomatis dari transaksi",
+              "AI menyusun draf jurnal dari foto nota atau transaksi, kamu tinggal setujui",
               "Laba rugi, neraca, arus kas",
               "1-3 cabang",
               "Impor data awal dari Excel",
@@ -255,7 +255,7 @@ export const id: Copy = {
   },
   proof: [
     { value: "5+", label: "tahun di Finance, HR, dan GA" },
-    { value: "2023–2025", label: "software engineer di Tokopedia" },
+    { value: "2023-2025", label: "software engineer di Tokopedia" },
     { value: "3", label: "sistem jalan di Ummu Alfatih sejak 2025" },
     { value: "90 hari", label: "garansi bug di semua paket" },
   ],
@@ -273,7 +273,7 @@ export const id: Copy = {
         summary:
           "Jurnal, daftar akun, aset, dan laporan keuangan di satu tempat. Foto nota, AI bikin draf jurnalnya, kamu tinggal setujui.",
         points: [
-          "5 laporan otomatis: laba rugi, neraca, arus kas, buku besar, neraca saldo",
+          "5 laporan keuangan setelah disimpan: laba rugi, neraca, arus kas, buku besar, neraca saldo",
           "Langganan dibayar lewat QRIS dan 14 metode lain (Duitku)",
           "3.500+ tes otomatis menjaga angka tetap benar",
         ],
@@ -291,7 +291,8 @@ export const id: Copy = {
           "Saldo dicatat sebagai buku besar yang tidak bisa diubah diam-diam",
           "Satu Akun Admos dengan Admos Accounting. Penjualan Laris langsung tercatat di pembukuan, kalau usahanya juga pakai Accounting",
         ],
-        status: "Pra-rilis, uji coba dengan merchant pertama",
+        status:
+          "Live. Gratis 100 pesanan lunas pertama/bulan, lalu Rp100/pesanan (biaya QRIS 0,70% dari penyedia tetap berlaku).",
         stack: ["Go", "PostgreSQL", "Next.js PWA", "QRIS"],
       },
       {
@@ -312,14 +313,14 @@ export const id: Copy = {
   },
   showcase: {
     title: "Ummu Alfatih: toko online, pembukuan, dan kasir bazar",
-    body: "Brand busana muslimah dari Yogyakarta. Toko online-nya aku siapkan, pembukuannya jalan di Admos Accounting, dan kasir bazarnya sedang uji coba Admos Laris.",
+    body: "Brand busana muslimah dari Yogyakarta. Toko online (Plugo) aku bantu siapkan, pembukuannya jalan di Admos Accounting, dan kasir bazarnya sedang uji coba Admos Laris.",
     visit: "Lihat tokonya",
     testimonial: {
       quote:
         "Dulu penjualan bazar dan stok kami catat manual, rekapnya makan waktu. Sekarang toko online, pembukuan, dan kasir bazar kami tersambung, jadi laporannya lebih cepat kelihatan. Mas Adyan juga cepat bantu kalau ada kendala.",
       by: "Ummu Alfatih, brand busana muslimah, Yogyakarta",
     },
-    workedAt: "Pernah kerja di: Tokopedia, Search Array (Sera Creative Studio), Katalis AI, Solarchapter, Refactory.",
+    workedAt: "Pernah kerja di: Tokopedia, Katalis AI, Solarchapter, Refactory.",
   },
   clients: {
     title: "Klien dan tempat kerja",
@@ -333,22 +334,23 @@ export const id: Copy = {
         role: "Toko online dan sistem bisnis",
         period: "2025 sampai sekarang",
         summary:
-          "Brand busana muslimah dari Yogyakarta. Aku siapkan toko online-nya, pembukuannya jalan di Admos Accounting, dan kasir bazarnya sedang uji coba Admos Laris.",
+          "Brand busana muslimah dari Yogyakarta. Toko online (Plugo) aku bantu siapkan, pembukuannya jalan di Admos Accounting, dan kasir bazarnya sedang uji coba Admos Laris.",
         figures: [
           { value: "3", label: "sistem: toko online, pembukuan, kasir bazar" },
           { value: "2025 →", label: "masih jalan sampai sekarang" },
         ],
       },
       {
-        slug: "search-array",
-        name: "Search Array",
-        role: "Senior Backend Engineer, Sera Creative Studio",
+        slug: "trading-card-platform",
+        name: "Platform pencarian kartu game Jepang",
+        role: "Senior Backend Engineer",
         period: "2025 sampai sekarang",
         summary:
-          "Platform kartu game Jepang dengan 46 ribu pengguna dan 20 juta request per bulan. Aku tulis ulang backend-nya dari Laravel ke Go.",
+          "API pencarian inti ditulis ulang dari Laravel ke Go (20M+ req/month, puncak 2.77M req/hari). Di server 16 GB yang sama, rata-rata latensi turun dari ~80ms ke ~16ms (p95 ~200ms ke ~55ms); turun ke 2 vCPU / 4 GB memangkas biaya dari ~$159/mo ke ~$40/mo (-75%) dengan p95 harian ~92ms.",
         figures: [
-          { value: "−80%", label: "waktu respons" },
-          { value: "−75%", label: "biaya server" },
+          { value: "~80ms → ~16ms", label: "avg di box 16 GB" },
+          { value: "~$159 → ~$40", label: "biaya server/bulan (-75%)" },
+          { value: "~92ms", label: "p95 harian (2 vCPU / 4 GB)" },
         ],
       },
       {
@@ -356,11 +358,10 @@ export const id: Copy = {
         name: "Tokopedia",
         role: "Software Engineer, Backend (Promotion)",
         period: "2023 sampai 2025",
-        summary: "Menyatukan sistem promo Tokopedia dengan TikTok Shop, termasuk voucher gratis ongkir.",
+        summary: "Integrasi backend promosi Tokopedia dengan TikTok Shop, termasuk voucher dan gratis ongkir.",
         figures: [
-          { value: "+11%", label: "GMV" },
-          { value: "+9,6%", label: "GMV per pengunjung" },
-          { value: "+11,3%", label: "halaman promo ke order" },
+          { value: "2023-2025", label: "backend Promotion" },
+          { value: "ex Tokopedia", label: "integrasi TikTok Shop" },
         ],
       },
       {

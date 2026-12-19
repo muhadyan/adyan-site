@@ -7,6 +7,7 @@ import { findShot } from "../data/work";
 import Header from "./Header.astro";
 import Hero from "./Hero.astro";
 import LaneCards from "./LaneCards.astro";
+import QuickStart from "./QuickStart.astro";
 import ProofStrip from "./ProofStrip.astro";
 import Why from "./Why.astro";
 import Showcase from "./Showcase.astro";
@@ -16,6 +17,7 @@ import Process from "./Process.astro";
 import Faq from "./Faq.astro";
 import Footer from "./Footer.astro";
 import StickyWa from "./StickyWa.astro";
+import { QUICK_START } from "../data/quickstart";
 
 interface Props {
   locale: Locale;
@@ -57,6 +59,22 @@ const full = locale === "en";
       </p>
     </Hero>
     <LaneCards lanes={copy.lanes} locale={locale} />
+    {!full && <QuickStart heading={QUICK_START.homeTitle} />}
+    {
+      full && (
+        <section class="rescue-banner wrap" aria-label="48-hour backend rescue sprint">
+          <div class="rescue-banner-inner ruled">
+            <p>
+              <strong>Need a 48-hour backend rescue?</strong> Fixed-scope sprint ($500-$750) for slow APIs, plain
+              PostgreSQL RLS hardening, or AWS cost spikes.
+            </p>
+            <a href="/en/rescue/" data-umami-event="rescue-open" data-umami-event-spot="en-home">
+              See the 48-hour rescue sprint →
+            </a>
+          </div>
+        </section>
+      )
+    }
     <ProofStrip figures={copy.proof} />
     <Why why={copy.why} />
     <Showcase showcase={copy.showcase} compact={!full} />
@@ -73,3 +91,33 @@ const full = locale === "en";
     lane={lane}
   />
 </Base>
+
+<style>
+  .rescue-banner {
+    padding-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  .rescue-banner-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 14px 18px;
+    background: var(--slip);
+    border-top: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    border-radius: var(--radius);
+    font-size: 0.9375rem;
+  }
+
+  .rescue-banner-inner p {
+    max-width: 44rem;
+  }
+
+  .rescue-banner-inner a {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+</style>

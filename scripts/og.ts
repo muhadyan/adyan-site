@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 
 const BASE = process.env.OG_BASE ?? "http://localhost:4321";
 const OUT = new URL("../public/", import.meta.url).pathname;
-const CARDS = ["id", "en", ...["website", "kasir", "pembukuan"].flatMap((lane) => [`${lane}-id`, `${lane}-en`])];
+const CARDS = ["id", "en", "rescue", ...["website", "kasir", "pembukuan"].flatMap((lane) => [`${lane}-id`, `${lane}-en`])];
 const only = process.argv.slice(2);
 const unknown = only.filter((card) => !CARDS.includes(card));
 if (unknown.length) throw new Error(`Unknown card(s): ${unknown.join(", ")}. Known: ${CARDS.join(", ")}`);

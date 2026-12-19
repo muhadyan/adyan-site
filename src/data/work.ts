@@ -63,8 +63,8 @@ export const WORK: Record<string, Work> = {
       {
         file: "admos-jurnal",
         alt: {
-          id: "Jurnal umum di menu Untuk akuntan, dengan penjualan dari Laris yang tercatat otomatis",
-          en: "General journal under the Untuk akuntan (for accountants) menu, with Laris sales recorded automatically",
+          id: "Jurnal umum di menu Untuk akuntan, menampilkan catatan penjualan dari Laris",
+          en: "General journal under the Untuk akuntan (for accountants) menu, showing Laris sales entries",
         },
       },
     ]),
@@ -183,15 +183,6 @@ export const WORK: Record<string, Work> = {
           id: "Beranda toko online Ummu Alfatih di HP dengan banner promo",
           en: "Ummu Alfatih online shop home page on a phone with a sale banner",
         },
-      },
-    ]),
-  },
-  "search-array": {
-    url: "https://search-array.com",
-    shots: shots([
-      {
-        file: "search-array",
-        alt: { id: "Halaman masuk Search Array", en: "Search Array sign-in page" },
       },
     ]),
   },

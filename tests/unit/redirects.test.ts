@@ -31,4 +31,9 @@ describe("_redirects", () => {
       expect(existsSync(new URL(`../../functions/${path}/[code].ts`, import.meta.url)), path).toBe(true);
     }
   });
+
+  it("permanently redirects /kelas and /kelas/* to /", () => {
+    expect(rules).toContainEqual(["/kelas", "/", "301"]);
+    expect(rules).toContainEqual(["/kelas/*", "/", "301"]);
+  });
 });

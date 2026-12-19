@@ -1,0 +1,75 @@
+---
+// Typography-only OG card for /en/rescue/ (portrait-free, no XMP AI metadata).
+import "../../styles/global.css";
+import { SITE } from "../../config";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>OG Rescue</title>
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow num">{SITE.name} · Individual Engineering Sprint</p>
+      <h1>Fix the bottleneck, RLS gap, or runaway AWS bill in 48 hours.</h1>
+      <div class="meta num">
+        <span class="pill">$500 Diagnosis + 1 PR</span>
+        <span class="pill">$750 Deep Rescue + up to 3 PRs</span>
+      </div>
+      <p class="url num">adyan.admos.id/en/rescue/</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+  }
+
+  .card {
+    display: grid;
+    align-content: center;
+    gap: 28px;
+    height: 100%;
+    padding: 0 84px;
+    border-bottom: 16px solid var(--ledger);
+  }
+
+  .eyebrow {
+    font-size: 20px;
+    color: var(--ledger-deep);
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: 62px;
+    font-variation-settings: "wdth" 125;
+    line-height: 1.04;
+    max-width: 18ch;
+  }
+
+  .meta {
+    display: flex;
+    gap: 16px;
+    font-size: 22px;
+  }
+
+  .pill {
+    padding: 10px 18px;
+    border: 2px solid var(--ledger);
+    border-radius: 6px;
+    background: var(--ledger-tint);
+    color: var(--ledger-deep);
+    font-weight: 600;
+  }
+
+  .url {
+    font-size: 24px;
+    color: var(--ledger);
+  }
+</style>
