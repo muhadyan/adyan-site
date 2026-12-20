@@ -225,17 +225,118 @@ test("removed CV PDF is not served or linked anywhere", async ({ page, request }
   }
 });
 
-test("/kasir/ hero shows both Admos Laris and custom build paths with captioned mockups", async ({ page }) => {
+test("/kasir/ hero keeps unified WA CTA, Laris door, avatar above y=430 on 390x844, and captioned mockups", async ({
+  page,
+}, testInfo) => {
   await page.goto("/kasir/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Kasir HP & stok");
-  await expect(page.locator(".path-ready h2")).toHaveText("Admos Laris");
-  const laris = page.locator('a[data-umami-event="laris-click"]');
-  await expect(laris).toHaveAttribute("href", "https://laris.admos.id");
-  await expect(laris).toHaveText("Coba Admos Laris");
-  await expect(laris).toHaveAttribute("data-umami-event-lane", "kasir");
-  await expect(page.locator(".hero .cta .button")).toHaveAttribute("data-umami-event-lane", "kasir");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Kasir HP & stok rapi untuk toko, bazar, dan jualan online.",
+  );
+  const heroLaris = page.locator('.hero a[data-umami-event="laris-click"]');
+  await expect(heroLaris).toHaveAttribute("href", "https://laris.admos.id");
+  await expect(heroLaris).toHaveText("Coba Admos Laris");
+  await expect(heroLaris).toHaveAttribute("data-umami-event-lane", "kasir");
+  const heroWa = page.locator(".hero .cta .button");
+  await expect(heroWa).toHaveAttribute("data-umami-event-lane", "kasir");
+  await expect(heroWa).toContainText("Tanya kecocokan alur kasir via WA");
+  await expect(page.locator(".sticky-wa .label")).toHaveText("Tanya Kasir via WA");
   await expect(page.locator(".hero figcaption")).toBeVisible();
   await expect(page.locator(".hero figcaption")).toContainText("Tampilan Admos Laris di HP (contoh data).");
+
+  if (testInfo.project.name === "mobile") {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => document.fonts.ready);
+    const avatar = await page.locator(".hero .trust .face").boundingBox();
+    expect(avatar).not.toBeNull();
+    expect(avatar!.y + avatar!.height).toBeLessThanOrEqual(430);
+    const shotPanel = await page.locator(".hero .phones").boundingBox();
+    expect(shotPanel).not.toBeNull();
+    expect(shotPanel!.y).toBeLessThan(844 - 160);
+  }
+});
+
+test("/pembukuan/ shows outcome H1, accounting-trial-click, and 2-door comparison", async ({ page }) => {
+  await page.goto("/pembukuan/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Laporan laba rugi dan arus kas rapi tanpa rekap nota tiap malam.",
+  );
+  await expect(page.locator(".hero")).toContainText("draf jurnal");
+  const trial = page.locator('a[data-umami-event="accounting-trial-click"]');
+  await expect(trial).toHaveAttribute("href", "https://accounting.admos.id");
+  await expect(trial).toHaveAttribute("data-umami-event-lane", "pembukuan");
+  await expect(page.locator(".doors")).toContainText("Custom Pembukuan mulai Rp10 jt / ERP Rp25 jt");
+});
+
+test("/ places Quickstart below Founder Story and Ummu Alfatih testimonial", async ({ page }) => {
+  await page.goto("/");
+  const order = await page.evaluate(() => {
+    const why = document.querySelector("#why-title");
+    const showcase = document.querySelector("#showcase-title");
+    const quickstart = document.querySelector("#quickstart-title");
+    return {
+      hasAll: Boolean(why && showcase && quickstart),
+      whyBeforeQuick: Boolean(why && quickstart && why.compareDocumentPosition(quickstart) & Node.DOCUMENT_POSITION_FOLLOWING),
+      showcaseBeforeQuick: Boolean(
+        showcase && quickstart && showcase.compareDocumentPosition(quickstart) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    };
+  });
+  expect(order).toEqual({ hasAll: true, whyBeforeQuick: true, showcaseBeforeQuick: true });
+});
+
+test("hero phone screenshots have 0% horizontal clipping on 390x844", async ({ page }, testInfo) => {
+  if (testInfo.project.name !== "mobile") return;
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/", "/website/", "/kasir/", "/pembukuan/", "/en/"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const ratios = await page.locator(".hero .phones li img").evaluateAll((imgs) =>
+      imgs.map((el) => {
+        const img = el as HTMLImageElement;
+        const rect = img.getBoundingClientRect();
+        const naturalRatio = img.naturalWidth / img.naturalHeight;
+        const renderedRatio = rect.width / rect.height;
+        return { alt: img.alt, naturalRatio, renderedRatio, diff: Math.abs(renderedRatio - naturalRatio) };
+      }),
+    );
+    expect(ratios.length, path).toBe(2);
+    for (const r of ratios) {
+      expect(r.diff, `${path}: ${r.alt}`).toBeLessThan(0.01);
+    }
+  }
+});
+
+test("pitch-code persists across pages and appends [ref: code] to wa.me links", async ({ page }) => {
+  await page.goto("/?utm_source=threads&utm_medium=pitch&utm_content=k7x2ab");
+  await page.goto("/kasir/");
+  const waLinks = await page.locator('a[href^="https://wa.me/"]').evaluateAll((els) =>
+    els.map((el) => ({
+      href: el.getAttribute("href") ?? "",
+      code: el.getAttribute("data-umami-event-code") ?? "",
+    })),
+  );
+  expect(waLinks.length).toBeGreaterThanOrEqual(4);
+  for (const link of waLinks) {
+    expect(link.code).toBe("k7x2ab");
+    expect(new URL(link.href).searchParams.get("text")).toMatch(/\[ref: k7x2ab\]$/);
+  }
+});
+
+test("all 3 ID lane pages include Ummu Alfatih proof, VP Business trust line, 3 FAQs, and lane JSON-LD", async ({
+  page,
+}) => {
+  for (const lane of ["website", "kasir", "pembukuan"]) {
+    await page.goto(`/${lane}/`);
+    await expect(page.locator(".lane-proof")).toContainText("Ummu Alfatih");
+    await expect(page.locator(".lane-proof")).toContainText("VP Business");
+    await expect(page.locator(".lane-proof")).toContainText("tahun ke-5");
+    await expect(page.locator("details")).toHaveCount(3);
+    const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+    const graph = (JSON.parse(jsonLd ?? "{}")["@graph"] ?? []) as Array<Record<string, unknown>>;
+    expect(graph.some((n) => n["@type"] === "Service"), lane).toBe(true);
+    expect(graph.some((n) => n["@type"] === "FAQPage"), lane).toBe(true);
+    expect(graph.find((n) => n["@type"] === "ProfessionalService")?.telephone, lane).toBe("+6285717913273");
+  }
 });
 
 test("/ and /pembukuan/ show the ID SME quick-start callout with otomasi WA tracking", async ({ page }) => {
@@ -257,10 +358,20 @@ test("/en/ links subtly to /en/rescue/ while / does not", async ({ page }) => {
   await expect(page.locator('a[href="/en/rescue/"]')).toHaveCount(0);
 });
 
-test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, and no horizontal overflow", async ({ page }) => {
+test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, mobile sticky bar, and no horizontal overflow", async ({
+  page,
+}, testInfo) => {
   await page.goto("/en/rescue/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("48 hours");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Fix your broken AI app, Postgres bottleneck, or AWS bill in 48 hours.",
+  );
+  await expect(page.locator('.hero a[data-umami-event="contra-click"]')).toHaveText(
+    "Book 48h Rescue on Contra ($500-$750)",
+  );
+  await expect(page.locator(".risk-note")).toContainText(
+    "Written scope before payment · Milestone checkout · 30-day warranty",
+  );
   await expect(page.getByRole("article", { name: /Tier 1/ })).toContainText("$500");
   await expect(page.getByRole("article", { name: /Tier 2/ })).toContainText("$750");
   const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
@@ -306,6 +417,19 @@ test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, and no h
   const heroWa = page.locator('.hero a[href^="https://wa.me/"]');
   await expect(heroWa).toHaveAttribute("data-umami-event-lane", "rescue");
   await expect(heroWa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/${SITE.whatsapp}\\?text=`));
+
+  const sticky = page.locator(".sticky-rescue");
+  if (testInfo.project.name === "mobile") {
+    await expect(sticky).not.toHaveAttribute("data-shown");
+    await page.locator("#rescue-faq-title").scrollIntoViewIfNeeded();
+    await expect(sticky).toHaveAttribute("data-shown", "");
+    await expect(sticky.locator(".sticky-primary")).toHaveText("Book 48h Rescue ($500-$750)");
+    await expect(sticky.locator(".sticky-wa-btn")).toHaveAttribute("data-umami-event-lane", "rescue");
+    await page.locator(".rescue-footer .footer-btn").scrollIntoViewIfNeeded();
+    await expect(sticky).not.toHaveAttribute("data-shown");
+  } else {
+    await expect(sticky).toBeHidden();
+  }
 });
 
 test("rendered pages contain zero em dashes and zero banned privacy strings", async ({ page }) => {
@@ -322,7 +446,7 @@ test("rendered pages contain zero em dashes and zero banned privacy strings", as
     "p95 under 90",
     "-99% server errors",
   ];
-  for (const path of ["/", "/en/", "/kasir/", "/pembukuan/", "/en/rescue/"]) {
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/"]) {
     await page.goto(path);
     const body = await page.evaluate(() => document.body.innerText);
     for (const term of banned) {

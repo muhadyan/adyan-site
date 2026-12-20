@@ -1,4 +1,6 @@
 import { SITE } from "../config";
+import type { Lane, Locale } from "../content/types";
+import { lanePath } from "./lanes";
 import { OFFERS } from "./offers";
 
 /**
@@ -48,53 +50,107 @@ export function mapEmbedUrl(): string {
 }
 
 /** Structured data for search engines. "<" is escaped so no value can close the script tag. */
-export function siteJsonLd(): string {
+function baseGraph(): Record<string, unknown>[] {
   const personId = `${SITE.url}/#person`;
   const { address, geo, hours } = BUSINESS;
+  return [
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: SITE.name,
+      url: SITE.url,
+      jobTitle: "Software Engineer",
+      email: `mailto:${SITE.email}`,
+      address: { "@type": "PostalAddress", addressLocality: "Yogyakarta", addressCountry: "ID" },
+      sameAs: [SITE.github, SITE.linkedin],
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${SITE.url}/#business`,
+      name: BUSINESS.name,
+      url: SITE.url,
+      image: `${SITE.url}/og-id.png`,
+      telephone: `+${BUSINESS.phone}`,
+      email: `mailto:${SITE.email}`,
+      founder: { "@id": personId },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: address.street,
+        addressLocality: address.locality,
+        addressRegion: address.region,
+        postalCode: address.postalCode,
+        addressCountry: "ID",
+      },
+      geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng },
+      openingHoursSpecification: [
+        { "@type": "OpeningHoursSpecification", dayOfWeek: hours.days, opens: hours.opens, closes: hours.closes },
+      ],
+      areaServed: BUSINESS.areaServed.map((name) => ({ "@type": "AdministrativeArea", name })),
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Layanan Admos ERP",
+        itemListElement: Object.values(OFFERS).map((offer) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: offer.name.id },
+          priceSpecification: { "@type": "PriceSpecification", minPrice: offer.from, priceCurrency: "IDR" },
+        })),
+      },
+    },
+  ];
+}
+
+export function siteJsonLd(): string {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": baseGraph(),
+  }).replace(/</g, "\\u003c");
+}
+
+/** Lane-specific Service/Offer + FAQPage JSON-LD layered on top of the verified Maps business graph. */
+export function laneJsonLd(lane: Lane, locale: Locale): string {
+  const prices = lane.packages.map((p) => OFFERS[p.offer].from);
+  const lowPrice = Math.min(...prices);
+  const highPrice = Math.max(...prices);
+  const pageUrl = new URL(lanePath(lane.slug, locale), SITE.url).href;
+  const offers =
+    prices.length > 1
+      ? {
+          "@type": "AggregateOffer",
+          lowPrice,
+          highPrice,
+          priceCurrency: "IDR",
+          offerCount: prices.length,
+        }
+      : {
+          "@type": "Offer",
+          price: lowPrice,
+          priceCurrency: "IDR",
+          priceSpecification: { "@type": "PriceSpecification", minPrice: lowPrice, priceCurrency: "IDR" },
+        };
+
   return JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
+      ...baseGraph(),
       {
-        "@type": "Person",
-        "@id": personId,
-        name: SITE.name,
-        url: SITE.url,
-        jobTitle: "Software Engineer",
-        email: `mailto:${SITE.email}`,
-        address: { "@type": "PostalAddress", addressLocality: "Yogyakarta", addressCountry: "ID" },
-        sameAs: [SITE.github, SITE.linkedin],
+        "@type": "Service",
+        name: OFFERS[lane.packages[0]!.offer].name[locale],
+        url: pageUrl,
+        description: lane.meta.description,
+        provider: { "@id": `${SITE.url}/#business` },
+        areaServed: BUSINESS.areaServed.map((name) => ({ "@type": "AdministrativeArea", name })),
+        offers,
       },
       {
-        "@type": "ProfessionalService",
-        "@id": `${SITE.url}/#business`,
-        name: BUSINESS.name,
-        url: SITE.url,
-        image: `${SITE.url}/og-id.png`,
-        telephone: `+${BUSINESS.phone}`,
-        email: `mailto:${SITE.email}`,
-        founder: { "@id": personId },
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: address.street,
-          addressLocality: address.locality,
-          addressRegion: address.region,
-          postalCode: address.postalCode,
-          addressCountry: "ID",
-        },
-        geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng },
-        openingHoursSpecification: [
-          { "@type": "OpeningHoursSpecification", dayOfWeek: hours.days, opens: hours.opens, closes: hours.closes },
-        ],
-        areaServed: BUSINESS.areaServed.map((name) => ({ "@type": "AdministrativeArea", name })),
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: "Layanan Admos ERP",
-          itemListElement: Object.values(OFFERS).map((offer) => ({
-            "@type": "Offer",
-            itemOffered: { "@type": "Service", name: offer.name.id },
-            priceSpecification: { "@type": "PriceSpecification", minPrice: offer.from, priceCurrency: "IDR" },
-          })),
-        },
+        "@type": "FAQPage",
+        mainEntity: lane.faq.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
       },
     ],
   }).replace(/</g, "\\u003c");

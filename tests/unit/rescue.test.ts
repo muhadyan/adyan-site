@@ -10,9 +10,10 @@ describe("rescue page data", () => {
     expect(RESCUE_TIERS.map((t) => t.price)).toEqual(["$500", "$750"]);
   });
 
-  it("uses live Contra profile and tier URLs plus valid mailto and WhatsApp inquiry links", () => {
+  it("uses live Contra profile and tier URLs plus valid mailto and zero-homework WhatsApp links", () => {
     expect(RESCUE_MAILTO).toMatch(/^mailto:madyanr@gmail\.com\?subject=/);
     expect(RESCUE_WA_MESSAGE).toContain("/en/rescue/");
+    expect(RESCUE_WA_MESSAGE).not.toContain("...");
     expect(CONTRA_URL).toBe("https://contra.com/m_adyan_rohutomo_jrf7e1cm");
     expect(RESCUE_TIERS.map((t) => t.contraUrl)).toEqual([
       "https://contra.com/s/36LWrXOk-48-hour-ai-app-and-postgres-rls-production-rescue",
@@ -39,12 +40,13 @@ describe("rescue page data", () => {
     expect(service?.offers).not.toHaveProperty("maxPrice");
   });
 
-  it("does not reference adyan.jpg (XMP Google AI metadata) or the removed CV PDF in rescue templates", () => {
+  it("does not reference adyan.jpg (XMP Google AI metadata), removed CV PDF, or misleading 0% client claim in rescue templates", () => {
     const pageSrc = readFileSync(new URL("../../src/pages/en/rescue.astro", import.meta.url), "utf8");
     const ogSrc = readFileSync(new URL("../../src/pages/og/rescue.astro", import.meta.url), "utf8");
     expect(pageSrc).not.toContain("adyan.jpg");
     expect(ogSrc).not.toContain("adyan.jpg");
     expect(pageSrc).not.toContain("M_Adyan_Rohutomo_CV.pdf");
     expect(pageSrc).not.toContain(BUSINESS.phone);
+    expect(pageSrc).not.toContain("0% client");
   });
 });

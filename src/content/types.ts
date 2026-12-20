@@ -19,7 +19,7 @@ export type Lane = {
   wa: string;
   /** The lane's card on the home page and under "Layanan lain". */
   card: { title: string; body: string; cta: string };
-  hero: { title: string; lede: string; scope: string; ctaNote: string };
+  hero: { title: string; lede: string; scope: string; cta: string; ctaNote: string; stickyLabel: string };
   packages: Package[];
   problems: { need: string; fix: string; proof: string }[];
   faq: Faq[];
@@ -53,6 +53,7 @@ export type Copy = {
     finalShort: string;
     allTitle: string;
     all: string[];
+    riskStrip: string;
     problemsTitle: string;
     faqTitle: string;
   };
@@ -95,7 +96,7 @@ export type Copy = {
     othersTitle: string;
     others: { name: string; note: string }[];
   };
-  why: { title: string; story: string[]; photoAlt: string };
+  why: { title: string; trustLine: string; story: string[]; photoAlt: string };
   process: { title: string; steps: { title: string; body: string; tag: string }[] };
   faq: { title: string; items: Faq[] };
   footer: {

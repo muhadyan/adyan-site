@@ -4,6 +4,7 @@
 
 const KEY = "pitch-code";
 const CODE = /^[a-z0-9]{1,16}$/;
+const REF_TAG = /\[ref:\s*[a-z0-9]{1,16}\]/i;
 
 export function pitchCodeFrom(search: string): string {
   const q = new URLSearchParams(search);
@@ -23,9 +24,36 @@ export function rememberPitchCode(search: string, store: Storage | null): string
   }
 }
 
+export function appendPitchCodeToWa(href: string, code: string): string {
+  if (!CODE.test(code) || !href.startsWith("https://wa.me/")) return href;
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return href;
+  }
+  const current = url.searchParams.get("text") ?? "";
+  if (REF_TAG.test(current)) return href;
+  const tag = `[ref: ${code}]`;
+  const next = current.trim() ? `${current.trimEnd()} ${tag}` : tag;
+  const pairs: string[] = [];
+  for (const [k, v] of url.searchParams.entries()) {
+    if (k !== "text") pairs.push(`${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+  }
+  pairs.push(`text=${encodeURIComponent(next)}`);
+  url.search = pairs.join("&");
+  return url.toString();
+}
+
 export function tagClicks(root: ParentNode, code: string): void {
-  if (!code) return;
+  if (!CODE.test(code)) return;
   for (const el of root.querySelectorAll("[data-umami-event]")) {
     el.setAttribute("data-umami-event-code", code);
+  }
+  for (const link of root.querySelectorAll('a[href^="https://wa.me/"]')) {
+    const href = link.getAttribute("href");
+    if (!href) continue;
+    const next = appendPitchCodeToWa(href, code);
+    if (next !== href) link.setAttribute("href", next);
   }
 }

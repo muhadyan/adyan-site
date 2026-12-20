@@ -1,7 +1,17 @@
+export const ACCOUNTING_URL = "https://accounting.admos.id";
 export const ACCOUNTING_PRICING_URL = "https://accounting.admos.id/harga";
 
+/** Single source for Admos Accounting published prices (verified 2026-12-19). */
+export const ACCOUNTING_PRICING = {
+  trialDays: 30,
+  monthly: 99_000,
+  excelMigration: 1_250_000,
+  selfHost: 1_000_000,
+  bundle: 1_999_000,
+} as const;
+
 export const AUTOMATION_WA_MESSAGE =
-  "Halo Adyan, aku tertarik sprint otomasi usaha. Alur yang ingin dirapikan: ...";
+  "Halo Adyan, aku lihat sprint otomasi usaha di adyan.admos.id. Mau tanya alur kerja yang bisa dirapikan.";
 
 export type QuickStartItem = {
   id: string;

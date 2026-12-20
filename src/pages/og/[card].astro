@@ -130,10 +130,16 @@ const shot = findShot(card.shot)!;
 
   .phone-frame {
     width: 300px;
-    height: 640px;
+    height: auto;
     margin-left: 40px;
     border-width: 8px;
     border-radius: 32px;
+  }
+
+  .phone-frame :global(img) {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
   }
 
   .visual :global(.face) {

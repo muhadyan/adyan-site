@@ -9,7 +9,7 @@ export const RESCUE_MAILTO =
   "&body=Hi%20Adyan%2C%0A%0AStack%3A%0AMain%20issue%3A%0ARepo%20%2F%20log%20access%20ready%20%28yes%2Fno%29%3A%0APreferred%20time%20%28US%20ET%20%2F%20WIB%29%3A";
 
 export const RESCUE_WA_MESSAGE =
-  "Hi Adyan, I saw /en/rescue/. Stack: ... Main issue (perf / RLS / AWS / vibe-code): ...";
+  "Hi Adyan, I saw /en/rescue/ and want to check fit for a 48-hour backend rescue sprint.";
 
 export const RESCUE_META = {
   title: "48-Hour Backend, Postgres RLS & AWS Cost Rescue Sprint ($500-$750) | Adyan Rohutomo",
@@ -115,7 +115,7 @@ export const RESCUE_FAQ = [
   },
   {
     q: "How do I pay?",
-    a: "Contra (USD card/bank, 0% freelancer fee) or Wise USD-to-IDR transfer directly to an Indonesian bank account. Invoiced individually by M Adyan Rohutomo.",
+    a: "Contra (USD card/bank, milestone checkout; billed directly by M Adyan Rohutomo) or Wise USD-to-IDR transfer directly to an Indonesian bank account.",
   },
   {
     q: "Time zone?",

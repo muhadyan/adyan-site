@@ -1,0 +1,103 @@
+---
+import { Image } from "astro:assets";
+import type { Copy } from "../content/types";
+import portrait from "../assets/profile/adyan.jpg";
+
+interface Props {
+  copy: Copy;
+}
+
+const { copy } = Astro.props;
+const { testimonial, workedAt } = copy.showcase;
+---
+
+<section class="section lane-proof" aria-label={testimonial.by}>
+  <div class="wrap grid">
+    <div class="founder">
+      <Image src={portrait} alt={copy.why.photoAlt} widths={[56, 112]} sizes="56px" class="avatar" loading="lazy" />
+      <div class="founder-copy">
+        <p class="trust-line">{copy.why.trustLine}</p>
+        <p class="worked">{workedAt}</p>
+      </div>
+    </div>
+    <blockquote class="quote">
+      <p>“{testimonial.quote}”</p>
+      <footer>{testimonial.by}</footer>
+    </blockquote>
+  </div>
+</section>
+
+<style>
+  .lane-proof {
+    padding-block: clamp(40px, 6vw, 64px);
+    background: var(--paper-deep);
+  }
+
+  .grid {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 48px;
+      align-items: center;
+    }
+  }
+
+  .founder {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .founder :global(.avatar) {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    border: 2px solid var(--slip);
+    outline: 1px solid var(--rule);
+  }
+
+  .founder-copy {
+    display: grid;
+    gap: 6px;
+  }
+
+  .trust-line {
+    font-size: 0.96875rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .worked {
+    color: var(--ink-soft);
+    font-size: 0.84375rem;
+    line-height: 1.4;
+  }
+
+  .quote {
+    margin: 0;
+    padding: 16px 18px;
+    background: var(--slip);
+    border: 1px solid var(--rule);
+    border-left: 3px double var(--ledger);
+    border-radius: var(--radius);
+  }
+
+  .quote p {
+    font-size: 0.96875rem;
+    line-height: 1.5;
+  }
+
+  .quote footer {
+    margin-top: 8px;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+  }
+</style>
