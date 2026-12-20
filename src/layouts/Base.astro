@@ -12,13 +12,13 @@ interface Props {
   /** Link-preview card name: og-<card>.png. */
   card: string;
   noindex?: boolean;
+  /** Optional page-specific Schema.org JSON-LD graph string. */
+  jsonLd?: string;
 }
 
-const { locale, meta, paths, card, noindex = false } = Astro.props;
+const { locale, meta, paths, card, noindex = false, jsonLd = siteJsonLd() } = Astro.props;
 const canonical = new URL(paths[locale], SITE.url).href;
 const ogImage = new URL(`/og-${card}.png`, SITE.url).href;
-
-const jsonLd = siteJsonLd();
 ---
 
 <!doctype html>

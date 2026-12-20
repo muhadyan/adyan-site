@@ -7,7 +7,7 @@ export const en: Copy = {
       "Business websites from Rp2.5 million. POS & stock from Rp5 million. Bookkeeping from Rp10 million. Built by a former VP of Business, now in my fifth year as a software engineer (ex Tokopedia). Yogyakarta.",
   },
   nav: { skip: "Skip to content", langLabel: "Choose language", contact: "Chat on WhatsApp" },
-  wa: { message: "Hi Adyan, I found adyan.admos.id. I’d like an estimate for my business." },
+  wa: { message: "Hi Adyan, I found adyan.admos.id. I want to discuss which system fits my business." },
   hero: {
     title: "Websites and business systems that follow how you work.",
     lede: [
@@ -15,11 +15,11 @@ export const en: Copy = {
       { text: "POS & stock from", price: "Rp5 million" },
       { text: "Bookkeeping from", price: "Rp10 million" },
     ],
-    cta: "Get a free estimate on WhatsApp",
-    ctaNote: "Send a sample receipt, spreadsheet or website you like, and I’ll reply with an estimated cost and timeline.",
+    cta: "Ask which system fits on WhatsApp",
+    ctaNote: "Share a quick note about your business and I will reply directly with scope, cost, and timeline.",
     chip: "ex Tokopedia · 5+ yrs Finance",
-    reply: "Usually answered the same day",
-    hours: "(Mon-Sat, 09:00-17:00 WIB)",
+    reply: "Direct reply from Adyan",
+    hours: "(Mon-Sat, 09:00-17:00 WIB, no agency middlemen).",
     shotsCaption: "Ummu Alfatih online shop · Admos Laris POS (sample data)",
   },
   lanes: {
@@ -34,17 +34,19 @@ export const en: Copy = {
           description:
             "Company profile, catalogue or online shop websites you can update yourself. From Rp2.5 million for 5-7 pages, domain & hosting for 1 year. Yogyakarta.",
         },
-        wa: "Hi Adyan, I saw the website package on adyan.admos.id. My business: ... A website I like: ...",
+        wa: "Hi Adyan, I saw the website package on adyan.admos.id. I want to ask about a website for my business.",
         card: {
           title: "Website",
           body: "Company profile, catalogue or online shop. You can change the content yourself.",
           cta: "See the website package",
         },
         hero: {
-          title: "A business website you can update yourself.",
+          title: "A business website you can update yourself from your phone.",
           lede: "Company profile, catalogue or online shop. Tidy on a phone and easy to find on Google.",
           scope: "for 5-7 pages, domain & hosting for 1 year",
-          ctaNote: "Send a website you like, and I’ll reply with an estimated cost and timeline.",
+          cta: "Request a free site sketch on WA",
+          ctaNote: "Free 1-page site structure sketch before any deposit.",
+          stickyLabel: "Ask Website on WA",
         },
         packages: [
           {
@@ -64,18 +66,18 @@ export const en: Copy = {
         problems: [
           {
             need: "“Changing the website means asking someone else”",
-            fix: "An admin panel to change photos, prices and text yourself from a phone.",
-            proof: "Example: the Ummu Alfatih online shop",
+            fix: "An admin panel to change photos, prices and text yourself from a phone so promos do not wait.",
+            proof: "Reference: Ummu Alfatih online shop (Plugo setup) + Admos bookkeeping integration",
           },
           {
             need: "“My business doesn’t show up on Google”",
-            fix: "Basic SEO and Search Console set up from day one.",
-            proof: "Example: the site you are reading",
+            fix: "Basic SEO, structured metadata and Search Console set up from day one so buyers can find you.",
+            proof: "Custom build spec: automatic sitemap, local schema & Google Search Console",
           },
           {
             need: "“The website is slow on phones”",
-            fix: "Light pages that show fast even on a weak signal.",
-            proof: "Example: this site",
+            fix: "Light pages without bloated scripts so they open fast even on a weak mobile signal.",
+            proof: "Mobile-fast UI reference: accounting.admos.id & laris.admos.id",
           },
         ],
         faq: [
@@ -100,17 +102,19 @@ export const en: Copy = {
           description:
             "A POS and stock system that follows how your shop works: POS on a phone, real-time stock, barcode/QR scanning, daily reports. From Rp5 million for 1 outlet. Yogyakarta.",
         },
-        wa: "Hi Adyan, I saw the POS & stock package on adyan.admos.id. My business: ... Number of outlets: ...",
+        wa: "Hi Adyan, I saw the POS & stock page on adyan.admos.id. I want to ask about POS and stock for my business.",
         card: {
           title: "POS & stock",
           body: "POS on a phone, stock drops with every sale, the daily report is ready on its own.",
           cta: "See the POS package",
         },
         hero: {
-          title: "Phone POS & stock for fashion shops and bazaars.",
-          lede: "Scan QR labels per variant, stock drops when paid, and cash sales keep working when the venue network drops (QRIS needs a connection).",
+          title: "Phone POS & clean stock for shops, bazaars and online sales.",
+          lede: "Scan QR labels per item, stock drops when paid, and cash sales keep working when the signal drops (QRIS needs a connection). Start ready-to-use with Admos Laris (free first 100 paid orders/month, then Rp100/order + 0.70% QRIS) or build custom from Rp5 million.",
           scope: "for 1 outlet, cashier + admin accounts",
-          ctaNote: "Tell me your shop type and outlet count first, no need to send files yet.",
+          cta: "Check POS workflow fit on WA",
+          ctaNote: "Direct reply from Adyan (Mon-Sat, 09:00-17:00 WIB, no agency middlemen).",
+          stickyLabel: "Ask POS on WA",
         },
         packages: [
           {
@@ -166,17 +170,19 @@ export const en: Copy = {
           description:
             "Bookkeeping with AI-drafted journal entries from receipts and transactions: profit and loss, balance sheet, cash flow. From Rp10 million for 1-3 branches. Finance, HR & GA ERP by module from Rp25 million. Yogyakarta.",
         },
-        wa: "Hi Adyan, I saw the bookkeeping package on adyan.admos.id. My business: ... Number of branches: ...",
+        wa: "Hi Adyan, I saw the bookkeeping page on adyan.admos.id. I want to discuss cleaning up my business books.",
         card: {
           title: "Bookkeeping & ERP",
           body: "AI drafts journal entries from receipts and transactions; you review and approve before they post, up to profit and loss and the balance sheet. ERP by module for Finance, HR and GA.",
           cta: "See the bookkeeping package",
         },
         hero: {
-          title: "Bookkeeping with journal drafts you approve.",
-          lede: "AI drafts journal entries from receipts and transactions; you approve them. ERP for Finance, HR and GA, module by module.",
+          title: "Clean profit-and-loss and cash flow reports without late-night receipt recaps.",
+          lede: "Snap a receipt or record a transaction, and AI prepares a journal draft for your approval. Start fast with Admos Accounting (30-day free trial, then Rp99,000/month + optional Excel Migration Rp1.25 million) or build custom from Rp10 million.",
           scope: "for 1-3 branches, opening data imported from Excel",
-          ctaNote: "Send a sample report or the spreadsheet you use now, and I’ll reply with an estimated cost and timeline.",
+          cta: "Send 1 sample Excel recap on WA",
+          ctaNote: "Reviewed directly by Adyan (5+ yrs Finance) · Free before any commitment.",
+          stickyLabel: "Ask Bookkeeping on WA",
         },
         packages: [
           {
@@ -250,6 +256,7 @@ export const en: Copy = {
       "Source code, database & hosting account in the client’s name",
       "90-day bug warranty · optional maintenance ±10-15%/year",
     ],
+    riskStrip: "Written quote before payment · 30% deposit · 90-day bug warranty",
     problemsTitle: "Problems this usually solves",
     faqTitle: "Common questions",
   },
@@ -397,6 +404,8 @@ export const en: Copy = {
   },
   why: {
     title: "I used to sit in the Finance chair. Now I build the systems.",
+    trustLine:
+      "5+ years in Finance up to VP Business, now in my fifth year as a Software Engineer (ex Tokopedia). You work directly with the engineer building your system.",
     story: [
       "Before writing code, I spent 5+ years in Finance. I rose to Finance Manager, then VP of Business leading the Finance, HR and General Affairs teams.",
       "So when you say “the stock never matches” or “the reports are always late”, I know how that feels. I have been in that chair.",
@@ -460,7 +469,7 @@ export const en: Copy = {
   },
   footer: {
     title: "Tell me what your business needs",
-    cta: "Get a free estimate on WhatsApp",
+    cta: "Chat directly with Adyan on WA",
     email: "Or email",
     visit: "Visit in person (book on WhatsApp first)",
     hours: "Monday to Saturday, 09:00 to 17:00",

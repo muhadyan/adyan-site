@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pitchCodeFrom, rememberPitchCode, tagClicks } from "../../src/lib/pitchCode";
+import { appendPitchCodeToWa, pitchCodeFrom, rememberPitchCode, tagClicks } from "../../src/lib/pitchCode";
 
 function memStore(): Storage {
   const m = new Map<string, string>();
@@ -50,17 +50,72 @@ describe("rememberPitchCode", () => {
   });
 });
 
-describe("tagClicks", () => {
-  it("adds the code to every tracked element", () => {
-    const attrs: Record<string, string>[] = [{}, {}];
-    const els = attrs.map((a) => ({ setAttribute: (k: string, v: string) => void (a[k] = v) }));
-    tagClicks({ querySelectorAll: () => els } as unknown as ParentNode, "abc234");
-    expect(attrs).toEqual([{ "data-umami-event-code": "abc234" }, { "data-umami-event-code": "abc234" }]);
+describe("appendPitchCodeToWa", () => {
+  it("appends [ref: code] while preserving existing text", () => {
+    const original = "https://wa.me/6282138735653?text=" + encodeURIComponent("Halo Adyan, mau tanya kasir.");
+    const updated = appendPitchCodeToWa(original, "k7x2ab");
+    expect(new URL(updated).searchParams.get("text")).toBe("Halo Adyan, mau tanya kasir. [ref: k7x2ab]");
+    expect(updated).toContain("%20%5Bref%3A%20k7x2ab%5D");
   });
 
-  it("does nothing without a code", () => {
+  it("adds [ref: code] when text parameter is absent", () => {
+    const updated = appendPitchCodeToWa("https://wa.me/6282138735653", "abc123");
+    expect(new URL(updated).searchParams.get("text")).toBe("[ref: abc123]");
+  });
+
+  it("preserves unrelated query parameters", () => {
+    const original = "https://wa.me/6282138735653?app_absent=0&text=" + encodeURIComponent("Halo Adyan");
+    const updated = appendPitchCodeToWa(original, "k7x2ab");
+    const parsed = new URL(updated);
+    expect(parsed.searchParams.get("app_absent")).toBe("0");
+    expect(parsed.searchParams.get("text")).toBe("Halo Adyan [ref: k7x2ab]");
+  });
+
+  it("is idempotent and never double-appends an existing ref tag", () => {
+    const original = "https://wa.me/6282138735653?text=" + encodeURIComponent("Halo Adyan");
+    const once = appendPitchCodeToWa(original, "k7x2ab");
+    const twice = appendPitchCodeToWa(once, "k7x2ab");
+    const other = appendPitchCodeToWa(once, "z9y8x7");
+    expect(twice).toBe(once);
+    expect(other).toBe(once);
+  });
+
+  it("ignores invalid codes and non-wa.me links", () => {
+    const wa = "https://wa.me/6282138735653?text=Halo";
+    expect(appendPitchCodeToWa(wa, "")).toBe(wa);
+    expect(appendPitchCodeToWa(wa, "BAD-CODE")).toBe(wa);
+    expect(appendPitchCodeToWa(wa, "a".repeat(17))).toBe(wa);
+    expect(appendPitchCodeToWa("https://example.com/?text=hi", "k7x2ab")).toBe("https://example.com/?text=hi");
+  });
+});
+
+describe("tagClicks", () => {
+  it("adds data-umami-event-code and appends [ref: code] to wa.me links", () => {
+    const attrs: Record<string, string>[] = [{}, {}];
+    const trackedEls = attrs.map((a) => ({ setAttribute: (k: string, v: string) => void (a[k] = v) }));
+    const waState = { href: "https://wa.me/6282138735653?text=" + encodeURIComponent("Halo Adyan") };
+    const waEl = {
+      getAttribute: (k: string) => (k === "href" ? waState.href : null),
+      setAttribute: (k: string, v: string) => {
+        if (k === "href") waState.href = v;
+      },
+    };
+    const root = {
+      querySelectorAll: (sel: string) => (sel === "[data-umami-event]" ? trackedEls : [waEl]),
+    } as unknown as ParentNode;
+
+    tagClicks(root, "abc234");
+    tagClicks(root, "abc234");
+
+    expect(attrs).toEqual([{ "data-umami-event-code": "abc234" }, { "data-umami-event-code": "abc234" }]);
+    expect(new URL(waState.href).searchParams.get("text")).toBe("Halo Adyan [ref: abc234]");
+  });
+
+  it("does nothing without a valid code", () => {
     let called = false;
-    tagClicks({ querySelectorAll: () => ((called = true), []) } as unknown as ParentNode, "");
+    const root = { querySelectorAll: () => ((called = true), []) } as unknown as ParentNode;
+    tagClicks(root, "");
+    tagClicks(root, "invalid_code!");
     expect(called).toBe(false);
   });
 });

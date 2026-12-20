@@ -10,6 +10,8 @@ interface Props {
   copy: Copy;
   locale: Locale;
   title: string;
+  ctaLabel?: string;
+  riskStrip?: string;
   ctaNote: string;
   wa: string;
   lane: string;
@@ -20,7 +22,7 @@ interface Props {
 }
 
 // The price lines go in the default slot, between the headline and the button.
-const { copy, locale, title, ctaNote, wa, lane, phones, wide, caption } = Astro.props;
+const { copy, locale, title, ctaLabel, riskStrip, ctaNote, wa, lane, phones, wide, caption } = Astro.props;
 const { hero } = copy;
 ---
 
@@ -39,8 +41,9 @@ const { hero } = copy;
         data-umami-event-lane={lane}
       >
         <WaIcon />
-        {hero.cta}
+        {ctaLabel ?? hero.cta}
       </a>
+      {riskStrip && <p class="risk-strip">{riskStrip}</p>}
       <p class="cta-note">{ctaNote}</p>
     </div>
     <div class="trust">
@@ -131,10 +134,24 @@ const { hero } = copy;
     margin-top: 20px;
   }
 
+  .cta .button {
+    font-size: clamp(0.9rem, 3.8vw, var(--step-0));
+    padding-inline: clamp(14px, 4.2vw, 22px);
+    white-space: nowrap;
+  }
+
+  .risk-strip {
+    max-width: 34rem;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
   .cta-note {
     max-width: 30rem;
     color: var(--ink-soft);
-    font-size: 0.875rem;
+    font-size: 0.84375rem;
     line-height: 1.4;
   }
 
@@ -180,6 +197,7 @@ const { hero } = copy;
 
   .phones {
     display: flex;
+    align-items: flex-start;
     justify-content: center;
     gap: 14px;
     height: 360px;
@@ -190,11 +208,17 @@ const { hero } = copy;
     border-radius: var(--radius);
   }
 
-  /* Phone-shaped (390x844 captures): the panel crops the bottom, never the sides. */
+  /* Natural aspect ratio (780x1688): the panel crops only the bottom, never the sides. */
   .phones li {
     flex: none;
     width: min(160px, 42%);
-    aspect-ratio: 390 / 844;
+    height: auto;
+  }
+
+  .phones li :global(img) {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
   }
 
   figcaption {

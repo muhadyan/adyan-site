@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { SITE } from "../../src/config";
-import { BUSINESS, mapEmbedUrl, siteJsonLd } from "../../src/data/business";
+import { BUSINESS, laneJsonLd, mapEmbedUrl, siteJsonLd } from "../../src/data/business";
+import { id } from "../../src/content/id";
+import { en } from "../../src/content/en";
 import { OFFERS } from "../../src/data/offers";
 
 type Node = Record<string, unknown>;
@@ -96,6 +98,24 @@ describe("siteJsonLd", () => {
 
   it("escapes '<' so no value can close the script tag", () => {
     expect(siteJsonLd()).not.toContain("<");
+  });
+});
+
+describe("laneJsonLd", () => {
+  it("adds lane Service and FAQPage nodes while keeping Maps business data intact", () => {
+    for (const lane of id.lanes.items) {
+      const raw = laneJsonLd(lane, "id");
+      expect(raw).not.toContain("<");
+      const nodes = JSON.parse(raw)["@graph"] as Node[];
+      expect(nodes.find((n) => n["@type"] === "ProfessionalService")?.telephone).toBe(`+${BUSINESS.phone}`);
+      const service = nodes.find((n) => n["@type"] === "Service");
+      expect(service?.url).toBe(`https://adyan.admos.id/${lane.slug}/`);
+      const faq = nodes.find((n) => n["@type"] === "FAQPage");
+      expect((faq?.mainEntity as Node[])).toHaveLength(3);
+    }
+    const pembukuan = JSON.parse(laneJsonLd(en.lanes.items.find((l) => l.slug === "pembukuan")!, "en"))["@graph"] as Node[];
+    const offers = pembukuan.find((n) => n["@type"] === "Service")?.offers as Node;
+    expect(offers).toMatchObject({ "@type": "AggregateOffer", lowPrice: 10_000_000, highPrice: 25_000_000, priceCurrency: "IDR", offerCount: 2 });
   });
 });
 

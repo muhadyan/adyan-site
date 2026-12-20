@@ -7,7 +7,7 @@ export const id: Copy = {
       "Website usaha mulai Rp2,5 juta. Kasir & stok mulai Rp5 juta. Pembukuan mulai Rp10 juta. Dibuat oleh mantan VP Business yang kini di tahun ke-5 sebagai software engineer (ex Tokopedia). Yogyakarta.",
   },
   nav: { skip: "Langsung ke isi", langLabel: "Pilih bahasa", contact: "Chat WhatsApp" },
-  wa: { message: "Halo Adyan, aku lihat adyan.admos.id. Mau minta estimasi untuk usahaku." },
+  wa: { message: "Halo Adyan, aku lihat adyan.admos.id. Mau diskusi sistem yang cocok untuk usahaku." },
   hero: {
     title: "Website dan sistem usaha yang ikut cara kerjamu.",
     lede: [
@@ -15,11 +15,11 @@ export const id: Copy = {
       { text: "Kasir & stok mulai", price: "Rp5 juta" },
       { text: "Pembukuan mulai", price: "Rp10 juta" },
     ],
-    cta: "Minta estimasi gratis via WhatsApp",
-    ctaNote: "Kirim contoh nota/Excel/website yang kamu suka, aku balas dengan perkiraan biaya & waktu.",
+    cta: "Tanya kecocokan sistem via WA",
+    ctaNote: "Ceritakan singkat usahamu, aku balas langsung dengan saran alur, perkiraan biaya, dan waktu.",
     chip: "ex Tokopedia · 5+ th Finance",
-    reply: "Biasanya dibalas di hari yang sama",
-    hours: "(Senin-Sabtu, 09.00-17.00 WIB)",
+    reply: "Balas langsung dari Adyan",
+    hours: "(Senin-Sabtu, 09.00-17.00 WIB, bukan admin CS).",
     shotsCaption: "Toko online Ummu Alfatih · Kasir Admos Laris (contoh data)",
   },
   lanes: {
@@ -34,17 +34,19 @@ export const id: Copy = {
           description:
             "Website company profile, katalog, atau toko online yang bisa kamu update sendiri. Mulai Rp2,5 juta untuk 5-7 halaman, domain & hosting 1 tahun. Yogyakarta.",
         },
-        wa: "Halo Adyan, aku lihat paket website di adyan.admos.id. Usahaku: ... Contoh website yang aku suka: ...",
+        wa: "Halo Adyan, aku lihat paket website di adyan.admos.id. Mau tanya untuk website usahaku.",
         card: {
           title: "Website",
           body: "Company profile, katalog, atau toko online. Isinya bisa kamu ubah sendiri.",
           cta: "Lihat paket website",
         },
         hero: {
-          title: "Website usaha yang bisa kamu update sendiri.",
+          title: "Website usaha yang bisa kamu update sendiri dari HP.",
           lede: "Company profile, katalog, atau toko online. Rapi dibuka dari HP dan mudah ditemukan di Google.",
           scope: "untuk 5-7 halaman, domain & hosting 1 tahun",
-          ctaNote: "Kirim contoh website yang kamu suka, aku balas dengan perkiraan biaya & waktu.",
+          cta: "Minta sketsa struktur web gratis via WA",
+          ctaNote: "Sketsa struktur halaman gratis sebelum DP.",
+          stickyLabel: "Tanya Website via WA",
         },
         packages: [
           {
@@ -64,18 +66,18 @@ export const id: Copy = {
         problems: [
           {
             need: "“Website susah diubah, harus minta tolong orang”",
-            fix: "Admin panel untuk ganti foto, harga, dan teks sendiri dari HP.",
-            proof: "Contoh: toko online Ummu Alfatih",
+            fix: "Admin panel untuk ganti foto, harga, dan teks sendiri dari HP supaya promo tidak tertunda.",
+            proof: "Referensi: Toko online Ummu Alfatih (setup di Plugo) + integrasi pembukuan Admos",
           },
           {
             need: "“Usaha belum muncul di Google”",
-            fix: "SEO dasar dan Search Console dipasang sejak awal.",
-            proof: "Contoh: situs yang sedang kamu buka",
+            fix: "SEO dasar, metadata terstruktur, dan Search Console dipasang sejak hari pertama supaya mudah ditemukan.",
+            proof: "Standar build custom: sitemap otomatis, schema lokal, & Google Search Console",
           },
           {
             need: "“Website berat dibuka di HP”",
-            fix: "Halaman ringan, cepat tampil walau sinyal lemah.",
-            proof: "Contoh: situs ini",
+            fix: "Halaman ringan tanpa script berlebih supaya cepat tampil walau dibuka dari sinyal HP lemah.",
+            proof: "Referensi UI mobile-fast: accounting.admos.id & laris.admos.id",
           },
         ],
         faq: [
@@ -100,17 +102,19 @@ export const id: Copy = {
           description:
             "Sistem kasir dan stok sesuai alur tokomu: kasir di HP, stok real-time, scan barcode/QR, laporan harian. Mulai Rp5 juta untuk 1 outlet. Yogyakarta.",
         },
-        wa: "Halo Adyan, aku lihat paket kasir & stok di adyan.admos.id. Usahaku: ... Jumlah outlet: ...",
+        wa: "Halo Adyan, aku dari link kasir adyan.admos.id. Mau tanya soal kasir & stok untuk usahaku.",
         card: {
           title: "Kasir & stok",
           body: "Kasir di HP, stok berkurang tiap ada yang terjual, laporan harian langsung jadi.",
           cta: "Lihat paket kasir",
         },
         hero: {
-          title: "Kasir HP & stok untuk toko fashion dan bazar.",
-          lede: "Scan QR tiap varian, stok berkurang saat lunas, dan penjualan tunai tetap jalan walau sinyal bazar hilang (QRIS butuh jaringan).",
+          title: "Kasir HP & stok rapi untuk toko, bazar, dan jualan online.",
+          lede: "Scan QR tiap barang, stok langsung berkurang saat lunas, dan kasir tunai tetap jalan saat sinyal hilang (QRIS butuh jaringan). Pilih siap pakai lewat Admos Laris (gratis 100 pesanan lunas pertama/bulan, lalu Rp100/pesanan + 0,70% QRIS) atau custom mulai Rp5 juta.",
           scope: "untuk 1 outlet, akun kasir + admin",
-          ctaNote: "Ceritakan jenis toko & jumlah cabangmu dulu, belum perlu kirim file.",
+          cta: "Tanya kecocokan alur kasir via WA",
+          ctaNote: "Balas langsung dari Adyan (Senin-Sabtu, 09.00-17.00 WIB, bukan admin CS).",
+          stickyLabel: "Tanya Kasir via WA",
         },
         packages: [
           {
@@ -166,17 +170,19 @@ export const id: Copy = {
           description:
             "Pembukuan dengan draf jurnal dari transaksi: laba rugi, neraca, arus kas. Mulai Rp10 juta untuk 1-3 cabang. ERP Finance, HR & GA per modul mulai Rp25 juta. Yogyakarta.",
         },
-        wa: "Halo Adyan, aku lihat paket pembukuan di adyan.admos.id. Usahaku: ... Jumlah cabang: ...",
+        wa: "Halo Adyan, aku lihat halaman pembukuan di adyan.admos.id. Mau diskusi soal rapikan pembukuan usahaku.",
         card: {
           title: "Pembukuan & ERP",
           body: "AI menyusun draf jurnal dari foto nota atau transaksi, kamu tinggal setujui, sampai laba rugi dan neraca. ERP per modul untuk Finance, HR, dan GA.",
           cta: "Lihat paket pembukuan",
         },
         hero: {
-          title: "Pembukuan dengan draf jurnal yang kamu setujui.",
-          lede: "AI menyusun draf jurnal dari nota atau transaksi, kamu tinggal setujui. ERP Finance, HR, dan GA dibangun per modul.",
+          title: "Laporan laba rugi dan arus kas rapi tanpa rekap nota tiap malam.",
+          lede: "Foto nota atau catat transaksi, AI menyusun draf jurnal yang tinggal kamu setujui. Mulai cepat pakai Admos Accounting (trial gratis 30 hari, lalu Rp99.000/bulan + opsi Migrasi Excel Rp1,25 juta) atau bangun sistem custom mulai Rp10 juta.",
           scope: "untuk 1-3 cabang, impor data awal dari Excel",
-          ctaNote: "Kirim contoh laporan atau file Excel yang sekarang kamu pakai, aku balas dengan perkiraan biaya & waktu.",
+          cta: "Kirim 1 contoh rekap Excel via WA",
+          ctaNote: "Dicek langsung oleh Adyan (5+ th Finance) · Gratis sebelum ada komitmen.",
+          stickyLabel: "Tanya Pembukuan via WA",
         },
         packages: [
           {
@@ -250,6 +256,7 @@ export const id: Copy = {
       "Source code, database & akun hosting atas nama klien",
       "Garansi bug 90 hari · perawatan opsional ±10-15%/tahun",
     ],
+    riskStrip: "Estimasi tertulis sebelum bayar · DP 30% · Garansi bug 90 hari",
     problemsTitle: "Masalah yang biasanya selesai",
     faqTitle: "Yang sering ditanya",
   },
@@ -397,6 +404,8 @@ export const id: Copy = {
   },
   why: {
     title: "Dulu di kursi Finance, sekarang yang membangun sistemnya",
+    trustLine:
+      "5+ tahun di Finance hingga VP Business, sekarang Software Engineer tahun ke-5 (ex Tokopedia). Langsung kerja dengan yang membangun sistemnya.",
     story: [
       "Sebelum menulis kode, aku kerja 5+ tahun di Finance. Naik jadi Finance Manager, lalu VP Business yang memimpin tim Finance, HR, dan General Affairs.",
       "Jadi waktu kamu bilang “stok nggak cocok” atau “laporan telat terus”, aku tahu rasanya. Aku pernah di kursi itu.",
@@ -460,7 +469,7 @@ export const id: Copy = {
   },
   footer: {
     title: "Ceritakan kebutuhan usahamu",
-    cta: "Minta estimasi gratis via WhatsApp",
+    cta: "Chat langsung dengan Adyan via WA",
     email: "Atau email",
     visit: "Datang langsung (janjian dulu via WhatsApp)",
     hours: "Senin sampai Sabtu, 09.00 sampai 17.00",

@@ -10,6 +10,8 @@ export const LARIS_PRICING = {
 } as const;
 
 export type KasirHeroCopy = {
+  readyLead: string;
+  readyMeta: string;
   ready: {
     badge: string;
     title: string;
@@ -27,6 +29,8 @@ export type KasirHeroCopy = {
 
 export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
   id: {
+    readyLead: "Siap pakai:",
+    readyMeta: "(gratis 100 pesanan lunas/bln, lalu Rp100/pesanan + 0,70% QRIS)",
     ready: {
       badge: "Siap pakai",
       title: "Admos Laris",
@@ -37,11 +41,13 @@ export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
       badge: "Custom build",
       title: "Custom Kasir & Stok",
       body: "Mulai Rp5 juta (1 outlet, akun kasir + admin, source code atas nama klien, ±3-4 minggu).",
-      cta: "Tanya lewat WhatsApp",
+      cta: "Lihat paket custom",
     },
     caption: "Tampilan Admos Laris di HP (contoh data).",
   },
   en: {
+    readyLead: "Ready to use:",
+    readyMeta: "(free first 100 paid orders/mo, then Rp100/order + 0.70% QRIS)",
     ready: {
       badge: "Ready to use",
       title: "Admos Laris",
@@ -52,7 +58,7 @@ export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
       badge: "Custom build",
       title: "Custom POS & Stock",
       body: "From Rp5 million (1 outlet, cashier + admin accounts, source code in your name, about 3-4 weeks).",
-      cta: "Ask on WhatsApp",
+      cta: "See custom package",
     },
     caption: "Admos Laris on a phone (sample data).",
   },

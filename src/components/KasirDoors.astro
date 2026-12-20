@@ -1,0 +1,117 @@
+---
+import type { Locale } from "../content/types";
+import { KASIR_HERO, LARIS_URL } from "../data/kasirHero";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const split = KASIR_HERO[locale];
+const heading = locale === "id" ? "Siap pakai atau custom?" : "Ready-to-use or custom?";
+---
+
+<section class="section doors" aria-labelledby="kasir-doors-title">
+  <div class="wrap">
+    <h2 id="kasir-doors-title">{heading}</h2>
+    <div class="grid">
+      <article class="card primary">
+        <span class="chip">{split.ready.badge}</span>
+        <h3>{split.ready.title}</h3>
+        <p>{split.ready.body}</p>
+        <a
+          class="button"
+          href={LARIS_URL}
+          rel="noopener"
+          target="_blank"
+          data-umami-event="laris-click"
+          data-umami-event-spot="doors"
+          data-umami-event-lane="kasir"
+        >
+          {split.ready.cta}
+        </a>
+      </article>
+      <article class="card">
+        <span class="chip subtle">{split.custom.badge}</span>
+        <h3>{split.custom.title}</h3>
+        <p>{split.custom.body}</p>
+        <a class="button secondary" href="#get-title">{split.custom.cta}</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .doors {
+    padding-block: clamp(40px, 6vw, 64px);
+  }
+
+  h2 {
+    font-size: var(--step-2);
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (min-width: 720px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 20px;
+    background: var(--slip);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+
+  .card.primary {
+    border-color: var(--ledger);
+  }
+
+  .chip.subtle {
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+    line-height: 1.2;
+  }
+
+  p {
+    flex: 1;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .button {
+    margin-top: 6px;
+    min-height: 46px;
+    padding: 10px 18px;
+    font-size: 0.9375rem;
+  }
+
+  .button.secondary {
+    background: transparent;
+    color: var(--ledger-deep);
+    border: 1.5px solid var(--ledger);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .button.secondary:hover {
+      background: var(--ledger-tint);
+      color: var(--ledger-deep);
+    }
+  }
+</style>

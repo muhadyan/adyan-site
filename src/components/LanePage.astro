@@ -2,12 +2,16 @@
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import type { Copy, Lane, Locale } from "../content/types";
+import { laneJsonLd } from "../data/business";
 import { LANE_SHOTS, lanePath } from "../data/lanes";
 import { OFFERS, rupiah } from "../data/offers";
 import { findShot } from "../data/work";
 import Header from "./Header.astro";
 import Hero from "./Hero.astro";
 import KasirHero from "./KasirHero.astro";
+import KasirDoors from "./KasirDoors.astro";
+import PembukuanDoors from "./PembukuanDoors.astro";
+import LaneProof from "./LaneProof.astro";
 import PriceCard from "./PriceCard.astro";
 import QuickStart from "./QuickStart.astro";
 import Faq from "./Faq.astro";
@@ -29,7 +33,13 @@ const phones = LANE_SHOTS[lane.slug].map((file) => findShot(file)!);
 const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
 ---
 
-<Base locale={locale} meta={lane.meta} paths={paths} card={`${lane.slug}-${locale}`}>
+<Base
+  locale={locale}
+  meta={lane.meta}
+  paths={paths}
+  card={`${lane.slug}-${locale}`}
+  jsonLd={laneJsonLd(lane, locale)}
+>
   <Header locale={locale} copy={copy} paths={paths} wa={lane.wa} lane={lane.slug} />
   <main id="main">
     {
@@ -40,21 +50,30 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
           copy={copy}
           locale={locale}
           title={lane.hero.title}
+          ctaLabel={lane.hero.cta}
+          riskStrip={copy.price.riskStrip}
           ctaNote={lane.hero.ctaNote}
           wa={lane.wa}
           lane={lane.slug}
           phones={phones}
         >
           <p>{lane.hero.lede}</p>
-          <p class="start">
-            <span class="from">{copy.lanes.from}</span>
-            <span class="total">{rupiah(from, locale)}</span>
-            <span class="scope">{lane.hero.scope}</span>
-            <span class="from">{price.finalShort}</span>
-          </p>
+          {lane.slug !== "pembukuan" && (
+            <p class="start">
+              <span class="from">{copy.lanes.from}</span>
+              <span class="total">{rupiah(from, locale)}</span>
+              <span class="scope">{lane.hero.scope}</span>
+              <span class="from">{price.finalShort}</span>
+            </p>
+          )}
         </Hero>
       )
     }
+
+    <LaneProof copy={copy} />
+
+    {lane.slug === "kasir" && <KasirDoors locale={locale} />}
+    {lane.slug === "pembukuan" && <PembukuanDoors locale={locale} />}
 
     <section class="section" aria-labelledby="get-title">
       <div class="wrap">
@@ -126,7 +145,7 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
   </main>
   <Footer copy={copy} wa={lane.wa} lane={lane.slug} />
   <StickyWa
-    label={copy.nav.contact}
+    label={lane.hero.stickyLabel}
     price={`${copy.lanes.from} ${rupiah(from, locale, true)}`}
     wa={lane.wa}
     lane={lane.slug}

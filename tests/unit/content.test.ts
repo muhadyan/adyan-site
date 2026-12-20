@@ -4,7 +4,7 @@ import { en } from "../../src/content/en";
 import { WORK } from "../../src/data/work";
 import { OFFERS, RENEWAL, rupiah } from "../../src/data/offers";
 import { KASIR_HERO, LARIS_PRICING } from "../../src/data/kasirHero";
-import { QUICK_START } from "../../src/data/quickstart";
+import { ACCOUNTING_PRICING, QUICK_START } from "../../src/data/quickstart";
 import { RESCUE_FAQ, RESCUE_META, RESCUE_STEPS, RESCUE_TIERS, RESCUE_TRACK_RECORD } from "../../src/data/rescue";
 
 /** Collects "path:type" pairs so two copy trees can be compared by shape. */
@@ -171,11 +171,11 @@ describe("lanes", () => {
     }
   });
 
-  it("gives every lane its own WhatsApp message, with no price in it", () => {
+  it("gives every lane its own zero-homework WhatsApp message, with no price or ellipsis in it", () => {
     for (const copy of [id, en]) {
       const messages = [copy.wa.message, ...copy.lanes.items.map((l) => l.wa)];
       expect(new Set(messages).size).toBe(messages.length);
-      expect(messages.filter((m) => /Rp/.test(m))).toEqual([]);
+      expect(messages.filter((m) => /Rp|\.\.\./.test(m))).toEqual([]);
     }
   });
 
@@ -191,13 +191,15 @@ describe("lanes", () => {
 });
 
 describe("prices", () => {
-  const allowed = (locale: "id" | "en") =>
-    new Set(
-      [...Object.values(OFFERS).map((o) => o.from), ...Object.values(RENEWAL)].flatMap((n) => [
-        rupiah(n, locale),
-        rupiah(n, locale, true),
-      ]).concat([`Rp${LARIS_PRICING.perOrder}`]),
+  const allowed = (locale: "id" | "en") => {
+    const monthlyFormatted = locale === "id" ? "Rp99.000" : "Rp99,000";
+    const migrationExact = locale === "id" ? "Rp1,25 juta" : "Rp1.25 million";
+    return new Set(
+      [...Object.values(OFFERS).map((o) => o.from), ...Object.values(RENEWAL), ACCOUNTING_PRICING.excelMigration]
+        .flatMap((n) => [rupiah(n, locale), rupiah(n, locale, true)])
+        .concat([`Rp${LARIS_PRICING.perOrder}`, monthlyFormatted, migrationExact]),
     );
+  };
 
   // A price typed by hand could drift from OFFERS, the JSON-LD and Maps.
   it("only shows prices from OFFERS", () => {
@@ -306,9 +308,28 @@ describe("privacy and copy compliance", () => {
     }
   });
 
-  it("clarifies Plugo storefront setup for Ummu Alfatih", () => {
+  it("clarifies Plugo storefront setup for Ummu Alfatih on home and /website/", () => {
     expect(id.showcase.body).toContain("Toko online (Plugo) aku bantu siapkan");
     expect(en.showcase.body).toContain("I helped set up their Plugo online shop");
+    const idWeb = id.lanes.items.find((l) => l.slug === "website")!;
+    const enWeb = en.lanes.items.find((l) => l.slug === "website")!;
+    expect(idWeb.problems[0]?.proof).toContain("Plugo");
+    expect(enWeb.problems[0]?.proof).toContain("Plugo");
+    expect(strings(idWeb.problems).join(" ")).not.toMatch(/situs ini|situs yang sedang kamu buka/i);
+    expect(strings(enWeb.problems).join(" ")).not.toMatch(/this site|site you are reading/i);
+  });
+
+  it("keeps VP Business wording and draft wording for Accounting AI", () => {
+    const idText = strings(id).join("\n");
+    const enText = strings(en).join("\n");
+    expect(idText).not.toMatch(/VP Business Support/i);
+    expect(enText).not.toMatch(/VP Business Support/i);
+    expect(id.why.trustLine).toContain("VP Business");
+    expect(id.why.trustLine).toContain("tahun ke-5");
+    expect(en.why.trustLine).toContain("VP Business");
+    expect(en.why.trustLine).toContain("fifth year");
+    expect(id.lanes.items.find((l) => l.slug === "pembukuan")?.hero.lede).toContain("draf jurnal");
+    expect(en.lanes.items.find((l) => l.slug === "pembukuan")?.hero.lede).toContain("journal draft");
   });
 
   it("states live Admos Laris fee line without merchant or order counts", () => {

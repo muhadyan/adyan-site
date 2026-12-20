@@ -59,7 +59,6 @@ const full = locale === "en";
       </p>
     </Hero>
     <LaneCards lanes={copy.lanes} locale={locale} />
-    {!full && <QuickStart heading={QUICK_START.homeTitle} />}
     {
       full && (
         <section class="rescue-banner wrap" aria-label="48-hour backend rescue sprint">
@@ -78,6 +77,7 @@ const full = locale === "en";
     <ProofStrip figures={copy.proof} />
     <Why why={copy.why} />
     <Showcase showcase={copy.showcase} compact={!full} />
+    {!full && <QuickStart heading={QUICK_START.homeTitle} />}
     {full && <Products products={copy.products} locale={locale} />}
     {full && <Clients clients={copy.clients} locale={locale} skip={["ummu-alfatih"]} />}
     <Process process={copy.process} />
