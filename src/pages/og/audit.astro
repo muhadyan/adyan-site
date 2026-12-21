@@ -1,0 +1,76 @@
+---
+// Typography-only OG card for /en/audit/ (zero people or animals, no XMP AI metadata).
+import "../../styles/global.css";
+import { SITE } from "../../config";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>OG Audit</title>
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow num">{SITE.name} · Free Self-Audit</p>
+      <h1>Postgres RLS, API Latency &amp; AWS Cost Self-Audit.</h1>
+      <div class="meta num">
+        <span class="pill">15 Read-Only Checks</span>
+        <span class="pill">Live 0-100 Risk Score</span>
+        <span class="pill">Under 10 min</span>
+      </div>
+      <p class="url num">adyan.admos.id/en/audit/</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+  }
+
+  .card {
+    display: grid;
+    align-content: center;
+    gap: 28px;
+    height: 100%;
+    padding: 0 84px;
+    border-bottom: 16px solid var(--ledger);
+  }
+
+  .eyebrow {
+    font-size: 20px;
+    color: var(--ledger-deep);
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: 62px;
+    font-variation-settings: "wdth" 125;
+    line-height: 1.04;
+    max-width: 18ch;
+  }
+
+  .meta {
+    display: flex;
+    gap: 16px;
+    font-size: 21px;
+  }
+
+  .pill {
+    padding: 10px 18px;
+    border: 2px solid var(--ledger);
+    border-radius: 6px;
+    background: var(--ledger-tint);
+    color: var(--ledger-deep);
+    font-weight: 600;
+  }
+
+  .url {
+    font-size: 24px;
+    color: var(--ledger);
+  }
+</style>
