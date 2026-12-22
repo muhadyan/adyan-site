@@ -17,7 +17,7 @@ export const BUSINESS = {
     district: "Depok",
     locality: "Kabupaten Sleman",
     region: "DI Yogyakarta",
-    postalCode: "55281",
+    postalCode: "55282",
   },
   geo: { lat: -7.7530875, lng: 110.4292598 },
   hours: {

@@ -23,10 +23,12 @@ describe("BUSINESS", () => {
     expect(BUSINESS.name).toBe("Admos ERP");
   });
 
-  it("has a full Sleman street address with a 5-digit postcode", () => {
+  it("has a full Sleman street address with postcode 55282", () => {
     expect(BUSINESS.address.street).toMatch(/^Jl\. /);
     expect(BUSINESS.address.region).toBe("DI Yogyakarta");
-    expect(BUSINESS.address.postalCode).toMatch(/^\d{5}$/);
+    expect(BUSINESS.address.postalCode).toBe("55282");
+    expect(siteJsonLd()).toContain("55282");
+    expect(siteJsonLd()).not.toContain("55281");
   });
 
   it("has coordinates inside the Yogyakarta area", () => {
