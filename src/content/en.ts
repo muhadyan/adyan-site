@@ -17,9 +17,9 @@ export const en: Copy = {
     ],
     cta: "Ask which system fits on WhatsApp",
     ctaNote: "Share a quick note about your business and I will reply directly with scope, cost, and timeline.",
-    chip: "ex Tokopedia, 5+ yrs Finance",
     reply: "Direct reply from Adyan",
     hours: "(Mon-Sat, 09:00-17:00 WIB, no agency middlemen).",
+    trustHome: "Adyan Rohutomo (ex Tokopedia), direct reply Mon-Sat 09:00-17:00 WIB, no agency middlemen.",
     shotsCaption: "Ummu Alfatih online shop and Admos Laris POS (sample data)",
   },
   lanes: {

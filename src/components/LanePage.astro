@@ -17,7 +17,7 @@ import QuickStart from "./QuickStart.astro";
 import Faq from "./Faq.astro";
 import Footer from "./Footer.astro";
 import StickyWa from "./StickyWa.astro";
-import { QUICK_START } from "../data/quickstart";
+import { ACCOUNTING_PRICING, QUICK_START } from "../data/quickstart";
 
 interface Props {
   locale: Locale;
@@ -31,6 +31,18 @@ const paths = { id: lanePath(lane.slug, "id"), en: lanePath(lane.slug, "en") };
 const from = OFFERS[lane.packages[0]!.offer].from;
 const phones = LANE_SHOTS[lane.slug].map((file) => findShot(file)!);
 const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
+const pembukuanSaasPrice =
+  locale === "id"
+    ? `${rupiah(ACCOUNTING_PRICING.monthly, "id")}/bulan`
+    : `Rp${ACCOUNTING_PRICING.monthly.toLocaleString("en-US")}/month`;
+const pembukuanReadyLine =
+  locale === "id"
+    ? `Siap pakai: ${pembukuanSaasPrice}, gratis ${ACCOUNTING_PRICING.trialDays} hari pertama`
+    : `Ready to use: ${pembukuanSaasPrice}, free first ${ACCOUNTING_PRICING.trialDays} days`;
+const pembukuanCustomLine =
+  locale === "id"
+    ? `Custom: ${copy.lanes.from} ${rupiah(from, "id")}`
+    : `Custom: ${copy.lanes.from} ${rupiah(from, "en")}`;
 ---
 
 <Base
@@ -58,12 +70,19 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
           phones={phones}
         >
           <p>{lane.hero.lede}</p>
-          <p class="start">
-            <span class="from">{copy.lanes.from}</span>
-            <span class="total">{rupiah(from, locale)}</span>
-            <span class="scope">{lane.hero.scope}</span>
-            <span class="from">{price.finalShort}</span>
-          </p>
+          {lane.slug === "pembukuan" ? (
+            <ul class="dual-start">
+              <li>{pembukuanReadyLine}</li>
+              <li>{pembukuanCustomLine}</li>
+            </ul>
+          ) : (
+            <p class="start">
+              <span class="from">{copy.lanes.from}</span>
+              <span class="total">{rupiah(from, locale)}</span>
+              <span class="scope">{lane.hero.scope}</span>
+              <span class="from">{price.finalShort}</span>
+            </p>
+          )}
         </Hero>
       )
     }
@@ -91,7 +110,9 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
       </div>
     </section>
 
-    {locale === "id" && lane.slug === "pembukuan" && <QuickStart heading={QUICK_START.pembukuanTitle} />}
+    {locale === "id" && lane.slug === "pembukuan" && (
+      <QuickStart heading={QUICK_START.pembukuanTitle} showSaasNote={false} />
+    )}
 
     <section class="section" aria-labelledby="problems-title">
       <div class="wrap">
@@ -163,6 +184,23 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
 
   .start .total {
     font-size: 1.75rem;
+  }
+
+  .dual-start {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 0;
+    list-style: none;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .dual-start li {
+    padding-left: 12px;
+    border-left: 3px double var(--ledger);
   }
 
   .from {

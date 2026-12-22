@@ -19,9 +19,9 @@ export const id: Copy = {
     ],
     cta: "Tanya kecocokan sistem via WA",
     ctaNote: "Ceritakan singkat usahamu, aku balas langsung dengan saran alur, perkiraan biaya, dan waktu.",
-    chip: "ex Tokopedia, 5+ th Finance",
     reply: "Balas langsung dari Adyan",
     hours: "(Senin-Sabtu, 09.00-17.00 WIB, bukan admin CS).",
+    trustHome: "Adyan Rohutomo (ex Tokopedia), balas langsung Senin-Sabtu 09.00-17.00 WIB, bukan admin CS.",
     shotsCaption: "Toko online Ummu Alfatih dan kasir Admos Laris (contoh data)",
   },
   lanes: {

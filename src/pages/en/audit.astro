@@ -106,13 +106,13 @@ const jsonLd = auditJsonLd();
     <div class="container jump-inner">
       <div class="jump-tabs">
         <button type="button" class="jump-tab" data-scroll-target="section-a">
-          A. Postgres RLS &amp; Security <span class="jump-count" id="nav-count-a">0/5</span>
+          <span>A. <span class="tab-long">Postgres </span>RLS<span class="tab-long"> &amp; Security</span></span> <span class="jump-count" id="nav-count-a">0/5</span>
         </button>
         <button type="button" class="jump-tab" data-scroll-target="section-b">
-          B. Latency &amp; SQL <span class="jump-count" id="nav-count-b">0/5</span>
+          <span>B. <span class="tab-long">Latency &amp; </span>SQL</span> <span class="jump-count" id="nav-count-b">0/5</span>
         </button>
         <button type="button" class="jump-tab" data-scroll-target="section-c">
-          C. AWS Cost &amp; Retries <span class="jump-count" id="nav-count-c">0/5</span>
+          <span>C. AWS<span class="tab-long"> Cost &amp; Retries</span></span> <span class="jump-count" id="nav-count-c">0/5</span>
         </button>
       </div>
       <div class="jump-utils">
@@ -353,7 +353,7 @@ const jsonLd = auditJsonLd();
             Message on WhatsApp (62821-3873-5653)
           </a>
           <p class="scope-note" style="margin-top:4px;">
-            Live overlap: 20:00-22:00 WIB (09:00-11:00 ET). Individual engineering contractor invoice via Contra, Upwork, or direct Wise USD transfer.
+            Live overlap: 20:00-22:00 WIB (8-10 AM ET in winter, 9-11 AM ET in summer). Individual engineering contractor invoice via Contra, Upwork, or direct Wise USD transfer.
           </p>
         </div>
       </div>
@@ -1137,7 +1137,8 @@ const jsonLd = auditJsonLd();
           if (scrollBtn) {
             var el = document.getElementById(scrollBtn.getAttribute("data-scroll-target"));
             if (el) {
-              el.scrollIntoView({ behavior: "smooth", block: "start" });
+              var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
             }
           }
         });
@@ -1345,6 +1346,7 @@ const jsonLd = auditJsonLd();
       align-items: center;
       justify-content: center;
       gap: 7px;
+      min-height: 44px;
       padding: 10px 16px;
       font-size: 14px;
       font-weight: 600;
@@ -1411,24 +1413,24 @@ const jsonLd = auditJsonLd();
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      overflow-x: auto;
-      scrollbar-width: thin;
+      gap: 6px;
+      padding: 8px 0;
     }
 
     .jump-tabs {
       display: flex;
-      gap: 8px;
-      flex-shrink: 0;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
     }
 
     .jump-tab {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
       min-height: 40px;
-      padding: 8px 12px;
+      padding: 6px 8px;
       font-size: 13px;
       font-weight: 600;
       color: var(--ink-secondary);
@@ -1436,6 +1438,10 @@ const jsonLd = auditJsonLd();
       border: 1px solid var(--border);
       border-radius: 999px;
       white-space: nowrap;
+    }
+
+    .tab-long {
+      display: none;
     }
 
     .jump-tab:hover {
@@ -1448,7 +1454,7 @@ const jsonLd = auditJsonLd();
       font-size: 13px;
       color: var(--ink-muted);
       background: var(--surface);
-      padding: 0 6px;
+      padding: 0 5px;
       border-radius: 999px;
       border: 1px solid var(--border);
     }
@@ -1458,6 +1464,38 @@ const jsonLd = auditJsonLd();
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    .jump-utils .btn-sm {
+      padding: 6px 10px;
+    }
+
+    @media (min-width: 760px) {
+      .jump-inner {
+        gap: 12px;
+        padding: 10px 0;
+      }
+
+      .jump-tabs {
+        gap: 8px;
+      }
+
+      .jump-tab {
+        gap: 6px;
+        padding: 8px 12px;
+      }
+
+      .tab-long {
+        display: inline;
+      }
+
+      .jump-count {
+        padding: 0 6px;
+      }
+
+      .jump-utils .btn-sm {
+        padding: 8px 14px;
+      }
     }
 
     /* Proof Strip */
@@ -2254,6 +2292,20 @@ const jsonLd = auditJsonLd();
     @media (min-width: 1060px) {
       .mobile-dock {
         display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .btn,
+      .check-card,
+      .status-btn,
+      .gauge-fill,
+      .bar-fill {
+        transition: none;
       }
     }
 

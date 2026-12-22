@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { waLink } from "../config";
 import type { Copy, Locale } from "../content/types";
 import type { Shot } from "../data/work";
+import portrait from "../assets/profile/adyan.jpg";
 import WaIcon from "./WaIcon.astro";
 
 interface Props {
@@ -18,10 +19,25 @@ interface Props {
   /** Desktop screenshot shown behind the first phone on large screens (home only). */
   wide?: Shot;
   caption?: string;
+  /** Show a small portrait and single "ex Tokopedia" reply line (home pages only). */
+  showPortrait?: boolean;
 }
 
 // The price lines go in the default slot, between the headline and the button.
-const { copy, locale, title, ctaLabel, riskStrip, ctaNote, wa, lane, phones, wide, caption } = Astro.props;
+const {
+  copy,
+  locale,
+  title,
+  ctaLabel,
+  riskStrip,
+  ctaNote,
+  wa,
+  lane,
+  phones,
+  wide,
+  caption,
+  showPortrait = false,
+} = Astro.props;
 const { hero } = copy;
 ---
 
@@ -45,9 +61,18 @@ const { hero } = copy;
       {riskStrip && <p class="risk-strip">{riskStrip}</p>}
       <p class="cta-note">{ctaNote}</p>
     </div>
-    <p class="trust">
-      {hero.reply} <span class="hours">{hero.hours}</span>
-    </p>
+    {
+      showPortrait ? (
+        <div class="trust-home">
+          <Image src={portrait} alt={copy.why.photoAlt} widths={[40, 80]} sizes="40px" class="face" loading="eager" />
+          <p>{hero.trustHome}</p>
+        </div>
+      ) : (
+        <p class="trust">
+          {hero.reply} <span class="hours">{hero.hours}</span>
+        </p>
+      )
+    }
   </div>
   <figure class:list={["visual", { "has-wide": wide }]}>
     {
@@ -154,6 +179,27 @@ const { hero } = copy;
     color: var(--ink);
     font-size: 0.8125rem;
     line-height: 1.4;
+  }
+
+  .trust-home {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 0.8125rem;
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .trust-home :global(.face) {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    border: 2px solid var(--slip);
+    outline: 1px solid var(--rule);
   }
 
   .hours {

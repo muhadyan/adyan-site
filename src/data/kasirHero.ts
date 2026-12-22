@@ -1,5 +1,5 @@
 import type { Locale } from "../content/types";
-import { OFFERS, rupiah } from "./offers";
+import { rupiah } from "./offers";
 
 export const LARIS_URL = "https://laris.admos.id";
 
@@ -12,6 +12,7 @@ export const LARIS_PRICING = {
 
 export type KasirHeroCopy = {
   readyLead: string;
+  readyFreeNote: string;
   ready: {
     badge: string;
     title: string;
@@ -30,6 +31,7 @@ export type KasirHeroCopy = {
 export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
   id: {
     readyLead: "Siap pakai:",
+    readyFreeNote: `(gratis ${LARIS_PRICING.freeOrders} pesanan lunas/bulan)`,
     ready: {
       badge: "Siap pakai",
       title: "Admos Laris",
@@ -46,6 +48,7 @@ export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
   },
   en: {
     readyLead: "Ready to use:",
+    readyFreeNote: `(free first ${LARIS_PRICING.freeOrders} paid orders/month)`,
     ready: {
       badge: "Ready to use",
       title: "Admos Laris",
@@ -55,7 +58,7 @@ export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
     custom: {
       badge: "Custom build",
       title: "Custom POS and stock",
-      body: `From ${rupiah(OFFERS.kasir.from, "en")} (1 outlet, cashier + admin accounts, source code in your name, about 3-4 weeks).`,
+      body: "1 outlet, cashier + admin accounts, source code in your name, about 3-4 weeks.",
       cta: "See custom package",
     },
     caption: "Admos Laris on a phone (sample data).",

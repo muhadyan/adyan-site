@@ -1,6 +1,7 @@
 ---
 import type { Locale } from "../content/types";
-import { ACCOUNTING_URL } from "../data/quickstart";
+import { rupiah } from "../data/offers";
+import { ACCOUNTING_PRICING, ACCOUNTING_URL } from "../data/quickstart";
 
 interface Props {
   locale: Locale;
@@ -14,8 +15,8 @@ const COPY = {
     ready: {
       badge: "Siap pakai",
       title: "Admos Accounting",
-      body: "Aplikasi siap pakai tanpa instalasi. Foto nota, AI menyusun draf jurnal yang tinggal kamu setujui, plus opsi migrasi Excel atau self-host di daftar harga di bawah.",
-      cta: "Coba Admos Accounting gratis 30 hari",
+      body: `${rupiah(ACCOUNTING_PRICING.monthly, "id")}/bulan setelah ${ACCOUNTING_PRICING.trialDays} hari gratis, termasuk ${ACCOUNTING_PRICING.welcomeCredits} kredit AI selamat datang dan ${ACCOUNTING_PRICING.monthlyCredits} kredit AI/bulan untuk draf jurnal yang kamu setujui.`,
+      cta: `Coba Admos Accounting gratis ${ACCOUNTING_PRICING.trialDays} hari`,
     },
     custom: {
       badge: "Custom build",

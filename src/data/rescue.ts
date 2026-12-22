@@ -47,7 +47,7 @@ export const RESCUE_TIERS = [
       "Everything in Tier 1",
       "Up to 3 scoped PRs with tests",
       "Rollback steps and verification checklist",
-      "30-minute recorded Loom or Google Meet walkthrough (09:00-11:00 ET / 20:00-22:00 WIB)",
+      "30-minute recorded Loom or Google Meet walkthrough (20:00-22:00 WIB, 8-10 AM ET in winter, 9-11 AM ET in summer)",
     ],
   },
 ] as const;
@@ -119,7 +119,7 @@ export const RESCUE_FAQ = [
   },
   {
     q: "Time zone?",
-    a: "Indonesia (WIB, GMT+7). Standard US overlap call window: 09:00-11:00 ET (20:00-22:00 WIB).",
+    a: "Indonesia (WIB, GMT+7). Standard US overlap call window: 20:00-22:00 WIB (8-10 AM ET in winter, 9-11 AM ET in summer).",
   },
 ] as const;
 

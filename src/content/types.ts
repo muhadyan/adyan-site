@@ -35,9 +35,9 @@ export type Copy = {
     lede: { text: string; price: string }[];
     cta: string;
     ctaNote: string;
-    chip: string;
     reply: string;
     hours: string;
+    trustHome: string;
     shotsCaption: string;
   };
   lanes: {
