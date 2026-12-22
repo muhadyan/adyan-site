@@ -1,0 +1,1018 @@
+---
+import "../styles/global.css";
+import { SITE, waLink } from "../config";
+import { BUSINESS } from "../data/business";
+import {
+  CEK_HPP_DEFAULT_MIGRATION,
+  CEK_HPP_META,
+  CEK_HPP_PEMBUKUAN_PATH,
+  CEK_HPP_WA_DEFAULT_MESSAGE,
+  MIGRATION_CHECKS,
+  MIGRATION_GROUPS,
+  buildMigrationSummary,
+  cekHppJsonLd,
+  computeHpp,
+  formatMargin,
+  formatRp,
+} from "../data/cekHpp";
+import WaIcon from "../components/WaIcon.astro";
+
+const canonical = new URL(CEK_HPP_META.path, SITE.url).href;
+const jsonLd = cekHppJsonLd();
+
+const DEFAULT_HPP = computeHpp({
+  costProduct: 65000,
+  costPack: 4000,
+  costInbound: 3000,
+  sellPrice: 125000,
+  feePct: 8,
+  promoPct: 5,
+  fixedMonthly: 6000000,
+  targetMargin: 30,
+});
+const DEFAULT_MIG_SUMMARY = buildMigrationSummary(CEK_HPP_DEFAULT_MIGRATION);
+const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
+  ? `${DEFAULT_HPP.bepUnits.toLocaleString("id-ID")} unit (${formatRp(DEFAULT_HPP.bepOmzet)})`
+  : "Belum BEP";
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{CEK_HPP_META.title}</title>
+    <meta name="description" content={CEK_HPP_META.description} />
+    <meta name="theme-color" content="#f2f4ef" />
+    <meta name="google-site-verification" content={SITE.googleSiteVerification} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={CEK_HPP_META.title} />
+    <meta property="og:description" content={CEK_HPP_META.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={CEK_HPP_META.ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="id_ID" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={CEK_HPP_META.ogImage} />
+
+    <script type="application/ld+json" set:html={jsonLd} />
+    <!-- iOS Safari applies :active press feedback only while a touch listener exists. -->
+    <script is:inline>
+      document.addEventListener("touchstart", () => {}, { passive: true });
+    </script>
+    <script
+      is:inline
+      defer
+      src={SITE.umamiSrc}
+      data-website-id={SITE.umamiId}
+      data-domains="adyan.admos.id"
+    ></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Langsung ke isi</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand-link" href="/">
+          {SITE.name}<span class="brand-sub"> · {BUSINESS.name}</span>
+        </a>
+        <nav class="header-nav" aria-label="Navigasi halaman">
+          <a
+            class="back-link"
+            href={CEK_HPP_PEMBUKUAN_PATH}
+            data-umami-event="lane-open"
+            data-umami-event-lane="pembukuan"
+            data-umami-event-spot="cek-hpp"
+          >
+            ← Pembukuan
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <span class="chip hero-tag">Alat Bantu UMKM Indonesia · {BUSINESS.name}</span>
+        <h1>Kalkulator HPP, Margin &amp; Kesiapan Migrasi Excel ke Pembukuan</h1>
+        <p class="hero-lead">
+          Hitung cepat harga jual realistis setelah potongan channel/marketplace dan cek apakah file Excel usaha Anda sudah siap dipindahkan ke pembukuan double-entry.
+        </p>
+        <p class="privacy-pill num">
+          100% lokal di browser Anda. Tidak ada data angka yang dikirim ke server.
+        </p>
+      </div>
+    </section>
+
+    <main id="main" class="wrap tool-main">
+      <div class="tabs" role="tablist" aria-label="Pilih alat bantu">
+        <button
+          class="tab-btn active"
+          type="button"
+          role="tab"
+          id="tab-hpp"
+          aria-selected="true"
+          aria-controls="panel-hpp"
+          data-tab="hpp"
+        >
+          1. Kalkulator HPP &amp; Margin
+        </button>
+        <button
+          class="tab-btn"
+          type="button"
+          role="tab"
+          id="tab-excel"
+          aria-selected="false"
+          aria-controls="panel-excel"
+          data-tab="excel"
+        >
+          2. Checklist Migrasi Excel (12 Poin)
+        </button>
+      </div>
+
+      <!-- PANEL 1: HPP CALCULATOR -->
+      <section class="panel active" id="panel-hpp" role="tabpanel" aria-labelledby="tab-hpp">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Komponen Biaya &amp; Target Anda</h2>
+            <p class="sub">Ubah angka sesuai satu produk atau rata-rata produk terlaris usaha Anda.</p>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="costProduct">Modal Produk / Bahan Baku (Rp)</label>
+                <input id="costProduct" type="number" min="0" inputmode="decimal" value="65000" />
+              </div>
+              <div class="field">
+                <label for="costPack">Kemasan &amp; Label per Unit (Rp)</label>
+                <input id="costPack" type="number" min="0" inputmode="decimal" value="4000" />
+              </div>
+              <div class="field">
+                <label for="costInbound">Ongkir Masuk / Lainnya per Unit (Rp)</label>
+                <input id="costInbound" type="number" min="0" inputmode="decimal" value="3000" />
+              </div>
+              <div class="field">
+                <label for="sellPrice">Harga Jual Saat Ini (Rp)</label>
+                <input id="sellPrice" type="number" min="0" inputmode="decimal" value="125000" />
+              </div>
+              <div class="field">
+                <label for="feePct">Potongan Channel / Marketplace (%)</label>
+                <input id="feePct" type="number" min="0" max="80" step="0.5" inputmode="decimal" value="8" />
+                <small>Misal admin marketplace, QRIS 0,70%, atau afiliasi.</small>
+              </div>
+              <div class="field">
+                <label for="promoPct">Rata-rata Diskon / Voucher (%)</label>
+                <input id="promoPct" type="number" min="0" max="80" step="0.5" inputmode="decimal" value="5" />
+              </div>
+              <div class="field">
+                <label for="fixedMonthly">Biaya Tetap Bulanan (Rp)</label>
+                <input id="fixedMonthly" type="number" min="0" inputmode="decimal" value="6000000" />
+                <small>Sewa, gaji tetap, listrik, internet, software.</small>
+              </div>
+              <div class="field">
+                <label for="targetMargin">Target Margin Kontribusi (%)</label>
+                <input id="targetMargin" type="number" min="1" max="85" step="1" inputmode="decimal" value="30" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Hasil Hitung Langsung di Browser</h2>
+            <p class="sub">Dihitung dari harga jual efektif setelah diskon dan potongan channel.</p>
+
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="k-label">HPP Dasar / Unit</div>
+                <div class="k-val num" id="outHpp">{formatRp(DEFAULT_HPP.hpp)}</div>
+              </div>
+              <div class="kpi">
+                <div class="k-label">Penerimaan Bersih</div>
+                <div class="k-val num" id="outNetRev">{formatRp(DEFAULT_HPP.netRev)}</div>
+              </div>
+              <div class="kpi highlight">
+                <div class="k-label">Laba Kotor / Unit</div>
+                <div class="k-val num" id="outProfit">{formatRp(DEFAULT_HPP.profit)}</div>
+              </div>
+              <div class="kpi">
+                <div class="k-label">Margin Nyata</div>
+                <div class="k-val num" id="outMargin">{formatMargin(DEFAULT_HPP.marginPct)}</div>
+              </div>
+              <div class="kpi">
+                <div class="k-label">Harga Jual Minimum Target</div>
+                <div class="k-val num" id="outRecPrice">{formatRp(DEFAULT_HPP.recPrice)}</div>
+              </div>
+              <div class="kpi">
+                <div class="k-label">BEP Bulanan</div>
+                <div class="k-val num" id="outBep">{DEFAULT_BEP_LABEL}</div>
+              </div>
+            </div>
+
+            <div class={`alert-box ${DEFAULT_HPP.tone}`} id="hppAdvice" aria-live="polite">
+              {DEFAULT_HPP.advice}
+            </div>
+
+            <div class="btn-row">
+              <button
+                class="btn btn-secondary"
+                type="button"
+                id="copyHppBtn"
+                data-umami-event="cek-hpp-copy-summary"
+                data-umami-event-part="hpp"
+              >
+                Salin Ringkasan HPP
+              </button>
+              <button class="btn btn-primary" type="button" id="goChecklistBtn">
+                Lanjut Cek Kesiapan Excel →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: EXCEL MIGRATION CHECKLIST -->
+      <section class="panel" id="panel-excel" role="tabpanel" aria-labelledby="tab-excel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Checklist 12 Poin Kesiapan Migrasi Excel</h2>
+            <p class="sub">Centang poin yang sudah tersedia dan rapi di pembukuan Anda saat ini.</p>
+
+            {
+              MIGRATION_GROUPS.map((group) => (
+                <>
+                  <div class="group-title">{group.title}</div>
+                  {MIGRATION_CHECKS.filter((item) => item.group === group.id).map((item) => (
+                    <label class="check-item">
+                      <input type="checkbox" class="mig-chk" data-label={item.label} />
+                      <div>
+                        <strong>{item.title}</strong>
+                        <span>{item.detail}</span>
+                      </div>
+                    </label>
+                  ))}
+                </>
+              ))
+            }
+          </div>
+
+          <div class="card">
+            <h2>Skor Kesiapan Migrasi</h2>
+            <p class="sub">Rekomendasi jujur berdasarkan kondisi data Anda saat ini.</p>
+
+            <div class="score-num num" id="migScore">
+              {CEK_HPP_DEFAULT_MIGRATION.score} / 100
+            </div>
+            <div class="score-meter" aria-hidden="true">
+              <div class="score-fill" id="migFill"></div>
+            </div>
+            <div class={`alert-box ${CEK_HPP_DEFAULT_MIGRATION.tone}`} id="migTierBox" aria-live="polite">
+              {CEK_HPP_DEFAULT_MIGRATION.recommendation}
+            </div>
+
+            <pre class="summary-pre" id="migSummary">{DEFAULT_MIG_SUMMARY}</pre>
+
+            <div class="btn-row">
+              <button
+                class="btn btn-secondary"
+                type="button"
+                id="copyMigBtn"
+                data-umami-event="cek-hpp-copy-summary"
+                data-umami-event-part="excel"
+              >
+                Salin Ringkasan
+              </button>
+              <a
+                class="btn btn-primary"
+                id="waMigBtn"
+                href={waLink(CEK_HPP_WA_DEFAULT_MESSAGE)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-umami-event="wa-click"
+                data-umami-event-lane="cek-hpp"
+              >
+                <WaIcon />
+                Konsultasi WA ke Adyan
+              </a>
+            </div>
+            <p class="honest-note">
+              Catatan jujur: jika Anda hanya butuh pembukuan rapi dengan biaya ringan, kami arahkan ke opsi SaaS Rp 99.000/bulan tanpa menawarkan proyek custom berlebihan.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tier-list" aria-label="Pilihan tindak lanjut">
+        <div class="tier-card">
+          <h3>Admos Accounting (SaaS)</h3>
+          <div class="price num">Trial 30 hari · Rp 99.000/bln</div>
+          <p>
+            Termasuk 60 kredit AI selamat datang + 200 kredit AI/bulan untuk draf jurnal yang Anda setujui (top-up Rp 100/kredit). Menambah kuota gratis Admos Laris terkait menjadi 1.000 pesanan lunas/bulan.
+          </p>
+        </div>
+        <div class="tier-card">
+          <h3>Quickstart Sekali Bayar</h3>
+          <div class="price num">Rp 1.000.000 - Rp 1.999.000</div>
+          <p>
+            Migrasi dari Excel Rp 1.250.000 (+ SaaS Rp 99.000/bln), Self-Host Setup Rp 1.000.000, atau Bundle Self-Host + Migrasi Rp 1.999.000.
+          </p>
+        </div>
+        <div class="tier-card">
+          <h3>Pembukuan Custom</h3>
+          <div class="price num">Mulai Rp 10.000.000</div>
+          <p>
+            Untuk 1-3 cabang dengan alur approval unik. Estimasi tertulis sebelum bayar, source code dan database atas nama Anda, garansi bug 90 hari.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>
+          Dibuat oleh M Adyan Rohutomo · {BUSINESS.name} (
+          <a
+            href={CEK_HPP_PEMBUKUAN_PATH}
+            data-umami-event="lane-open"
+            data-umami-event-lane="pembukuan"
+            data-umami-event-spot="cek-hpp"
+          >
+            adyan.admos.id/pembukuan/
+          </a>
+          ). Berjalan lokal di browser Anda.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      import { waLink } from "../config";
+      import { appendPitchCodeToWa, rememberPitchCode, tagClicks } from "../lib/pitchCode";
+      import {
+        buildCekHppWaMessage,
+        buildHppSummary,
+        buildMigrationSummary,
+        computeHpp,
+        computeMigration,
+        formatMargin,
+        formatRp,
+      } from "../data/cekHpp";
+
+      let store: Storage | null = null;
+      try {
+        store = window.sessionStorage;
+      } catch {
+        store = null;
+      }
+      const pitchCode = rememberPitchCode(window.location.search, store);
+      tagClicks(document, pitchCode);
+
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".tab-btn"));
+      const panels: Record<string, HTMLElement | null> = {
+        hpp: document.getElementById("panel-hpp"),
+        excel: document.getElementById("panel-excel"),
+      };
+
+      function switchTab(name: string): void {
+        for (const tab of tabs) {
+          const active = tab.getAttribute("data-tab") === name;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+        }
+        for (const [key, panel] of Object.entries(panels)) {
+          panel?.classList.toggle("active", key === name);
+        }
+      }
+
+      for (const tab of tabs) {
+        tab.addEventListener("click", () => {
+          const target = tab.getAttribute("data-tab");
+          if (target) switchTab(target);
+        });
+      }
+
+      document.getElementById("goChecklistBtn")?.addEventListener("click", () => {
+        switchTab("excel");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const hppIds = [
+        "costProduct",
+        "costPack",
+        "costInbound",
+        "sellPrice",
+        "feePct",
+        "promoPct",
+        "fixedMonthly",
+        "targetMargin",
+      ] as const;
+
+      function readNum(id: string): number {
+        const el = document.getElementById(id) as HTMLInputElement | null;
+        return el ? Number(el.value) : 0;
+      }
+
+      let lastHppText = "";
+      function calcHpp(): void {
+        const result = computeHpp({
+          costProduct: readNum("costProduct"),
+          costPack: readNum("costPack"),
+          costInbound: readNum("costInbound"),
+          sellPrice: readNum("sellPrice"),
+          feePct: readNum("feePct"),
+          promoPct: readNum("promoPct"),
+          fixedMonthly: readNum("fixedMonthly"),
+          targetMargin: readNum("targetMargin"),
+        });
+
+        const outHpp = document.getElementById("outHpp");
+        const outNetRev = document.getElementById("outNetRev");
+        const outProfit = document.getElementById("outProfit");
+        const outMargin = document.getElementById("outMargin");
+        const outRecPrice = document.getElementById("outRecPrice");
+        const outBep = document.getElementById("outBep");
+        const advice = document.getElementById("hppAdvice");
+
+        if (outHpp) outHpp.textContent = formatRp(result.hpp);
+        if (outNetRev) outNetRev.textContent = formatRp(result.netRev);
+        if (outProfit) outProfit.textContent = formatRp(result.profit);
+        if (outMargin) outMargin.textContent = formatMargin(result.marginPct);
+        if (outRecPrice) outRecPrice.textContent = formatRp(result.recPrice);
+        if (outBep) {
+          outBep.textContent = result.bepReachable
+            ? `${result.bepUnits.toLocaleString("id-ID")} unit (${formatRp(result.bepOmzet)})`
+            : "Belum BEP";
+        }
+        if (advice) {
+          advice.className = `alert-box ${result.tone}`;
+          advice.textContent = result.advice;
+        }
+        lastHppText = buildHppSummary(result);
+      }
+
+      for (const id of hppIds) {
+        document.getElementById(id)?.addEventListener("input", calcHpp);
+      }
+
+      const checks = Array.from(document.querySelectorAll<HTMLInputElement>(".mig-chk"));
+      let lastMigText = "";
+
+      function calcMig(): void {
+        const result = computeMigration(checks.map((c) => c.checked));
+        const scoreEl = document.getElementById("migScore");
+        const fillEl = document.getElementById("migFill");
+        const tierEl = document.getElementById("migTierBox");
+        const summaryEl = document.getElementById("migSummary");
+        const waBtn = document.getElementById("waMigBtn") as HTMLAnchorElement | null;
+
+        if (scoreEl) scoreEl.textContent = `${result.score} / 100`;
+        if (fillEl) {
+          fillEl.style.width = `${result.score}%`;
+          fillEl.style.background = result.barColor;
+        }
+        if (tierEl) {
+          tierEl.className = `alert-box ${result.tone}`;
+          tierEl.textContent = result.recommendation;
+        }
+
+        lastMigText = buildMigrationSummary(result);
+        if (summaryEl) summaryEl.textContent = lastMigText;
+
+        const waUrl = appendPitchCodeToWa(waLink(buildCekHppWaMessage(lastMigText)), pitchCode);
+        if (waBtn) waBtn.href = waUrl;
+      }
+
+      for (const chk of checks) {
+        chk.addEventListener("change", calcMig);
+      }
+
+      function fallbackCopy(txt: string, onDone: () => void): void {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) onDone();
+        } catch {
+          // Summary remains visible and selectable.
+        }
+        document.body.removeChild(ta);
+      }
+
+      function copyText(txt: string, btn: HTMLButtonElement | null, orig: string): void {
+        if (!btn) return;
+        const done = () => {
+          btn.textContent = "Tersalin!";
+          window.setTimeout(() => {
+            btn.textContent = orig;
+          }, 1500);
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+        } else {
+          fallbackCopy(txt, done);
+        }
+      }
+
+      const copyHppBtn = document.getElementById("copyHppBtn") as HTMLButtonElement | null;
+      const copyMigBtn = document.getElementById("copyMigBtn") as HTMLButtonElement | null;
+      copyHppBtn?.addEventListener("click", () => copyText(lastHppText, copyHppBtn, "Salin Ringkasan HPP"));
+      copyMigBtn?.addEventListener("click", () => copyText(lastMigText, copyMigBtn, "Salin Ringkasan"));
+
+      calcHpp();
+      calcMig();
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+  }
+
+  .brand-link {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-variation-settings: "wdth" 118;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .header-nav {
+    flex-shrink: 0;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--slip);
+    color: var(--ledger-deep);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .hero {
+    background: var(--ledger-deep);
+    color: #f3f7f6;
+    padding: 36px 0 32px;
+    border-bottom: 4px solid var(--ledger);
+  }
+
+  .hero-inner {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+  }
+
+  .hero-tag {
+    background: rgb(255 255 255 / 0.14);
+    color: #d8efe6;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.65rem, 1.25rem + 1.8vw, 2.5rem);
+    max-width: 26ch;
+    color: #fff;
+  }
+
+  .hero-lead {
+    margin: 0;
+    font-size: 0.96rem;
+    color: #d8e7e1;
+    max-width: 44rem;
+  }
+
+  .privacy-pill {
+    font-size: 0.78rem;
+    color: #b7d7ca;
+  }
+
+  .tool-main {
+    padding-block: 24px 40px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .tab-btn {
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background: var(--slip);
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .tab-btn.active {
+    background: var(--ledger);
+    border-color: var(--ledger);
+    color: #fff;
+  }
+
+  .panel {
+    display: none;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  @media (min-width: 860px) {
+    .grid-2 {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      align-items: start;
+    }
+  }
+
+  .card {
+    min-width: 0;
+    background: var(--slip);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .card h2 {
+    margin-bottom: 6px;
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+
+  .sub {
+    margin-bottom: 16px;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  @media (min-width: 520px) {
+    .field-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .field {
+    min-width: 0;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 10px 11px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+  }
+
+  .field input:focus {
+    outline: none;
+    border-color: var(--ledger);
+    box-shadow: 0 0 0 3px rgb(31 94 75 / 0.14);
+  }
+
+  .field small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi {
+    min-width: 0;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+
+  .kpi .k-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+
+  .kpi .k-val {
+    font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.125rem);
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .kpi.highlight {
+    background: var(--ledger-tint);
+    border-color: var(--ledger);
+  }
+
+  .kpi.highlight .k-val {
+    color: var(--ledger-deep);
+  }
+
+  .alert-box {
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .alert-box.warn {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #7c3504;
+  }
+
+  .alert-box.risk {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: var(--stamp);
+  }
+
+  .alert-box.ok {
+    background: #eef6f1;
+    border-color: #8cb8a2;
+    color: var(--ledger-deep);
+  }
+
+  .group-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ledger-deep);
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .group-title:first-of-type {
+    margin-top: 0;
+  }
+
+  .check-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .check-item:hover {
+      background: var(--paper);
+    }
+  }
+
+  .check-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--ledger);
+    flex-shrink: 0;
+  }
+
+  .check-item strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  .check-item span {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+
+  .score-num {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .score-meter {
+    height: 12px;
+    background: var(--paper-deep);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0 12px;
+  }
+
+  .score-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--stamp);
+    transition:
+      width 250ms var(--ease-out),
+      background-color 250ms ease;
+  }
+
+  .summary-pre {
+    margin: 0 0 14px;
+    padding: 12px;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: #e6efea;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .btn-primary {
+    background: var(--ledger);
+    color: #fff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      background: var(--ledger-deep);
+      color: #fff;
+    }
+  }
+
+  .btn-secondary {
+    background: var(--slip);
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-secondary:hover {
+      border-color: var(--ledger);
+      color: var(--ledger-deep);
+    }
+  }
+
+  .honest-note {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+
+  .tier-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  @media (min-width: 780px) {
+    .tier-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .tier-card {
+    min-width: 0;
+    background: var(--slip);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .tier-card h3 {
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+
+  .tier-card .price {
+    margin: 6px 0 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ledger-deep);
+  }
+
+  .tier-card p {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding-block: 20px 32px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .site-footer a {
+    color: var(--ledger-deep);
+    font-weight: 600;
+  }
+
+  @media (max-width: 420px) {
+    .brand-sub {
+      display: none;
+    }
+
+    .kpi-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

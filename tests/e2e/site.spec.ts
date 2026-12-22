@@ -203,7 +203,7 @@ test("privacy page names the TikTok scopes", async ({ page }) => {
 test("removed /kelas/ page is not served or linked", async ({ page, request }) => {
   const response = await request.get("/kelas/");
   expect(response.status()).toBe(404);
-  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/", "/en/audit/", "/privacy/", "/terms/"]) {
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/cek-hpp/", "/en/rescue/", "/en/audit/", "/privacy/", "/terms/"]) {
     await page.goto(path);
     await expect(page.locator('a[href*="kelas"]'), path).toHaveCount(0);
   }
@@ -219,7 +219,7 @@ test("unknown paths return a styled 404 page", async ({ page }) => {
 test("removed CV PDF is not served or linked anywhere", async ({ page, request }) => {
   const response = await request.get("/M_Adyan_Rohutomo_CV.pdf");
   expect(response.status()).toBe(404);
-  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/", "/en/audit/"]) {
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/cek-hpp/", "/en/rescue/", "/en/audit/"]) {
     await page.goto(path);
     await expect(page.locator('a[href*="M_Adyan_Rohutomo_CV"]'), path).toHaveCount(0);
   }
@@ -265,6 +265,10 @@ test("/pembukuan/ shows outcome H1, accounting-trial-click, and 2-door compariso
   await expect(trial).toHaveAttribute("href", "https://accounting.admos.id");
   await expect(trial).toHaveAttribute("data-umami-event-lane", "pembukuan");
   await expect(page.locator(".doors")).toContainText("Custom Pembukuan mulai Rp10 jt / ERP Rp25 jt");
+  const checkerLink = page.locator('a[href="/cek-hpp/"]');
+  await expect(checkerLink).toBeVisible();
+  await expect(checkerLink).toHaveAttribute("data-umami-event", "cek-hpp-open");
+  await expect(checkerLink).toHaveAttribute("data-umami-event-spot", "pembukuan");
 });
 
 test("/ places Quickstart below Founder Story and Ummu Alfatih testimonial", async ({ page }) => {
@@ -515,6 +519,105 @@ test("/en/audit/ serves interactive self-audit with live scoring, Umami CTAs, an
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test("/cek-hpp/ calculates HPP and migration score, preserves [ref: audit-excel], and has zero horizontal overflow", async ({
+  page,
+  request,
+}, testInfo) => {
+  const res = await request.get("/cek-hpp/");
+  expect(res.status()).toBe(200);
+
+  if (testInfo.project.name === "mobile") {
+    await page.setViewportSize({ width: 390, height: 844 });
+  } else {
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+
+  await page.goto("/cek-hpp/?utm_source=threads&utm_medium=pitch&utm_content=k7x2ab");
+  await expect(page.locator("html")).toHaveAttribute("lang", "id");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Kalkulator HPP");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://adyan.admos.id/cek-hpp/");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://adyan.admos.id/cek-hpp/");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://adyan.admos.id/og-cek-hpp.png");
+
+  const tracker = page.locator(`script[src="${SITE.umamiSrc}"]`);
+  await expect(tracker).toHaveAttribute("data-website-id", SITE.umamiId);
+  await expect(tracker).toHaveAttribute("data-domains", "adyan.admos.id");
+
+  // Back link to /pembukuan/ uses lane-open convention.
+  const backLink = page.locator('header a[href="/pembukuan/"]');
+  await expect(backLink).toHaveAttribute("data-umami-event", "lane-open");
+  await expect(backLink).toHaveAttribute("data-umami-event-lane", "pembukuan");
+  await expect(backLink).toHaveAttribute("data-umami-event-spot", "cek-hpp");
+
+  // Worked example 1 (defaults: 65000+4000+3000=72000; 125000*0.95*0.92=109250; profit=37250; margin=34.1%; rec=117686; BEP=162 unit / Rp 20.250.000).
+  await expect(page.locator("#outHpp")).toHaveText("Rp 72.000");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 109.250");
+  await expect(page.locator("#outProfit")).toHaveText("Rp 37.250");
+  await expect(page.locator("#outMargin")).toHaveText("34.1%");
+  await expect(page.locator("#outRecPrice")).toHaveText("Rp 117.686");
+  await expect(page.locator("#outBep")).toHaveText("162 unit (Rp 20.250.000)");
+  await expect(page.locator("#copyHppBtn")).toHaveAttribute("data-umami-event", "cek-hpp-copy-summary");
+
+  // Worked example 2 (loss: 80000+5000+5000=90000; 100000*0.90*0.90=81000; profit=-9000; margin=-11.1%; target=25% => rec=148148; Belum BEP).
+  await page.locator("#costProduct").fill("80000");
+  await page.locator("#costPack").fill("5000");
+  await page.locator("#costInbound").fill("5000");
+  await page.locator("#sellPrice").fill("100000");
+  await page.locator("#feePct").fill("10");
+  await page.locator("#promoPct").fill("10");
+  await page.locator("#fixedMonthly").fill("5000000");
+  await page.locator("#targetMargin").fill("25");
+  await expect(page.locator("#outHpp")).toHaveText("Rp 90.000");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 81.000");
+  await expect(page.locator("#outProfit")).toHaveText("Rp -9.000");
+  await expect(page.locator("#outMargin")).toHaveText("-11.1%");
+  await expect(page.locator("#outRecPrice")).toHaveText("Rp 148.148");
+  await expect(page.locator("#outBep")).toHaveText("Belum BEP");
+
+  // Empty, zero, and very large inputs never show NaN or Infinity.
+  for (const val of ["", "0", "999999999999999"]) {
+    await page.locator("#costProduct").fill(val);
+    await page.locator("#sellPrice").fill(val);
+    await page.locator("#fixedMonthly").fill(val);
+    const panelText = await page.locator("#panel-hpp").innerText();
+    expect(panelText).not.toMatch(/NaN|Infinity/);
+  }
+
+  // Zero overflow on Calculator tab.
+  const hppOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(hppOverflow).toBeLessThanOrEqual(0);
+
+  // Switch to Checklist tab and verify scoring + WA link + single [ref: audit-excel].
+  await page.locator("#tab-excel").click();
+  await expect(page.locator(".mig-chk")).toHaveCount(12);
+  await expect(page.locator("#migScore")).toHaveText("0 / 100");
+  await expect(page.locator("#copyMigBtn")).toHaveAttribute("data-umami-event", "cek-hpp-copy-summary");
+
+  for (let i = 0; i < 6; i += 1) {
+    await page.locator(".mig-chk").nth(i).check();
+  }
+  await expect(page.locator("#migScore")).toHaveText("50 / 100");
+  await expect(page.locator("#migSummary")).toContainText("6/12 poin siap");
+
+  const waBtn = page.locator("#waMigBtn");
+  await expect(waBtn).toHaveAttribute("data-umami-event", "wa-click");
+  await expect(waBtn).toHaveAttribute("data-umami-event-lane", "cek-hpp");
+  const waHref = (await waBtn.getAttribute("href")) ?? "";
+  expect(waHref).toMatch(new RegExp(`^https://wa\\.me/${SITE.whatsapp}\\?text=`));
+  const waText = new URL(waHref).searchParams.get("text") ?? "";
+  expect(waText).toContain("Skor: 50/100 (6/12 poin siap)");
+  expect(waText).toContain("[ref: audit-excel]");
+  expect(waText.match(/\[ref:/g)).toHaveLength(1);
+
+  // Zero overflow on Checklist tab.
+  const excelOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(excelOverflow).toBeLessThanOrEqual(0);
+});
+
 test("rendered pages contain zero em dashes and zero banned privacy strings", async ({ page }) => {
   const banned = [
     "\u2014",
@@ -529,7 +632,7 @@ test("rendered pages contain zero em dashes and zero banned privacy strings", as
     "p95 under 90",
     "-99% server errors",
   ];
-  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/", "/en/audit/"]) {
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/cek-hpp/", "/en/rescue/", "/en/audit/"]) {
     await page.goto(path);
     const body = await page.evaluate(() => document.body.innerText);
     for (const term of banned) {

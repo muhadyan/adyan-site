@@ -1,0 +1,76 @@
+---
+// Typography-only OG card for /cek-hpp/ (zero people or animals, no XMP AI metadata).
+import "../../styles/global.css";
+import { SITE } from "../../config";
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>OG Cek HPP</title>
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow num">{SITE.name} · Alat Bantu UMKM</p>
+      <h1>Kalkulator HPP, Margin &amp; Kesiapan Migrasi Excel.</h1>
+      <div class="meta num">
+        <span class="pill">Hitung HPP &amp; BEP</span>
+        <span class="pill">Checklist 12 Poin</span>
+        <span class="pill">100% Lokal di Browser</span>
+      </div>
+      <p class="url num">adyan.admos.id/cek-hpp/</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+  }
+
+  .card {
+    display: grid;
+    align-content: center;
+    gap: 28px;
+    height: 100%;
+    padding: 0 84px;
+    border-bottom: 16px solid var(--ledger);
+  }
+
+  .eyebrow {
+    font-size: 20px;
+    color: var(--ledger-deep);
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: 62px;
+    font-variation-settings: "wdth" 125;
+    line-height: 1.04;
+    max-width: 18ch;
+  }
+
+  .meta {
+    display: flex;
+    gap: 16px;
+    font-size: 21px;
+  }
+
+  .pill {
+    padding: 10px 18px;
+    border: 2px solid var(--ledger);
+    border-radius: 6px;
+    background: var(--ledger-tint);
+    color: var(--ledger-deep);
+    font-weight: 600;
+  }
+
+  .url {
+    font-size: 24px;
+    color: var(--ledger);
+  }
+</style>
