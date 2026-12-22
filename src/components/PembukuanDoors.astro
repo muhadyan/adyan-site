@@ -70,6 +70,18 @@ const c = COPY[locale];
         <a class="button secondary" href="#get-title">{c.custom.cta}</a>
       </article>
     </div>
+    {locale === "id" && (
+      <p class="checker-callout">
+        Belum yakin Excel usahamu sudah siap pindah ke pembukuan?{" "}
+        <a
+          href="/cek-hpp/"
+          data-umami-event="cek-hpp-open"
+          data-umami-event-spot="pembukuan"
+        >
+          Coba Kalkulator HPP &amp; Checklist Migrasi 12 Poin gratis →
+        </a>
+      </p>
+    )}
   </div>
 </section>
 
@@ -144,6 +156,28 @@ const c = COPY[locale];
     .button.secondary:hover {
       background: var(--ledger-tint);
       color: var(--ledger-deep);
+    }
+  }
+
+  .checker-callout {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  .checker-callout a {
+    color: var(--ledger-deep);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .checker-callout a:hover {
+      text-decoration: underline;
     }
   }
 </style>

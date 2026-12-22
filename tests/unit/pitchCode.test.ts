@@ -80,6 +80,13 @@ describe("appendPitchCodeToWa", () => {
     expect(other).toBe(once);
   });
 
+  it("recognizes hyphenated ref tags like [ref: audit-excel] and avoids double-tagging", () => {
+    const original =
+      "https://wa.me/6282138735653?text=" +
+      encodeURIComponent("Halo Adyan, saya baru isi Checklist Migrasi Excel [ref: audit-excel]");
+    expect(appendPitchCodeToWa(original, "k7x2ab")).toBe(original);
+  });
+
   it("ignores invalid codes and non-wa.me links", () => {
     const wa = "https://wa.me/6282138735653?text=Halo";
     expect(appendPitchCodeToWa(wa, "")).toBe(wa);

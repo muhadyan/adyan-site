@@ -4,7 +4,7 @@
 
 const KEY = "pitch-code";
 const CODE = /^[a-z0-9]{1,16}$/;
-const REF_TAG = /\[ref:\s*[a-z0-9]{1,16}\]/i;
+const REF_TAG = /\[ref:\s*[a-z0-9-]{1,32}\]/i;
 
 export function pitchCodeFrom(search: string): string {
   const q = new URLSearchParams(search);
