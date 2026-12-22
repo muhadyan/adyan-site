@@ -67,13 +67,12 @@ const jsonLd = auditJsonLd();
     />
 
     <section class="hero wrap" aria-labelledby="audit-title">
-      <p class="eyebrow">Free self-audit for founders and CTOs</p>
       <h1 id="audit-title">48-hour production readiness, Postgres RLS, and AWS cost self-audit</h1>
       <p class="hero-lead">
-        15 read-only checks for cross-tenant RLS leaks, slow PostgreSQL queries, and wasted AWS spend. Run each snippet in your terminal, tick the result, and get a live risk score with a copy-ready triage summary in under 10 minutes.
+        Free, for founders and CTOs: 15 read-only checks for cross-tenant RLS leaks, slow PostgreSQL queries, and wasted AWS spend. Run each snippet in your terminal, tick the result, and get a live risk score with a copy-ready triage summary in under 10 minutes.
       </p>
       <p class="hero-meta">
-        Under 10 minutes · 100% read-only SQL &amp; CLI checks · Runs locally in your browser, no signup
+        Under 10 minutes. 100% read-only SQL and CLI checks. Runs locally in your browser, no signup.
       </p>
       <div class="hero-actions">
         <button type="button" class="button btn" data-scroll-target="section-a">Start Section A (RLS)</button>
@@ -307,7 +306,7 @@ const jsonLd = auditJsonLd();
       </a>
       <a class="button footer-btn-ghost btn-link-print" id="btn-wa-footer" href={waLink(AUDIT_WA_FOOTER_MESSAGE)} target="_blank" rel="noopener noreferrer" data-umami-event="wa-click" data-umami-event-lane="audit">
         <WaIcon />
-        Message on WhatsApp (62821-3873-5653)
+        <span>Message on WhatsApp <span class="nowrap">(62821-3873-5653)</span></span>
       </a>
       <p class="footer-note" slot="note">
         Individual engineering contractor invoice via Contra, Upwork, or direct Wise USD transfer.
@@ -759,6 +758,8 @@ const jsonLd = auditJsonLd();
             var critBadge = chk.critical ? '<span class="check-critical-tag">Critical</span>' : "";
             var codeId = "code-" + chk.id;
 
+            var groupLabel = chk.id + ": " + escapeHtml(chk.title);
+
             card.innerHTML = [
               '<div class="check-top">',
               '  <div class="check-heading-col">',
@@ -769,10 +770,10 @@ const jsonLd = auditJsonLd();
               "    </div>",
               '    <h3 class="check-title">' + escapeHtml(chk.title) + "</h3>",
               "  </div>",
-              '  <div class="status-group" role="group" aria-label="Status for ' + chk.id + '">',
-              '    <button type="button" class="status-btn' + (status === "pass" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="pass" aria-pressed="' + (status === "pass") + '">Passed</button>',
-              '    <button type="button" class="status-btn' + (status === "risk" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="risk" aria-pressed="' + (status === "risk") + '">Risk</button>',
-              '    <button type="button" class="status-btn' + (status === "unknown" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="unknown" aria-pressed="' + (status === "unknown") + '">Unknown</button>',
+              '  <div class="status-group" role="group" aria-label="' + groupLabel + '">',
+              '    <button type="button" class="status-btn' + (status === "pass" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="pass" aria-pressed="' + (status === "pass") + '" aria-label="Passed for ' + groupLabel + '">Passed</button>',
+              '    <button type="button" class="status-btn' + (status === "risk" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="risk" aria-pressed="' + (status === "risk") + '" aria-label="Risk for ' + groupLabel + '">Risk</button>',
+              '    <button type="button" class="status-btn' + (status === "unknown" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="unknown" aria-pressed="' + (status === "unknown") + '" aria-label="Unknown for ' + groupLabel + '">Unknown</button>',
               "  </div>",
               "</div>",
               '<p class="check-why">' + escapeHtml(chk.why) + "</p>",
@@ -804,7 +805,20 @@ const jsonLd = auditJsonLd();
           });
 
           updateScrollableIndicators();
+          observeCodeWraps();
           window.requestAnimationFrame(updateScrollableIndicators);
+        }
+
+        var codeResizeObserver = null;
+        function observeCodeWraps() {
+          if (typeof ResizeObserver === "undefined") return;
+          if (codeResizeObserver) codeResizeObserver.disconnect();
+          codeResizeObserver = new ResizeObserver(function () {
+            updateScrollableIndicators();
+          });
+          document.querySelectorAll(".code-wrap pre.snippet").forEach(function (pre) {
+            codeResizeObserver.observe(pre);
+          });
         }
 
         function computeMetrics() {
@@ -942,8 +956,8 @@ const jsonLd = auditJsonLd();
           return lines.join("\n");
         }
 
-        function meterColor(pct) {
-          return pct >= 50 ? "#b3261e" : pct >= 25 ? "#8a5a00" : "#1f5e4b";
+        function meterLevel(pct) {
+          return pct >= 50 ? "high" : pct >= 25 ? "med" : "low";
         }
 
         function updateDashboard() {
@@ -956,20 +970,23 @@ const jsonLd = auditJsonLd();
             var pct = Math.min(100, Math.round((m.secRisk[sec] / SECTION_TOTALS[sec]) * 100));
             var bar = document.getElementById("bar-fill-" + sec);
             bar.style.width = pct + "%";
-            bar.style.backgroundColor = meterColor(pct);
+            bar.setAttribute("data-level", m.counts[sec] === 0 ? "empty" : meterLevel(pct));
             document.getElementById("bar-text-" + sec).textContent = m.secRisk[sec] + " / " + SECTION_TOTALS[sec];
           });
 
           // Total score readout and flat meter
           var totalBar = document.getElementById("total-bar-fill");
           totalBar.style.width = Math.min(100, m.totalRisk) + "%";
-          totalBar.style.backgroundColor = m.checked === 0
-            ? "#8a958f"
-            : (m.criticalRlsRisk || m.totalRisk >= 45)
-              ? "#b3261e"
-              : m.totalRisk >= 22
-                ? "#8a5a00"
-                : "#1f5e4b";
+          totalBar.setAttribute(
+            "data-level",
+            m.checked === 0
+              ? "empty"
+              : (m.criticalRlsRisk || m.totalRisk >= 45)
+                ? "high"
+                : m.totalRisk >= 22
+                  ? "med"
+                  : "low"
+          );
 
           document.getElementById("score-num").textContent = String(m.totalRisk);
           document.getElementById("progress-pill").textContent = m.checked + " / 15 checked";
@@ -1098,6 +1115,7 @@ const jsonLd = auditJsonLd();
                 btn.setAttribute("aria-pressed", String(isMatch));
               });
 
+              updateScrollableIndicators();
               updateDashboard();
               return;
             }
@@ -1183,12 +1201,12 @@ const jsonLd = auditJsonLd();
 
 <style is:global>
   html {
-    scroll-padding-top: 120px;
+    scroll-padding-top: 118px;
   }
 
   @media (min-width: 720px) {
     html {
-      scroll-padding-top: 132px;
+      scroll-padding-top: 122px;
     }
   }
 
@@ -1227,13 +1245,6 @@ const jsonLd = auditJsonLd();
     .audit-page .hero {
       padding-block: clamp(32px, 4vw, 52px) 32px;
     }
-  }
-
-  .audit-page .eyebrow {
-    font-size: var(--step--1);
-    font-weight: 600;
-    color: var(--ledger-deep);
-    margin-bottom: 10px;
   }
 
   .audit-page .hero h1 {
@@ -1339,20 +1350,18 @@ const jsonLd = auditJsonLd();
     color: var(--ledger-deep);
   }
 
+  .audit-page .nowrap {
+    white-space: nowrap;
+  }
+
   /* Sticky Jump Bar: aligned to .wrap gutter right beneath EnHeader */
   .audit-page .jump-bar {
     position: sticky;
-    top: 56px;
+    top: 59px;
     z-index: 20;
     background: var(--paper-deep);
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
-  }
-
-  @media (min-width: 720px) {
-    .audit-page .jump-bar {
-      top: 64px;
-    }
   }
 
   .audit-page .jump-inner {
@@ -1504,20 +1513,19 @@ const jsonLd = auditJsonLd();
 
     .audit-page .triage-column {
       position: sticky;
-      top: 132px;
+      top: 124px;
+    }
+
+    .audit-page .triage-card {
+      max-height: calc(100vh - 136px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
   }
 
   /* Section Header */
   .audit-page .audit-section {
     margin-bottom: 40px;
-    scroll-margin-top: 120px;
-  }
-
-  @media (min-width: 720px) {
-    .audit-page .audit-section {
-      scroll-margin-top: 132px;
-    }
   }
 
   .audit-page .section-header {
@@ -1554,30 +1562,27 @@ const jsonLd = auditJsonLd();
     white-space: nowrap;
   }
 
-  /* Check Entry: flat ledger row, zero shadows or nested cards */
+  /* Check Entry: flat ledger row, zero layout shift on toggle */
   .audit-page .check-card {
-    padding: 20px 0;
+    padding: 20px 14px;
     border-bottom: 1px solid var(--rule);
     border-left: 4px solid transparent;
-    transition: background-color 120ms ease, border-color 120ms ease, padding-left 120ms ease;
+    transition: background-color 120ms ease, border-color 120ms ease;
   }
 
   .audit-page .check-card[data-status="pass"] {
     border-left-color: var(--ledger);
     background: var(--ledger-tint);
-    padding: 20px 14px;
   }
 
   .audit-page .check-card[data-status="risk"] {
     border-left-color: var(--stamp);
-    background: #fbeae9;
-    padding: 20px 14px;
+    background: var(--stamp-tint);
   }
 
   .audit-page .check-card[data-status="unknown"] {
-    border-left-color: #8a5a00;
-    background: #f7f0dd;
-    padding: 20px 14px;
+    border-left-color: var(--warn-line);
+    background: var(--warn-tint);
   }
 
   .audit-page .check-top {
@@ -1627,7 +1632,7 @@ const jsonLd = auditJsonLd();
     font-size: var(--step--1);
     font-weight: 700;
     color: var(--stamp);
-    background: #fbeae9;
+    background: var(--stamp-tint);
     border: 1px solid var(--stamp);
     padding: 0 6px;
     border-radius: 3px;
@@ -1725,8 +1730,8 @@ const jsonLd = auditJsonLd();
 
   .audit-page .status-btn.is-active[data-choice="unknown"] {
     background: var(--slip);
-    color: #784e00;
-    border-color: #8a5a00;
+    color: var(--warn);
+    border-color: var(--warn-line);
   }
 
   .audit-page .status-btn.is-active[data-choice="unknown"]::before {
@@ -1735,12 +1740,11 @@ const jsonLd = auditJsonLd();
     margin-right: 4px;
   }
 
-  /* Code block: site dark ink (#1b2420), high contrast, clear scroll cue, no gradient */
+  /* Code block: site dark ink, high contrast, unclipped focus rings, no gradient */
   .audit-page .code-wrap {
     background: var(--ink);
     border-radius: var(--radius);
     margin-bottom: 14px;
-    overflow: hidden;
     border: 1px solid var(--ink);
   }
 
@@ -1749,11 +1753,12 @@ const jsonLd = auditJsonLd();
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 4px 8px 4px 12px;
+    padding: 6px 10px 6px 12px;
     background: #25312c;
     border-bottom: 1px solid #3c4d45;
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
     font-size: var(--step--1);
-    color: #e7ebe4;
+    color: var(--paper-deep);
   }
 
   .audit-page .code-header-meta {
@@ -1783,12 +1788,17 @@ const jsonLd = auditJsonLd();
     padding: 6px 12px;
     font-size: var(--step--1);
     font-weight: 600;
-    color: #fffefa;
+    color: var(--slip);
     background: #31403a;
     border: 1px solid #6b7d75;
     border-radius: 4px;
     flex-shrink: 0;
     transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .audit-page .copy-code-btn:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 2px;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1808,6 +1818,7 @@ const jsonLd = auditJsonLd();
     margin: 0;
     padding: 12px 14px;
     overflow-x: auto;
+    border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     line-height: 1.55;
@@ -1816,6 +1827,11 @@ const jsonLd = auditJsonLd();
     white-space: pre;
     scrollbar-color: #8fa198 #25312c;
     scrollbar-width: thin;
+  }
+
+  .audit-page pre.snippet:focus-visible {
+    outline: 3px solid var(--paper);
+    outline-offset: -3px;
   }
 
   .audit-page .code-wrap[data-scrollable="true"][data-scrolled-end="false"] pre.snippet {
@@ -1871,14 +1887,7 @@ const jsonLd = auditJsonLd();
     background: var(--slip);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    padding: 20px;
-    scroll-margin-top: 120px;
-  }
-
-  @media (min-width: 720px) {
-    .audit-page .triage-card {
-      scroll-margin-top: 132px;
-    }
+    padding: 16px 18px;
   }
 
   .audit-page .triage-header {
@@ -1995,12 +2004,28 @@ const jsonLd = auditJsonLd();
     transition: width 180ms var(--ease-out), background-color 180ms ease;
   }
 
+  .audit-page .bar-fill[data-level="empty"] {
+    background: var(--ink-soft);
+  }
+
+  .audit-page .bar-fill[data-level="low"] {
+    background: var(--ledger);
+  }
+
+  .audit-page .bar-fill[data-level="med"] {
+    background: var(--warn-line);
+  }
+
+  .audit-page .bar-fill[data-level="high"] {
+    background: var(--stamp);
+  }
+
   /* Recommendation Strip: flat tinted rule, no nested card box */
   .audit-page .rec-box {
-    padding: 12px 14px;
+    padding: 10px 12px;
     background: var(--paper-deep);
     border-left: 4px solid var(--rule);
-    margin-block: 14px;
+    margin-block: 10px;
   }
 
   .audit-page .rec-box[data-tier="self"] {
@@ -2009,13 +2034,13 @@ const jsonLd = auditJsonLd();
   }
 
   .audit-page .rec-box[data-tier="tier1"] {
-    background: #fbeae9;
+    background: var(--stamp-tint);
     border-left-color: var(--stamp);
   }
 
   .audit-page .rec-box[data-tier="tier2"] {
-    background: #f7f0dd;
-    border-left-color: #8a5a00;
+    background: var(--warn-tint);
+    border-left-color: var(--warn-line);
   }
 
   .audit-page .rec-kicker {
@@ -2094,7 +2119,7 @@ const jsonLd = auditJsonLd();
   }
 
   .audit-page .flag-item.is-unknown .flag-marker {
-    color: #784e00;
+    color: var(--warn);
   }
 
   /* Optional Stack Input & Summary Box */
@@ -2126,11 +2151,11 @@ const jsonLd = auditJsonLd();
 
   .audit-page .summary-preview {
     width: 100%;
-    min-height: 118px;
-    padding: 10px;
+    min-height: 92px;
+    padding: 8px 10px;
     font-family: var(--font-sans);
     font-size: var(--step--1);
-    line-height: 1.45;
+    line-height: 1.4;
     color: var(--ink);
     background: var(--paper);
     border: 1px solid var(--rule);
@@ -2196,19 +2221,63 @@ const jsonLd = auditJsonLd();
     font-size: 0.9375rem;
   }
 
-  .audit-page .tier-table th,
-  .audit-page .tier-table td {
-    text-align: left;
-    padding: 12px 12px 12px 0;
-    border-bottom: 1px solid var(--rule);
-    vertical-align: top;
+  @media (max-width: 719px) {
+    .audit-page .tier-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .audit-page .tier-table tbody,
+    .audit-page .tier-table tr,
+    .audit-page .tier-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .audit-page .tier-table tr {
+      padding-block: 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .audit-page .tier-table tr:first-child {
+      border-top: 2px solid var(--ink);
+    }
+
+    .audit-page .tier-table td {
+      padding: 0;
+      border: 0;
+    }
+
+    .audit-page .tier-table td + td {
+      margin-top: 4px;
+    }
+
+    .audit-page .tier-table .price-alt {
+      display: inline;
+      margin-left: 8px;
+      margin-top: 0;
+    }
   }
 
-  .audit-page .tier-table th {
-    font-size: var(--step--1);
-    font-weight: 700;
-    color: var(--ink);
-    border-bottom: 2px solid var(--ink);
+  @media (min-width: 720px) {
+    .audit-page .tier-table th,
+    .audit-page .tier-table td {
+      text-align: left;
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    .audit-page .tier-table th {
+      font-size: var(--step--1);
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
   }
 
   .audit-page .tier-price {
@@ -2240,6 +2309,18 @@ const jsonLd = auditJsonLd();
     font-size: var(--step--1);
     color: var(--ink-soft);
     line-height: 1.5;
+  }
+
+  /* Equal-width stacked footer actions on phones so the WhatsApp number stays unbroken */
+  @media (max-width: 639px) {
+    .audit-page .rescue-footer .actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .audit-page .rescue-footer .actions .button {
+      width: 100%;
+    }
   }
 
   /* Keep EnFooter bottom links completely clear of the fixed mobile score dock */
@@ -2498,10 +2579,30 @@ const jsonLd = auditJsonLd();
       padding-left: 10px;
     }
 
+    .audit-page .bar-track {
+      background: #fff !important;
+      border: 1px solid #000 !important;
+    }
+
+    .audit-page .bar-fill,
+    .audit-page .bar-fill[data-level="empty"],
+    .audit-page .bar-fill[data-level="low"],
+    .audit-page .bar-fill[data-level="med"],
+    .audit-page .bar-fill[data-level="high"] {
+      background: #000 !important;
+    }
+
+    .audit-page .flag-item.is-risk .flag-marker,
+    .audit-page .flag-item.is-unknown .flag-marker {
+      color: #000 !important;
+    }
+
     .audit-page .triage-card {
       margin-top: 12px;
       padding: 12px;
       border: 1.5px solid #000;
+      max-height: none;
+      overflow: visible;
     }
 
     .audit-page .rec-box {
@@ -2596,6 +2697,14 @@ const jsonLd = auditJsonLd();
       word-break: break-all;
     }
 
+    .audit-page a[href^="/"]::after {
+      content: " (https://adyan.admos.id" attr(href) ")";
+      margin-left: 3px;
+      font-size: 7.5pt;
+      color: #000;
+      word-break: break-all;
+    }
+
     .audit-page #btn-wa-dynamic::after,
     .audit-page #btn-wa-footer::after {
       content: " (https://wa.me/6282138735653)";
@@ -2606,13 +2715,6 @@ const jsonLd = auditJsonLd();
 
     .audit-page #btn-rescue-footer::after {
       content: " (https://adyan.admos.id/en/rescue/)";
-      margin-left: 3px;
-      font-size: 7.5pt;
-      color: #000;
-    }
-
-    .audit-page .btn-link-print::after {
-      content: " (" attr(href) ")";
       margin-left: 3px;
       font-size: 7.5pt;
       color: #000;

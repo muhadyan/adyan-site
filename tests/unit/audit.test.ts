@@ -117,5 +117,11 @@ describe("audit page data and template", () => {
     expect(pageSrc).toContain("$550 on Upwork");
     expect(pageSrc).toContain("30-day");
     expect(pageSrc).toContain("20:00-22:00 WIB (8-10 AM ET in winter, 9-11 AM ET in summer)");
+    for (const hex of ["#e7ebe4", "#fffefa", "#b3261e", "#1f5e4b", "#fbeae9", "#784e00", "#8a5a00", "#f7f0dd"]) {
+      expect(pageSrc.toLowerCase(), `copied hex ${hex}`).not.toContain(hex);
+    }
+    expect(pageSrc).not.toContain("scroll-margin-top");
+    const enHeaderSrc = readFileSync(new URL("../../src/components/EnHeader.astro", import.meta.url), "utf8");
+    expect(enHeaderSrc).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*transition:\s*none/);
   });
 });

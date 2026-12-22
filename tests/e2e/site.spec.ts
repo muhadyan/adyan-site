@@ -1380,3 +1380,230 @@ test("/en/audit/ print view shows all 15 checks cleanly and hides interactive ch
   expect(printInfo.bg).toBe("rgb(255, 255, 255)");
   expect(printInfo.fg).toBe("rgb(0, 0, 0)");
 });
+
+test("PR #34 review: skip link renders visibly above EnHeader on Tab on /en/audit/ and /en/rescue/", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/en/audit/", "/en/rescue/"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.keyboard.press("Tab");
+    const skipCheck = await page.evaluate(() => {
+      const skip = document.querySelector("a.skip") as HTMLElement | null;
+      if (!skip) return { focused: false, topHit: "missing" };
+      const r = skip.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return {
+        focused: document.activeElement === skip,
+        top: r.top,
+        topHit: hit === skip ? "skip" : hit ? `${hit.tagName}.${hit.className}` : "none",
+      };
+    });
+    expect(skipCheck.focused, path).toBe(true);
+    expect(skipCheck.top, path).toBeGreaterThanOrEqual(0);
+    expect(skipCheck.topHit, path).toBe("skip");
+  }
+});
+
+test("PR #34 review: code snippet focus ring is unclipped and Copy button focus ring has >= 3:1 contrast", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/audit/");
+  await page.evaluate(() => document.fonts.ready);
+
+  // Use keyboard Tab from A1 Unknown button -> Copy button -> pre#code-A1 so :focus-visible matches.
+  await page.locator('#check-A1 .status-btn[data-choice="unknown"]').focus();
+  await page.keyboard.press("Tab");
+  const copyFocus = await page.evaluate(() => {
+    const parse = (s: string) => {
+      const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
+    };
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const ratio = (a: number[], b: number[]) => {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const btn = document.activeElement as HTMLElement;
+    const header = btn.closest(".code-header")!;
+    const btnStyle = getComputedStyle(btn);
+    const hdrStyle = getComputedStyle(header);
+    return {
+      isCopy: btn.classList.contains("copy-code-btn"),
+      outlineWidth: parseFloat(btnStyle.outlineWidth),
+      outlineStyle: btnStyle.outlineStyle,
+      contrast: ratio(parse(btnStyle.outlineColor), parse(hdrStyle.backgroundColor)),
+    };
+  });
+  expect(copyFocus.isCopy).toBe(true);
+  expect(copyFocus.outlineStyle).not.toBe("none");
+  expect(copyFocus.outlineWidth).toBeGreaterThanOrEqual(2);
+  expect(copyFocus.contrast).toBeGreaterThanOrEqual(3);
+
+  await page.keyboard.press("Tab");
+  const preFocus = await page.evaluate(() => {
+    const parse = (s: string) => {
+      const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
+    };
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const ratio = (a: number[], b: number[]) => {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const pre = document.activeElement as HTMLElement;
+    const wrap = pre.closest(".code-wrap")!;
+    const preStyle = getComputedStyle(pre);
+    const wrapStyle = getComputedStyle(wrap);
+    return {
+      isPre: pre.tagName === "PRE",
+      wrapOverflow: wrapStyle.overflow,
+      outlineWidth: parseFloat(preStyle.outlineWidth),
+      outlineStyle: preStyle.outlineStyle,
+      outlineOffset: parseFloat(preStyle.outlineOffset),
+      contrast: ratio(parse(preStyle.outlineColor), parse(preStyle.backgroundColor)),
+    };
+  });
+  expect(preFocus.isPre).toBe(true);
+  expect(preFocus.outlineStyle).not.toBe("none");
+  expect(preFocus.outlineWidth).toBeGreaterThanOrEqual(2);
+  expect(preFocus.contrast).toBeGreaterThanOrEqual(3);
+  expect(preFocus.wrapOverflow !== "hidden" || preFocus.outlineOffset < 0).toBe(true);
+});
+
+test("PR #34 review: ticking a check causes zero layout shift and updates code scroll indicators", async ({
+  page,
+}) => {
+  for (const vp of [
+    { width: 1100, height: 900 },
+    { width: 768, height: 900 },
+  ]) {
+    await page.setViewportSize(vp);
+    await page.goto("/en/audit/");
+    await page.evaluate(() => document.fonts.ready);
+
+    const before = await page.evaluate(() => {
+      const title = document.querySelector("#check-A4 .check-title")!.getBoundingClientRect();
+      const wrap = document.querySelector("#check-A4 .code-wrap")!.getBoundingClientRect();
+      return { titleLeft: title.left, wrapWidth: wrap.width };
+    });
+
+    await page.locator('#check-A4 .status-btn[data-choice="pass"]').click();
+    await page.waitForTimeout(50);
+
+    const after = await page.evaluate(() => {
+      const title = document.querySelector("#check-A4 .check-title")!.getBoundingClientRect();
+      const wrap = document.querySelector("#check-A4 .code-wrap")!.getBoundingClientRect();
+      const mismatches = Array.from(document.querySelectorAll(".code-wrap"))
+        .filter((w) => {
+          const pre = w.querySelector("pre.snippet");
+          if (!pre) return false;
+          const expected = pre.scrollWidth > pre.clientWidth + 1 ? "true" : "false";
+          return w.getAttribute("data-scrollable") !== expected;
+        })
+        .map((w) => w.querySelector("pre.snippet")?.id);
+      return { titleLeft: title.left, wrapWidth: wrap.width, mismatches };
+    });
+
+    expect(Math.abs(after.titleLeft - before.titleLeft), `${vp.width}px title shift`).toBe(0);
+    expect(Math.abs(after.wrapWidth - before.wrapWidth), `${vp.width}px code width shift`).toBe(0);
+    expect(after.mismatches, `${vp.width}px scrollable mismatches`).toEqual([]);
+  }
+});
+
+test("PR #34 review: /en/audit/ jump targets land tightly below the sticky jump bar without double offset", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(vp);
+    await page.goto("/en/audit/");
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const targetId of ["section-a", "section-b", "section-c"]) {
+      await page.locator(`.jump-tab[data-scroll-target="${targetId}"]`).click();
+      await page.waitForTimeout(80);
+      const gap = await page.evaluate((id) => {
+        const bar = document.querySelector(".jump-bar")!.getBoundingClientRect();
+        const target = document.getElementById(id)!.getBoundingClientRect();
+        return target.top - bar.bottom;
+      }, targetId);
+      expect(gap, `${vp.width}px ${targetId} min gap`).toBeGreaterThanOrEqual(0);
+      expect(gap, `${vp.width}px ${targetId} max gap`).toBeLessThanOrEqual(48);
+    }
+  }
+});
+
+test("PR #34 review: all 45 answer buttons have unique accessible names including check ID and title", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/audit/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const a11y = await page.evaluate(() => {
+    const groups = Array.from(document.querySelectorAll(".status-group")).map((g) => ({
+      label: g.getAttribute("aria-label") ?? "",
+      cardId: g.closest(".check-card")?.id.replace("check-", "") ?? "",
+      title: g.closest(".check-card")?.querySelector(".check-title")?.textContent?.trim() ?? "",
+    }));
+    const btns = Array.from(document.querySelectorAll(".status-btn")).map((b) => ({
+      text: b.textContent?.trim() ?? "",
+      label: b.getAttribute("aria-label") ?? "",
+      id: b.getAttribute("data-check") ?? "",
+    }));
+    return { groups, btns };
+  });
+
+  expect(a11y.groups).toHaveLength(15);
+  for (const g of a11y.groups) {
+    expect(g.label).toContain(`${g.cardId}:`);
+    expect(g.label).toContain(g.title);
+  }
+  expect(a11y.btns).toHaveLength(45);
+  expect(new Set(a11y.btns.map((b) => b.label)).size).toBe(45);
+  for (const b of a11y.btns) {
+    expect(b.label.startsWith(b.text), b.label).toBe(true);
+    expect(b.label).toContain(b.id);
+  }
+});
+
+test("PR #34 review: /en/rescue/ keeps single-line footer heading and original compact header on desktop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/rescue/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const metrics = await page.evaluate(() => {
+    const header = document.querySelector("header.rescue-header")!.getBoundingClientRect();
+    const h2 = document.querySelector("footer.rescue-footer h2")!;
+    const range = document.createRange();
+    range.selectNodeContents(h2);
+    return {
+      headerHeight: header.height,
+      footerHeadingLines: range.getClientRects().length,
+    };
+  });
+  expect(metrics.headerHeight).toBeLessThanOrEqual(60);
+  expect(metrics.footerHeadingLines).toBe(1);
+});
