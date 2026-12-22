@@ -376,6 +376,7 @@ const jsonLd = auditJsonLd();
 
     <script>
       // @ts-nocheck
+      import { waLink } from "../../config";
       import { appendPitchCodeToWa, rememberPitchCode, tagClicks } from "../../lib/pitchCode";
 
       (function () {
@@ -384,7 +385,6 @@ const jsonLd = auditJsonLd();
       var VALID_STATUSES = { pass: true, risk: true, unknown: true };
       var STORAGE_KEY = "admos_prod_readiness_audit_v1";
       var GAUGE_CIRCUMFERENCE = 257.61;
-      var WA_BASE = "https://wa.me/6282138735653?text=";
 
       var CHECKS = [
         // Section A: Plain PostgreSQL RLS & AI-App Security (43 pts)
@@ -1047,8 +1047,8 @@ const jsonLd = auditJsonLd();
         var summary = buildSummaryText(m);
         document.getElementById("summary-preview").value = summary;
 
-        var waEncoded = encodeURIComponent(summary.length > 1400 ? summary.slice(0, 1400) + "..." : summary);
-        var waUrl = appendPitchCodeToWa(WA_BASE + waEncoded, pitchCode);
+        var waMessage = summary.length > 1400 ? summary.slice(0, 1400) + "..." : summary;
+        var waUrl = appendPitchCodeToWa(waLink(waMessage), pitchCode);
         document.getElementById("btn-wa-dynamic").setAttribute("href", waUrl);
         document.getElementById("btn-wa-footer").setAttribute("href", waUrl);
 
@@ -1518,10 +1518,6 @@ const jsonLd = auditJsonLd();
       .triage-column {
         position: sticky;
         top: 66px;
-      }
-
-      .mobile-dock {
-        display: none;
       }
     }
 
