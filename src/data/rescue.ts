@@ -24,7 +24,7 @@ export const RESCUE_TIERS = [
     id: "tier-1",
     label: "Tier 1",
     price: "$500",
-    title: "Diagnosis + Priority Fix",
+    title: "Diagnosis + priority fix",
     duration: "48 Hours",
     contraUrl: "https://contra.com/s/36LWrXOk-48-hour-ai-app-and-postgres-rls-production-rescue",
     fit: "One concrete production bug, slow endpoint/query, runaway AWS cost driver, or critical auth/data-leak review on an AI-built app.",
@@ -39,7 +39,7 @@ export const RESCUE_TIERS = [
     id: "tier-2",
     label: "Tier 2",
     price: "$750",
-    title: "Deep Rescue + Hardening Sprint",
+    title: "Deep rescue + hardening sprint",
     duration: "48 Hours",
     contraUrl: "https://contra.com/s/rq72UcmX-48-hour-backend-latency-and-aws-cost-rescue",
     fit: "Multi-tenant PostgreSQL RLS audit & policy migration, Laravel/Node-to-Go hotspot extraction plan + first fix PR, or full pre-launch hardening checklist (rate limits, input validation, idempotency, CI test guards).",
@@ -55,7 +55,7 @@ export const RESCUE_TIERS = [
 export const RESCUE_TRACK_RECORD = [
   {
     title: "Japanese trading-card search platform (anonymized)",
-    role: "Laravel to Go rewrite · 20M+ req/month, 2.77M peak day",
+    role: "Laravel to Go rewrite, 20M+ req/month, 2.77M peak day",
     bullets: [
       "Same 16 GB box: average latency cut ~80ms to ~16ms (~200ms to ~55ms p95).",
       "Downsized to 2 vCPU / 4 GB (t3.medium): server bill cut ~$159/mo to ~$40/mo (-75%) at ~92ms daily p95 (CloudWatch ALB TargetResponseTime).",
@@ -93,7 +93,7 @@ export const RESCUE_STEPS = [
   },
   {
     step: "2",
-    title: "Fund & Access",
+    title: "Fund and access",
     body: "Approve scope via Contra or direct Wise invoice. Grant least-privilege Git + staging/read-only log access. Clock starts once access works.",
   },
   {

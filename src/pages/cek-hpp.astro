@@ -2,7 +2,8 @@
 import "../styles/global.css";
 import { SITE, waLink } from "../config";
 import { BUSINESS } from "../data/business";
-import { ACCOUNTING_URL } from "../data/quickstart";
+import { OFFERS } from "../data/offers";
+import { ACCOUNTING_PRICING, ACCOUNTING_URL } from "../data/quickstart";
 import {
   CEK_HPP_DEFAULT_MIGRATION,
   CEK_HPP_META,
@@ -98,12 +99,12 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
 
     <section class="hero">
       <div class="wrap hero-inner">
-        <span class="chip hero-tag">Alat Bantu UMKM Indonesia · {BUSINESS.name}</span>
+        <span class="chip hero-tag">Alat bantu UMKM Indonesia</span>
         <h1>Kalkulator HPP, Margin &amp; Kesiapan Migrasi Excel ke Pembukuan</h1>
         <p class="hero-lead">
           Hitung cepat harga jual realistis setelah potongan channel/marketplace dan cek apakah file Excel usahamu sudah siap dipindahkan ke pembukuan double-entry.
         </p>
-        <p class="privacy-pill num">
+        <p class="privacy-pill">
           100% lokal di browsermu. Tidak ada data angka yang dikirim ke server.
         </p>
       </div>
@@ -118,6 +119,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
           id="tab-hpp"
           aria-selected="true"
           aria-controls="panel-hpp"
+          tabindex="0"
           data-tab="hpp"
         >
           1. Kalkulator HPP &amp; Margin
@@ -129,6 +131,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
           id="tab-excel"
           aria-selected="false"
           aria-controls="panel-excel"
+          tabindex="-1"
           data-tab="excel"
         >
           2. Checklist Migrasi Excel (12 Poin)
@@ -298,7 +301,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
                 Salin Ringkasan HPP
               </button>
               <button class="btn btn-primary" type="button" id="goChecklistBtn">
-                Lanjut Cek Kesiapan Excel →
+                Lanjut Cek Kesiapan Excel
               </button>
             </div>
           </div>
@@ -309,7 +312,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
       <section class="panel" id="panel-excel" role="tabpanel" aria-labelledby="tab-excel">
         <div class="grid-2">
           <div class="card">
-            <h2>Checklist 12 Poin Kesiapan Migrasi Excel</h2>
+            <h2 id="excel-heading" tabindex="-1">Checklist 12 Poin Kesiapan Migrasi Excel</h2>
             <p class="sub">Centang poin yang sudah tersedia dan rapi di pembukuanmu saat ini.</p>
 
             {
@@ -379,9 +382,9 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
       <section class="tier-list" aria-label="Pilihan tindak lanjut">
         <div class="tier-card">
           <h3>Admos Accounting (SaaS)</h3>
-          <div class="price num">Trial 30 hari · Rp 99.000/bln</div>
+          <div class="price num">Trial {ACCOUNTING_PRICING.trialDays} hari, {formatRp(ACCOUNTING_PRICING.monthly)}/bulan</div>
           <p>
-            Termasuk 60 kredit AI selamat datang + 200 kredit AI/bulan untuk draf jurnal yang kamu setujui (top-up Rp 100/kredit). Menambah kuota gratis Admos Laris terkait menjadi 1.000 pesanan lunas/bulan.
+            Termasuk {ACCOUNTING_PRICING.welcomeCredits} kredit AI selamat datang + {ACCOUNTING_PRICING.monthlyCredits} kredit AI/bulan untuk draf jurnal yang kamu setujui (top-up {formatRp(100)}/kredit). Menambah kuota gratis Admos Laris terkait menjadi 1.000 pesanan lunas/bulan.
           </p>
           <a
             class="tier-link"
@@ -391,19 +394,19 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
             data-umami-event="accounting-trial-click"
             data-umami-event-spot="cek-hpp"
           >
-            Coba trial 30 hari Admos Accounting →
+            Coba trial {ACCOUNTING_PRICING.trialDays} hari Admos Accounting
           </a>
         </div>
         <div class="tier-card">
           <h3>Quickstart Sekali Bayar</h3>
-          <div class="price num">Rp 1.000.000 - Rp 1.999.000</div>
+          <div class="price num">{formatRp(ACCOUNTING_PRICING.selfHost)} - {formatRp(ACCOUNTING_PRICING.bundle)}</div>
           <p>
-            Migrasi dari Excel Rp 1.250.000 (+ SaaS Rp 99.000/bln), Self-Host Setup Rp 1.000.000, atau Bundle Self-Host + Migrasi Rp 1.999.000.
+            Migrasi dari Excel {formatRp(ACCOUNTING_PRICING.excelMigration)} (langganan SaaS terpisah), Self-Host Setup {formatRp(ACCOUNTING_PRICING.selfHost)}, atau Bundle Self-Host + Migrasi {formatRp(ACCOUNTING_PRICING.bundle)}.
           </p>
         </div>
         <div class="tier-card">
           <h3>Pembukuan Custom</h3>
-          <div class="price num">Mulai Rp 10.000.000</div>
+          <div class="price num">mulai {formatRp(OFFERS.pembukuan.from)}</div>
           <p>
             Untuk 1-3 cabang dengan alur approval unik. Estimasi tertulis sebelum bayar, source code dan database atas nama klien, garansi bug 90 hari.
           </p>
@@ -414,7 +417,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <p>
-          Dibuat oleh M Adyan Rohutomo · {BUSINESS.name} (<a
+          Dibuat oleh M Adyan Rohutomo, {BUSINESS.name} (<a
             href={CEK_HPP_PEMBUKUAN_PATH}
             data-umami-event="lane-open"
             data-umami-event-lane="pembukuan">adyan.admos.id/pembukuan/</a>). Berjalan lokal di browsermu.
@@ -459,6 +462,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
           const active = tab.getAttribute("data-tab") === name;
           tab.classList.toggle("active", active);
           tab.setAttribute("aria-selected", String(active));
+          tab.setAttribute("tabindex", active ? "0" : "-1");
         }
         for (const [key, panel] of Object.entries(panels)) {
           panel?.classList.toggle("active", key === name);
@@ -470,11 +474,31 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
           const target = tab.getAttribute("data-tab");
           if (target) switchTab(target);
         });
+        tab.addEventListener("keydown", (event) => {
+          const idx = tabs.indexOf(tab);
+          if (idx === -1) return;
+          let nextIdx: number | null = null;
+          if (event.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") nextIdx = 0;
+          else if (event.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx === null) return;
+          event.preventDefault();
+          const nextTab = tabs[nextIdx];
+          const target = nextTab?.getAttribute("data-tab");
+          if (nextTab && target) {
+            switchTab(target);
+            nextTab.focus();
+          }
+        });
       }
 
       document.getElementById("goChecklistBtn")?.addEventListener("click", () => {
         switchTab("excel");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        const heading = document.getElementById("excel-heading");
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        heading?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        heading?.focus({ preventScroll: true });
       });
 
       const RUPIAH_IDS = ["costProduct", "costPack", "costInbound", "sellPrice", "fixedMonthly"] as const;
@@ -684,6 +708,9 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   }
 
   .brand-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--ink);
     font-size: 0.9375rem;
     font-weight: 700;
@@ -708,7 +735,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   .back-link {
     display: inline-flex;
     align-items: center;
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 12px;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
@@ -723,23 +750,21 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   .hero {
     background: var(--ledger-deep);
     color: #f3f7f6;
-    padding: 36px 0 32px;
+    padding: 28px 0 24px;
     border-bottom: 4px solid var(--ledger);
   }
 
   .hero-inner {
     display: grid;
     justify-items: start;
-    gap: 12px;
+    gap: 10px;
   }
 
   .hero-tag {
     background: rgb(255 255 255 / 0.14);
     color: #d8efe6;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
   }
 
   .hero h1 {
@@ -756,7 +781,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   }
 
   .privacy-pill {
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     color: #b7d7ca;
   }
 
@@ -772,6 +797,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   }
 
   .tab-btn {
+    min-height: 44px;
     padding: 10px 16px;
     border-radius: var(--radius);
     border: 1px solid var(--rule);
@@ -884,7 +910,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   .field small {
     display: block;
     margin-top: 4px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--ink-soft);
   }
 
@@ -913,10 +939,8 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   }
 
   .kpi .k-label {
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--ink-soft);
     margin-bottom: 4px;
   }
@@ -967,11 +991,8 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   }
 
   .group-title {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 700;
     color: var(--ledger-deep);
     margin: 16px 0 8px;
     padding-bottom: 4px;
@@ -1048,7 +1069,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
     background: var(--ink);
     color: #e6efea;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -1151,8 +1172,11 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   }
 
   .tier-link {
-    margin-top: 10px;
-    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-top: 6px;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--ledger-deep);
     text-decoration: none;
@@ -1166,13 +1190,16 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
 
   .site-footer {
     border-top: 1px solid var(--rule);
-    padding-block: 20px 32px;
-    font-size: 0.82rem;
+    padding-block: 16px 28px;
+    font-size: 0.8125rem;
     color: var(--ink-soft);
     text-align: center;
   }
 
   .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     color: var(--ledger-deep);
     font-weight: 600;
   }
