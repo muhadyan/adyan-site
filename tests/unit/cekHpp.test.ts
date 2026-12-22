@@ -330,7 +330,8 @@ describe("cek-hpp page template, CUAN events, and guardrails", () => {
     expect(pageSrc).not.toMatch(/<form\b/i);
     expect(pageSrc).not.toContain(BUSINESS.phone);
     expect(dataSrc).not.toContain(BUSINESS.phone);
-    expect(pageSrc).not.toContain("kamu");
-    expect(dataSrc).not.toContain("kamu");
+    expect(pageSrc).not.toMatch(/\banda\b/i);
+    expect(dataSrc).not.toMatch(/\banda\b/i);
+    expect(ogSrc).not.toMatch(/\banda\b/i);
   });
 });

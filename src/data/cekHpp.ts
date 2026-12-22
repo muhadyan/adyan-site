@@ -8,7 +8,7 @@ export const MAX_PCT_INPUT = 100;
 export const CEK_HPP_META = {
   title: "Kalkulator HPP, Margin & Kesiapan Migrasi Excel ke Pembukuan | Adyan Rohutomo",
   description:
-    "Alat hitung HPP, margin kontribusi, BEP bulanan, dan checklist 12 poin kesiapan migrasi Excel ke sistem pembukuan double-entry. Berjalan 100% di browser Anda.",
+    "Alat hitung HPP, margin kontribusi, BEP bulanan, dan checklist 12 poin kesiapan migrasi Excel ke sistem pembukuan double-entry. Berjalan 100% di browsermu.",
   path: "/cek-hpp/",
   ogImage: `${SITE.url}/og-cek-hpp.png`,
 } as const;
