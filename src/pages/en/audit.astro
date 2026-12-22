@@ -1,0 +1,2392 @@
+---
+import { SITE, waLink } from "../../config";
+import {
+  AUDIT_CONTRA_URL,
+  AUDIT_META,
+  AUDIT_RESCUE_PATH,
+  AUDIT_WA_DEFAULT_MESSAGE,
+  AUDIT_WA_FOOTER_MESSAGE,
+  auditJsonLd,
+} from "../../data/audit";
+
+const canonical = new URL(AUDIT_META.path, SITE.url).href;
+const jsonLd = auditJsonLd();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{AUDIT_META.title}</title>
+    <meta name="description" content={AUDIT_META.description} />
+    <meta name="theme-color" content="#f5f7fa" />
+    <meta name="google-site-verification" content={SITE.googleSiteVerification} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={AUDIT_META.title} />
+    <meta property="og:description" content={AUDIT_META.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={AUDIT_META.ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={AUDIT_META.ogImage} />
+
+    <script type="application/ld+json" set:html={jsonLd} />
+    <script
+      is:inline
+      defer
+      src={SITE.umamiSrc}
+      data-website-id={SITE.umamiId}
+      data-domains="adyan.admos.id"
+    ></script>
+  </head>
+  <body>
+    <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <path d="M7 9l3 3-3 3"></path>
+            <line x1="12" y1="15" x2="17" y2="15"></line>
+          </svg>
+          Free self-audit for founders and CTOs
+        </div>
+        <h1>48-Hour Production Readiness, Postgres RLS &amp; AWS Cost Self-Audit</h1>
+        <p class="hero-lead">
+          15 read-only checks for cross-tenant RLS leaks, slow PostgreSQL queries, and wasted AWS spend. Run each snippet in your terminal, tick the result, and get a live risk score with a copy-ready triage summary in under 10 minutes.
+        </p>
+        <div class="hero-meta">
+          <span class="hero-meta-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 15"></polyline>
+            </svg>
+            Under 10 minutes
+          </span>
+          <span class="hero-meta-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            100% read-only SQL &amp; CLI checks
+          </span>
+          <span class="hero-meta-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 018 0v3"></path>
+            </svg>
+            Runs locally in your browser, no signup
+          </span>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-scroll-target="section-a">Start Section A (RLS)</button>
+          <button type="button" class="btn btn-secondary" data-scroll-target="triage-panel">Jump to Score &amp; Summary</button>
+          <button type="button" class="btn btn-ghost" id="btn-print-top">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6"></path>
+              <rect x="6" y="14" width="12" height="7"></rect>
+              <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"></path>
+            </svg>
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="jump-bar" aria-label="Audit sections">
+    <div class="container jump-inner">
+      <div class="jump-tabs">
+        <button type="button" class="jump-tab" data-scroll-target="section-a">
+          A. Postgres RLS &amp; Security <span class="jump-count" id="nav-count-a">0/5</span>
+        </button>
+        <button type="button" class="jump-tab" data-scroll-target="section-b">
+          B. Latency &amp; SQL <span class="jump-count" id="nav-count-b">0/5</span>
+        </button>
+        <button type="button" class="jump-tab" data-scroll-target="section-c">
+          C. AWS Cost &amp; Retries <span class="jump-count" id="nav-count-c">0/5</span>
+        </button>
+      </div>
+      <div class="jump-utils">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-top">Reset</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Verified proof strip -->
+    <section class="proof-strip" aria-label="Field-tested proof points">
+      <div class="proof-item">
+        <div class="proof-metric">20M+ req/mo &middot; 2.77M peak day</div>
+        <div class="proof-label">Anonymized Japanese trading-card search platform</div>
+      </div>
+      <div class="proof-item">
+        <div class="proof-metric">~80ms &rarr; ~16ms avg &middot; ~$159 &rarr; ~$40/mo</div>
+        <div class="proof-label">Laravel to Go rewrite, ~92ms daily p95 after downsize</div>
+      </div>
+      <div class="proof-item">
+        <div class="proof-metric">Plain PostgreSQL RLS &middot; 3,500+ tests</div>
+        <div class="proof-label">Live in Admos Accounting production codebase</div>
+      </div>
+      <div class="proof-item">
+        <div class="proof-metric">92% cov (+0.23ms p50) &middot; Upstream PRs</div>
+        <div class="proof-label">llm-gateway, NATS #8871, VictoriaMetrics #11893, dbmate #876/#883</div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <!-- Main 15-check diagnostic list -->
+      <div class="checks-column">
+
+        <!-- SECTION A -->
+        <section id="section-a" class="audit-section" aria-labelledby="heading-a">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <div class="section-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z"></path>
+                  <path d="M9.5 12h5"></path>
+                  <path d="M12 9.5v5"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 id="heading-a">Section A: Plain PostgreSQL RLS &amp; AI-App Security</h2>
+                <p class="section-sub">5 checks (43 risk pts). Run these first on any multi-tenant SaaS or AI-built backend.</p>
+              </div>
+            </div>
+            <span class="section-badge" id="badge-a">0 / 43 risk pts</span>
+          </div>
+          <div id="list-a"></div>
+        </section>
+
+        <!-- SECTION B -->
+        <section id="section-b" class="audit-section" aria-labelledby="heading-b">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <div class="section-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+                  <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path>
+                  <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 id="heading-b">Section B: PostgreSQL &amp; API Latency Bottlenecks</h2>
+                <p class="section-sub">5 checks (31 risk pts). Isolate the queries and loops burning CPU before paying for bigger instances.</p>
+              </div>
+            </div>
+            <span class="section-badge" id="badge-b">0 / 31 risk pts</span>
+          </div>
+          <div id="list-b"></div>
+        </section>
+
+        <!-- SECTION C -->
+        <section id="section-c" class="audit-section" aria-labelledby="heading-c">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <div class="section-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6.5 19h11a4.5 4.5 0 00.9-8.9A5.5 5.5 0 007.8 8.3 4 4 0 006.5 19z"></path>
+                  <line x1="12" y1="12" x2="12" y2="16"></line>
+                  <line x1="9" y1="14" x2="15" y2="14"></line>
+                </svg>
+              </div>
+              <div>
+                <h2 id="heading-c">Section C: AWS / Cloud Runaway Bill &amp; Right-Sizing</h2>
+                <p class="section-sub">5 checks (26 risk pts). Catch idle compute, transfer charges, unrotated logs, and uncapped retry loops.</p>
+              </div>
+            </div>
+            <span class="section-badge" id="badge-c">0 / 26 risk pts</span>
+          </div>
+          <div id="list-c"></div>
+        </section>
+
+      </div>
+
+      <!-- Sticky Right Triage Column -->
+      <aside class="triage-column" aria-label="Live risk score and recommendation">
+        <div class="triage-card" id="triage-panel">
+          <div class="triage-header">
+            <h2 class="triage-title">Live Risk Triage</h2>
+            <span class="progress-pill" id="progress-pill">0 / 15 checked</span>
+          </div>
+
+          <div class="score-hero">
+            <div class="gauge-wrap" role="img" aria-label="Risk score gauge">
+              <svg class="gauge-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="gauge-track" cx="50" cy="50" r="41"></circle>
+                <circle class="gauge-fill" id="gauge-fill" cx="50" cy="50" r="41" stroke-dasharray="257.61" stroke-dashoffset="257.61"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-num" id="score-num">0</span>
+                <span class="gauge-sub">/ 100 risk</span>
+              </div>
+            </div>
+            <div>
+              <p class="score-band" id="score-band">Awaiting results</p>
+              <p class="score-desc" id="score-desc">Tick Passed, Risk, or Unknown on each check. Passed adds 0, Unknown adds half weight, Risk adds full weight.</p>
+            </div>
+          </div>
+
+          <div class="breakdown">
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>A. RLS &amp; Security</span>
+                <span id="bar-text-a">0 / 43</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="bar-fill-a"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>B. Latency &amp; SQL</span>
+                <span id="bar-text-b">0 / 31</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="bar-fill-b"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>C. AWS Cost &amp; Retries</span>
+                <span id="bar-text-c">0 / 26</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="bar-fill-c"></div></div>
+            </div>
+          </div>
+
+          <div class="rec-box" id="rec-box" data-tier="neutral">
+            <p class="rec-kicker" id="rec-kicker">Recommended path</p>
+            <h3 class="rec-heading" id="rec-heading">Complete at least 1 check</h3>
+            <p class="rec-copy" id="rec-copy">Your score routes you honestly to Self-Fix, Tier 1 ($500 48h AI-App &amp; Postgres RLS Rescue), or Tier 2 ($750 48h Latency &amp; AWS Cost Rescue).</p>
+          </div>
+
+          <div class="flags-wrap">
+            <p class="flags-title">Top flagged items</p>
+            <ul class="flags-list" id="flags-list">
+              <li class="flag-item">No risks or unknowns flagged yet.</li>
+            </ul>
+          </div>
+
+          <div class="context-field">
+            <label for="stack-note">Optional stack / bill note (stays in your browser)</label>
+            <input type="text" id="stack-note" placeholder="e.g. Next.js + Postgres + AWS EC2, ~$420/mo" maxlength="120">
+          </div>
+
+          <textarea class="summary-preview" id="summary-preview" readonly aria-label="Diagnostic summary for WhatsApp or email"></textarea>
+
+          <div class="triage-actions">
+            <button type="button" class="btn btn-primary" id="btn-copy-summary" data-umami-event="audit-copy-summary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+              </svg>
+              Copy Summary for WhatsApp / Email
+            </button>
+            <a class="btn btn-secondary" id="btn-wa-dynamic" href={waLink(AUDIT_WA_DEFAULT_MESSAGE)} target="_blank" rel="noopener noreferrer" data-umami-event="wa-click" data-umami-event-lane="audit">
+              Send Summary on WhatsApp
+            </a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-print-side">Print / Save PDF Report</button>
+          </div>
+          <div class="copy-feedback" id="copy-feedback" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Conversion Footer -->
+    <footer class="conversion-footer" aria-labelledby="footer-title">
+      <div class="footer-grid">
+        <div>
+          <h2 class="footer-heading" id="footer-title">Want a senior backend engineer to fix your flagged items in 48 hours?</h2>
+          <p class="footer-text">
+            I am M Adyan Rohutomo, a software engineer in my fifth year (5+ years leading Finance up to VP Business before switching to backend systems). You talk directly with the engineer reading your SQL plans, writing the PRs, and checking your AWS bill.
+          </p>
+
+          <div class="table-scroll">
+          <table class="tier-table">
+            <thead>
+              <tr>
+                <th>Sprint</th>
+                <th>Contra</th>
+                <th>What ships</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Self-Fix</strong></td>
+                <td class="tier-price">Free</td>
+                <td>Apply the SQL/CLI notes above in your next PR cycle when your risk score stays low and A1/A2 pass.</td>
+              </tr>
+              <tr>
+                <td><strong>Tier 1: 48h AI-App &amp; Postgres RLS Rescue</strong></td>
+                <td class="tier-price">$500 fixed<br><span style="font-weight:400;color:#526071;font-size:11px;">$550 on Upwork</span></td>
+                <td>Audit + 1 merged PR closing up to 5 blockers (plain RLS, route auth, env/key exposure, validation) + 30-day bug warranty.</td>
+              </tr>
+              <tr>
+                <td><strong>Tier 2: 48h Latency &amp; AWS Cost Rescue</strong></td>
+                <td class="tier-price">$750 fixed</td>
+                <td>EXPLAIN ANALYZE &amp; AWS billing audit + up to 3 tested PRs/Terraform diffs + 30-min walkthrough + 30-day bug warranty.</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+
+          <p class="scope-note">
+            <strong>Scope &amp; warranty:</strong> Plain PostgreSQL RLS, Go, Node/TS, AWS, Docker. Written scope before payment. 30-day bug warranty.<br>
+            <strong>Honest fit boundary:</strong> I write plain PostgreSQL RLS directly in SQL migrations and policies. For managed-platform auth services or serverless edge-runtime specialist work, hire a platform specialist. Not accepting fintech, banking, crypto, Japan/South Korea/China clients, faith-based orgs, or equity-only builds.
+          </p>
+        </div>
+
+        <div class="cta-stack">
+          <a class="btn btn-primary btn-link-print" id="btn-rescue-footer" href={AUDIT_RESCUE_PATH} data-umami-event="rescue-open" data-umami-event-spot="audit">
+            View 48-Hour Rescue Scope
+          </a>
+          <a class="btn btn-secondary btn-link-print" id="btn-contra-footer" href={AUDIT_CONTRA_URL} target="_blank" rel="noopener noreferrer" data-umami-event="contra-click" data-umami-event-lane="audit">
+            Book Fixed Sprint on Contra
+          </a>
+          <a class="btn btn-secondary btn-link-print" id="btn-wa-footer" href={waLink(AUDIT_WA_FOOTER_MESSAGE)} target="_blank" rel="noopener noreferrer" data-umami-event="wa-click" data-umami-event-lane="audit">
+            Message on WhatsApp (62821-3873-5653)
+          </a>
+          <p class="scope-note" style="margin-top:4px;">
+            Live overlap: 20:00-22:00 WIB (09:00-11:00 ET). Individual engineering contractor invoice via Contra, Upwork, or direct Wise USD transfer.
+          </p>
+        </div>
+      </div>
+
+      <div class="legal-bar">
+        <span>Proof: Anonymized Japanese trading-card search platform (20M+ req/mo, 2.77M peak day, ~80ms &rarr; ~16ms avg, ~$159 &rarr; ~$40/mo, ~92ms daily p95) &middot; Admos Accounting (plain PostgreSQL RLS, 3,500+ automated tests) &middot; muhadyan/llm-gateway (92% coverage, +0.23ms p50) &middot; Merged PRs: NATS #8871, VictoriaMetrics #11893, dbmate #876/#883.</span>
+        <span>&copy; M Adyan Rohutomo</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Mobile sticky score bar -->
+  <div class="mobile-dock" aria-label="Live score shortcut">
+    <div class="dock-stats">
+      <span class="dock-score" id="dock-score">Risk 0/100 &middot; 0/15</span>
+      <span class="dock-rec" id="dock-rec">Tick checks to calculate path</span>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" data-scroll-target="triage-panel">View Summary</button>
+  </div>
+
+    <script>
+      // @ts-nocheck
+      import { appendPitchCodeToWa, rememberPitchCode, tagClicks } from "../../lib/pitchCode";
+
+      (function () {
+        "use strict";
+
+      var VALID_STATUSES = { pass: true, risk: true, unknown: true };
+      var STORAGE_KEY = "admos_prod_readiness_audit_v1";
+      var GAUGE_CIRCUMFERENCE = 257.61;
+      var WA_BASE = "https://wa.me/6282138735653?text=";
+
+      var CHECKS = [
+        // Section A: Plain PostgreSQL RLS & AI-App Security (43 pts)
+        {
+          id: "A1",
+          section: "a",
+          weight: 10,
+          critical: true,
+          title: "Tenant tables enforce both ENABLE and FORCE ROW LEVEL SECURITY",
+          why: "Without ENABLE, any SELECT exposes every customer's rows. Without FORCE, the table owner role silently bypasses RLS policies when running app queries.",
+          lang: "sql",
+          code: [
+            "-- Public tables missing ENABLE or FORCE RLS",
+            "SELECT",
+            "  c.relname AS table_name,",
+            "  c.relrowsecurity AS rls_enabled,",
+            "  c.relforcerowsecurity AS rls_forced,",
+            "  pg_get_userbyid(c.relowner) AS owner",
+            "FROM pg_class c",
+            "JOIN pg_namespace n ON n.oid = c.relnamespace",
+            "WHERE n.nspname = 'public'",
+            "  AND c.relkind IN ('r', 'p')",
+            "  AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity)",
+            "ORDER BY c.relname;"
+          ].join("\n"),
+          passRule: "Zero tenant tables appear, or only intentional non-tenant lookup tables show up.",
+          fixHint: "Run ALTER TABLE ... ENABLE ROW LEVEL SECURITY and FORCE ROW LEVEL SECURITY, using a NOBYPASSRLS runtime role."
+        },
+        {
+          id: "A2",
+          section: "a",
+          weight: 10,
+          critical: true,
+          title: "Zero USING (true) or blanket public policies on tenant data",
+          why: "AI scaffolding tools often add USING (true) to unblock a failing query, leaving every logged-in user able to read, modify, or delete another tenant's rows.",
+          lang: "sql",
+          code: [
+            "-- Policies with permissive TRUE expressions or PUBLIC role",
+            "SELECT tablename, policyname, cmd, roles, qual, with_check",
+            "FROM pg_policies",
+            "WHERE schemaname = 'public'",
+            "  AND (",
+            "    lower(regexp_replace(coalesce(qual, ''), '\\s+', '', 'g')) IN ('true', '(true)')",
+            "    OR lower(regexp_replace(coalesce(with_check, ''), '\\s+', '', 'g')) IN ('true', '(true)')",
+            "    OR 'public' = ANY(roles)",
+            "  )",
+            "ORDER BY tablename, policyname;"
+          ].join("\n"),
+          passRule: "No tenant table policy evaluates to true or grants access to PUBLIC without explicit scoping.",
+          fixHint: "Bind qual and with_check to current_setting('app.tenant_id', true)::uuid with a dedicated app role."
+        },
+        {
+          id: "A3",
+          section: "a",
+          weight: 7,
+          critical: false,
+          title: "INSERT and UPDATE policies explicitly declare WITH CHECK",
+          why: "PostgreSQL falls back to USING on UPDATE and ALL when WITH CHECK is omitted, while INSERT requires WITH CHECK. Explicit WITH CHECK blocks silent drift and prevents reassigning rows to another tenant_id.",
+          lang: "sql",
+          code: [
+            "-- Write policies missing an explicit WITH CHECK clause",
+            "SELECT tablename, policyname, cmd, qual, with_check",
+            "FROM pg_policies",
+            "WHERE schemaname = 'public'",
+            "  AND cmd IN ('INSERT', 'UPDATE', 'ALL')",
+            "  AND with_check IS NULL",
+            "ORDER BY tablename, policyname;"
+          ].join("\n"),
+          passRule: "Every INSERT, UPDATE, and ALL policy on tenant tables sets an explicit WITH CHECK matching tenant ownership.",
+          fixHint: "Add WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid) and add cross-tenant negative tests."
+        },
+        {
+          id: "A4",
+          section: "a",
+          weight: 8,
+          critical: false,
+          title: "Transaction-scoped SET LOCAL used under connection pooling",
+          why: "Under PgBouncer or transaction poolers, session-level SET app.tenant_id sticks to the pooled backend connection after checkout, leaking Tenant A into Tenant B's next query.",
+          lang: "sql + bash",
+          code: [
+            "-- 1) Confirm runtime login role lacks SUPERUSER and BYPASSRLS",
+            "SELECT rolname, rolsuper, rolbypassrls",
+            "FROM pg_roles",
+            "WHERE rolcanlogin AND rolname NOT LIKE 'pg_%'",
+            "ORDER BY rolname;",
+            "",
+            "# 2) Repo scan for session-level SET instead of SET LOCAL",
+            "rg -n \"SET\\s+app\\.|set_config\\([^,]+,[^,]+,\\s*false\\)\" src/ api/"
+          ].join("\n"),
+          passRule: "App role returns false for rolsuper and rolbypassrls, and every tenant variable uses SET LOCAL or set_config(..., true) inside a transaction.",
+          fixHint: "Wrap tenant queries in a transaction block with SET LOCAL app.tenant_id = '...' or set_config('app.tenant_id', $1, true)."
+        },
+        {
+          id: "A5",
+          section: "a",
+          weight: 8,
+          critical: false,
+          title: "Service keys, DB URLs, and LLM tokens stay out of client bundles",
+          why: "AI-generated frontends frequently place privileged secrets behind NEXT_PUBLIC_* or VITE_* env prefixes or commit .env keys, exposing admin access to anyone opening DevTools.",
+          lang: "bash",
+          code: [
+            "# Run in repo root to scan public env prefixes and secret patterns",
+            "rg -n \"(NEXT_PUBLIC_|VITE_|PUBLIC_).*(SECRET|SERVICE|ADMIN|DATABASE|POSTGRES|OPENAI|ANTHROPIC|API_KEY)\" .",
+            "rg -n \"(postgres://|postgresql://|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\" src/ app/ pages/ public/ || true"
+          ].join("\n"),
+          passRule: "Zero privileged tokens appear in client env prefixes, tracked files, or compiled JS assets; server fails closed if required env vars are missing.",
+          fixHint: "Rotate any exposed key immediately, move calls behind validated server routes, and add startup env validation."
+        },
+
+        // Section B: PostgreSQL & API Latency Bottlenecks (31 pts)
+        {
+          id: "B1",
+          section: "b",
+          weight: 7,
+          critical: false,
+          title: "Top total-time queries audited via pg_stat_statements",
+          why: "A 40ms query called 50 times per page load destroys throughput far faster than one rare 2-second report. Rank by total_exec_time, not single max duration.",
+          lang: "sql",
+          code: [
+            "-- Top 15 queries consuming total DB execution time",
+            "SELECT",
+            "  calls,",
+            "  round(total_exec_time::numeric, 1) AS total_ms,",
+            "  round(mean_exec_time::numeric, 2) AS mean_ms,",
+            "  rows,",
+            "  left(regexp_replace(query, '\\s+', ' ', 'g'), 140) AS sample",
+            "FROM pg_stat_statements",
+            "ORDER BY total_exec_time DESC",
+            "LIMIT 15;"
+          ].join("\n"),
+          passRule: "pg_stat_statements is active and the top 10 queries have reviewed indexes, caching, or query rewrites.",
+          fixHint: "Capture EXPLAIN (ANALYZE, BUFFERS) on the top 3 offenders and fix the highest total_ms query first."
+        },
+        {
+          id: "B2",
+          section: "b",
+          weight: 7,
+          critical: false,
+          title: "No runaway sequential scans on large tenant, FK, or JSONB tables",
+          why: "PostgreSQL skips auto-indexing foreign key columns. Once a table passes 10,000 rows, missing composite or GIN indexes trigger full table scans on every request.",
+          lang: "sql",
+          code: [
+            "-- Large tables with heavy sequential scan reads",
+            "SELECT",
+            "  relname,",
+            "  n_live_tup AS est_rows,",
+            "  seq_scan,",
+            "  seq_tup_read,",
+            "  idx_scan,",
+            "  round(seq_tup_read::numeric / NULLIF(seq_scan, 0), 0) AS avg_rows_per_scan",
+            "FROM pg_stat_user_tables",
+            "WHERE n_live_tup > 10000 AND seq_scan > 100",
+            "ORDER BY seq_tup_read DESC",
+            "LIMIT 15;"
+          ].join("\n"),
+          passRule: "Hot API tables above 10k rows serve filters via targeted B-tree or GIN indexes instead of repeated seq scans.",
+          fixHint: "Add CREATE INDEX CONCURRENTLY matching your exact WHERE/ORDER BY columns (tenant_id first when selective)."
+        },
+        {
+          id: "B3",
+          section: "b",
+          weight: 6,
+          critical: false,
+          title: "N+1 query loops removed from API handlers and ORM resolvers",
+          why: "Loading 50 rows and firing 1 child SELECT per row creates 51 database round-trips for a single API call, driving up p95 latency and pool contention under light traffic.",
+          lang: "sql",
+          code: [
+            "-- High-frequency single-row lookups typical of N+1 loops",
+            "SELECT",
+            "  calls,",
+            "  round(mean_exec_time::numeric, 2) AS mean_ms,",
+            "  round(rows::numeric / NULLIF(calls, 0), 1) AS avg_rows_per_call,",
+            "  left(regexp_replace(query, '\\s+', ' ', 'g'), 140) AS sample",
+            "FROM pg_stat_statements",
+            "WHERE calls > 5000",
+            "  AND (rows::numeric / NULLIF(calls, 0)) <= 2",
+            "ORDER BY calls DESC",
+            "LIMIT 15;"
+          ].join("\n"),
+          passRule: "List endpoints issue a constant number of SQL queries whether returning 10 items or 50 items.",
+          fixHint: "Batch child reads with JOIN, WHERE id = ANY($1), or explicit ORM eager loading."
+        },
+        {
+          id: "B4",
+          section: "b",
+          weight: 6,
+          critical: false,
+          title: "Connection pooling sized below max_connections with zero stuck tx",
+          why: "Serverless handlers or oversized container pools exhaust max_connections during traffic spikes, while idle-in-transaction connections hold locks and stall autovacuum.",
+          lang: "sql",
+          code: [
+            "-- Live connection pressure vs server max_connections",
+            "SELECT",
+            "  current_setting('max_connections')::int AS max_conn,",
+            "  count(*) AS total_conn,",
+            "  count(*) FILTER (WHERE state = 'active') AS active,",
+            "  count(*) FILTER (WHERE state = 'idle') AS idle,",
+            "  count(*) FILTER (WHERE state = 'idle in transaction') AS idle_in_tx",
+            "FROM pg_stat_activity;"
+          ].join("\n"),
+          passRule: "Steady connections stay below 60% of max_connections and idle_in_tx stays near 0.",
+          fixHint: "Route bursts through PgBouncer or RDS Proxy, cap app pool size, and set idle_in_transaction_session_timeout."
+        },
+        {
+          id: "B5",
+          section: "b",
+          weight: 5,
+          critical: false,
+          title: "Pagination, payload columns, and DB timeouts are bounded",
+          why: "Unbounded SELECT * endpoints, deep OFFSET scans, and missing timeouts allow a single slow request or scraper to spike RAM and stall every concurrent caller.",
+          lang: "sql",
+          code: [
+            "-- Inspect database safety timeout settings",
+            "SELECT name, setting, unit, source",
+            "FROM pg_settings",
+            "WHERE name IN (",
+            "  'statement_timeout',",
+            "  'lock_timeout',",
+            "  'idle_in_transaction_session_timeout'",
+            ")",
+            "ORDER BY name;"
+          ].join("\n"),
+          passRule: "List routes cap page size (<= 100), select explicit columns, and enforce non-zero query/lock timeouts.",
+          fixHint: "Set role-level statement_timeout (e.g. 5s-15s for web API roles) and replace deep OFFSET with cursor pagination."
+        },
+
+        // Section C: AWS / Cloud Runaway Bill & Right-Sizing (26 pts)
+        {
+          id: "C1",
+          section: "c",
+          weight: 6,
+          critical: false,
+          title: "EC2 and RDS instances right-sized against 14-day CPU and RAM",
+          why: "Launch-day boxes often sit under 20% CPU for months. After a Go hotspot rewrite, an anonymized Japanese trading-card search platform dropped from ~$159/mo to ~$40/mo on 2 vCPU / 4 GB.",
+          lang: "bash",
+          code: [
+            "# 14-day EC2 CPU utilization (replace <INSTANCE_ID>; swap AWS/RDS for DBs)",
+            "aws cloudwatch get-metric-statistics \\",
+            "  --namespace AWS/EC2 --metric-name CPUUtilization \\",
+            "  --dimensions Name=InstanceId,Value=<INSTANCE_ID> \\",
+            "  --start-time \"$(date -u -v-14d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '14 days ago' +%Y-%m-%dT%H:%M:%SZ)\" \\",
+            "  --end-time \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \\",
+            "  --period 86400 --statistics Average Maximum"
+          ].join("\n"),
+          passRule: "Instance sizes match measured 14-day peak CPU/memory headroom, and staging shuts down outside working hours.",
+          fixHint: "Step down oversized compute after benchmarking p95 latency, or switch eligible steady loads to Graviton / Savings Plans."
+        },
+        {
+          id: "C2",
+          section: "c",
+          weight: 6,
+          critical: false,
+          title: "NAT Gateway and cross-AZ data transfer charges accounted for",
+          why: "Routing S3 downloads, ECR pulls, or backups through a managed NAT Gateway incurs hourly plus per-GB processing charges. Chatty cross-AZ calls quietly double network spend.",
+          lang: "bash",
+          code: [
+            "# Last 30 days EC2/VPC spend grouped by USAGE_TYPE",
+            "aws ce get-cost-and-usage \\",
+            "  --time-period Start=\"$(date -u -v-30d +%Y-%m-%d 2>/dev/null || date -u -d '30 days ago' +%Y-%m-%d)\",End=\"$(date -u +%Y-%m-%d)\" \\",
+            "  --granularity MONTHLY --metrics UnblendedCost \\",
+            "  --group-by Type=DIMENSION,Key=USAGE_TYPE \\",
+            "  --filter '{\"Dimensions\":{\"Key\":\"SERVICE\",\"Values\":[\"Amazon Elastic Compute Cloud - Compute\",\"EC2 - Other\"]}}'"
+          ].join("\n"),
+          passRule: "S3/DynamoDB traffic uses free VPC Gateway Endpoints and top NatGateway/DataTransfer-Regional lines are intentional.",
+          fixHint: "Attach free S3/DynamoDB Gateway Endpoints and collapse redundant multi-AZ NAT gateways in staging environments."
+        },
+        {
+          id: "C3",
+          section: "c",
+          weight: 4,
+          critical: false,
+          title: "CloudWatch, app, and audit logs enforce retention limits",
+          why: "CloudWatch Log Groups default to Never expire. Verbose JSON payloads or 200 OK health-check logging build into a compounding monthly storage and ingestion bill.",
+          lang: "bash",
+          code: [
+            "# Log groups with no retention policy configured",
+            "aws logs describe-log-groups \\",
+            "  --query 'logGroups[?retentionInDays==null].{Name:logGroupName,Bytes:storedBytes}' \\",
+            "  --output table"
+          ].join("\n"),
+          passRule: "Every log group defines retentionInDays (e.g. 7-14 days dev, 30-90 days prod unless compliance requires longer).",
+          fixHint: "Apply put-retention-policy in Terraform/CLI and drop noisy debug or load-balancer health-check lines."
+        },
+        {
+          id: "C4",
+          section: "c",
+          weight: 4,
+          critical: false,
+          title: "Detached EBS volumes, old snapshots, and idle Elastic IPs cleared",
+          why: "Blue/green deploys and terminated test instances leave orphaned gp2/gp3 disks, unused Elastic IPs, and idle load balancers billing 24/7.",
+          lang: "bash",
+          code: [
+            "# Unattached EBS volumes and unassociated Elastic IPs",
+            "aws ec2 describe-volumes --filters Name=status,Values=available \\",
+            "  --query 'Volumes[].{ID:VolumeId,GB:Size,Type:VolumeType,AZ:AvailabilityZone}' --output table",
+            "aws ec2 describe-addresses \\",
+            "  --query 'Addresses[?AssociationId==null].{IP:PublicIp,AllocID:AllocationId}' --output table"
+          ].join("\n"),
+          passRule: "Zero unowned available volumes, zero unattached Elastic IPs, and legacy gp2 volumes reviewed for gp3 migration.",
+          fixHint: "Snapshot and remove unowned disks, release idle Elastic IPs, and consolidate duplicate staging ALBs."
+        },
+        {
+          id: "C5",
+          section: "c",
+          weight: 6,
+          critical: false,
+          title: "Workers, webhooks, and LLM calls enforce retries, budgets, and alerts",
+          why: "An uncapped retry loop hitting OpenAI/Anthropic or a stuck queue worker firing without backoff, max_tokens, or billing alarms can burn hundreds of dollars overnight.",
+          lang: "bash",
+          code: [
+            "# Spot outbound LLM/HTTP calls and retry config in repo",
+            "rg -n \"(openai|anthropic|gemini|fetch\\(|axios|retries|maxRetries|max_tokens)\" src/ app/ api/ | head -n 40",
+            "",
+            "# Confirm at least one AWS Budget alert exists",
+            "aws budgets describe-budgets \\",
+            "  --account-id \"$(aws sts get-caller-identity --query Account --output text)\""
+          ].join("\n"),
+          passRule: "Every external/LLM call has a timeout, capped exponential backoff, max_tokens ceiling, spend limit, and cloud billing alarm.",
+          fixHint: "Add per-tenant/per-key spend caps, dead-letter queues with alerts, and AWS Budgets notifications at 50%, 80%, and 100%."
+        }
+      ];
+
+      var SECTION_TOTALS = { a: 43, b: 31, c: 26 };
+
+      var pitchCode = (function () {
+        var store = null;
+        try {
+          store = window.sessionStorage;
+        } catch (err) {
+          store = null;
+        }
+        var code = rememberPitchCode(window.location.search, store);
+        tagClicks(document, code);
+        return code;
+      })();
+      var state = loadState();
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { answers: {}, stackNote: "" };
+          var parsed = JSON.parse(raw);
+          var cleanAnswers = {};
+          if (parsed && typeof parsed.answers === "object" && parsed.answers) {
+            Object.keys(parsed.answers).forEach(function (k) {
+              if (VALID_STATUSES[parsed.answers[k]]) cleanAnswers[k] = parsed.answers[k];
+            });
+          }
+          return {
+            answers: cleanAnswers,
+            stackNote: parsed && typeof parsed.stackNote === "string" ? parsed.stackNote.slice(0, 120) : ""
+          };
+        } catch (err) {
+          return { answers: {}, stackNote: "" };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Storage disabled or full; keep working in memory.
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function highlightSnippet(code, lang) {
+        var escaped = escapeHtml(code);
+        var lines = escaped.split("\n");
+        var isSql = lang.indexOf("sql") !== -1;
+        var tokenRe = isSql
+          ? /('[^']*')|\b(SELECT|FROM|JOIN|WHERE|AND|OR|NOT|IN|IS|NULL|AS|ON|ORDER|BY|LIMIT|FILTER|DESC|TRUE|FALSE)\b/g
+          : /('[^']*')/g;
+
+        return lines.map(function (line) {
+          var trimmed = line.trim();
+          if (trimmed.indexOf("--") === 0 || trimmed.indexOf("#") === 0) {
+            return '<span class="cmt">' + line + "</span>";
+          }
+          return line.replace(tokenRe, function (match, strTok, kwTok) {
+            if (strTok) return '<span class="str">' + strTok + "</span>";
+            if (kwTok) return '<span class="kw">' + kwTok + "</span>";
+            return match;
+          });
+        }).join("\n");
+      }
+
+      function renderChecks() {
+        var buckets = {
+          a: document.getElementById("list-a"),
+          b: document.getElementById("list-b"),
+          c: document.getElementById("list-c")
+        };
+
+        Object.keys(buckets).forEach(function (k) {
+          buckets[k].innerHTML = "";
+        });
+
+        CHECKS.forEach(function (chk) {
+          var status = state.answers[chk.id] || "";
+          var card = document.createElement("article");
+          card.className = "check-card";
+          card.id = "check-" + chk.id;
+          if (status) card.setAttribute("data-status", status);
+
+          var critBadge = chk.critical ? '<span class="check-critical-tag">Critical</span>' : "";
+          var codeId = "code-" + chk.id;
+
+          card.innerHTML = [
+            '<div class="check-top">',
+            '  <div style="flex:1;min-width:220px;">',
+            '    <div class="check-id-row">',
+            '      <span class="check-id">' + chk.id + "</span>",
+            '      <span class="check-weight">' + chk.weight + " risk pts</span>",
+            "      " + critBadge,
+            "    </div>",
+            '    <h3 class="check-title">' + escapeHtml(chk.title) + "</h3>",
+            "  </div>",
+            '  <div class="status-group" role="group" aria-label="Status for ' + chk.id + '">',
+            '    <button type="button" class="status-btn' + (status === "pass" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="pass" aria-pressed="' + (status === "pass") + '">Passed</button>',
+            '    <button type="button" class="status-btn' + (status === "risk" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="risk" aria-pressed="' + (status === "risk") + '">Risk</button>',
+            '    <button type="button" class="status-btn' + (status === "unknown" ? " is-active" : "") + '" data-check="' + chk.id + '" data-choice="unknown" aria-pressed="' + (status === "unknown") + '">Unknown</button>',
+            "  </div>",
+            "</div>",
+            '<p class="check-why">' + escapeHtml(chk.why) + "</p>",
+            '<div class="code-wrap">',
+            '  <div class="code-header">',
+            "    <span>" + escapeHtml(chk.lang) + " diagnostic (read-only)</span>",
+            '    <button type="button" class="copy-code-btn" data-copy-id="' + codeId + '">Copy</button>',
+            "  </div>",
+            '  <pre class="snippet" id="' + codeId + '">' + highlightSnippet(chk.code, chk.lang) + "</pre>",
+            "</div>",
+            '<div class="criteria-grid">',
+            '  <div class="criteria-box"><span class="criteria-label">Pass condition</span>' + escapeHtml(chk.passRule) + "</div>",
+            '  <div class="criteria-box"><span class="criteria-label">If flagged</span>' + escapeHtml(chk.fixHint) + "</div>",
+            "</div>"
+          ].join("\n");
+
+          buckets[chk.section].appendChild(card);
+        });
+      }
+
+      function computeMetrics() {
+        var checked = 0;
+        var counts = { a: 0, b: 0, c: 0 };
+        var secRisk = { a: 0, b: 0, c: 0 };
+        var flagged = [];
+        var criticalRlsRisk = false;
+
+        CHECKS.forEach(function (chk) {
+          var ans = state.answers[chk.id];
+          if (!ans) return;
+          checked += 1;
+          counts[chk.section] += 1;
+          if (ans === "risk") {
+            secRisk[chk.section] += chk.weight;
+            flagged.push({ chk: chk, status: "risk", pts: chk.weight });
+            if (chk.critical) criticalRlsRisk = true;
+          } else if (ans === "unknown") {
+            var half = Math.round(chk.weight * 0.5);
+            secRisk[chk.section] += half;
+            flagged.push({ chk: chk, status: "unknown", pts: half });
+          }
+        });
+
+        var totalRisk = secRisk.a + secRisk.b + secRisk.c;
+        flagged.sort(function (x, y) {
+          if (y.pts !== x.pts) return y.pts - x.pts;
+          return x.status === "risk" ? -1 : 1;
+        });
+
+        var rec = pickRecommendation(checked, totalRisk, secRisk, criticalRlsRisk);
+        return {
+          checked: checked,
+          counts: counts,
+          secRisk: secRisk,
+          totalRisk: totalRisk,
+          flagged: flagged,
+          criticalRlsRisk: criticalRlsRisk,
+          rec: rec
+        };
+      }
+
+      function pickRecommendation(checked, totalRisk, secRisk, criticalRlsRisk) {
+        var perfCostRisk = secRisk.b + secRisk.c;
+
+        if (checked === 0) {
+          return {
+            tier: "neutral",
+            shortName: "Tick checks to triage",
+            kicker: "Recommended path",
+            heading: "Complete at least 1 check",
+            copy: "Your score routes you honestly to Self-Fix, Tier 1 ($500 48h AI-App & Postgres RLS Rescue), or Tier 2 ($750 48h Latency & AWS Cost Rescue)."
+          };
+        }
+
+        if (criticalRlsRisk || (secRisk.a >= 14 && secRisk.a >= perfCostRisk * 0.65)) {
+          var extra = perfCostRisk >= 18
+            ? " Section B/C also shows heavy latency or AWS cost risk worth scoping after RLS is locked down."
+            : "";
+          return {
+            tier: "tier1",
+            shortName: "Tier 1 ($500 RLS Rescue)",
+            kicker: "Recommended path",
+            heading: "Tier 1: 48h AI-App & Postgres RLS Rescue ($500 Contra / $550 Upwork)",
+            copy: "Security and cross-tenant isolation gaps come before tuning queries or shrinking instances. 1 merged PR closing up to 5 blockers plus a 30-day warranty." + extra
+          };
+        }
+
+        if (perfCostRisk >= 16 || secRisk.b >= 12 || secRisk.c >= 12) {
+          var driver = secRisk.b >= secRisk.c
+            ? "Section B query/API latency items drive your risk score."
+            : "Section C AWS spend, transfer, and retry gaps drive your risk score.";
+          return {
+            tier: "tier2",
+            shortName: "Tier 2 ($750 Latency/AWS)",
+            kicker: "Recommended path",
+            heading: "Tier 2: 48h Latency & AWS Cost Rescue ($750 fixed)",
+            copy: driver + " Up to 3 tested PRs or Terraform diffs, before/after benchmarks, 30-min walkthrough, and 30-day warranty."
+          };
+        }
+
+        if (totalRisk >= 22) {
+          if (secRisk.a >= perfCostRisk) {
+            return {
+              tier: "tier1",
+              shortName: "Tier 1 ($500 RLS Rescue)",
+              kicker: "Recommended path",
+              heading: "Tier 1: 48h AI-App & Postgres RLS Rescue ($500 Contra / $550 Upwork)",
+              copy: "Mixed gaps lean toward Section A. Confirm the Unknown RLS items first, or book a scoped 48-hour hardening pass."
+            };
+          }
+          return {
+            tier: "tier2",
+            shortName: "Tier 2 ($750 Latency/AWS)",
+            kicker: "Recommended path",
+            heading: "Tier 2: 48h Latency & AWS Cost Rescue ($750 fixed)",
+            copy: "Mixed gaps lean toward latency and cloud spend. A focused 48-hour audit plus up to 3 targeted fixes clears the backlog."
+          };
+        }
+
+        return {
+          tier: "self",
+          shortName: "Self-Fix",
+          kicker: "Recommended path",
+          heading: "Self-Fix (no rescue sprint needed)",
+          copy: checked < 10
+            ? "Low risk so far on checked items. Finish the remaining checks before calling it cleared."
+            : "Your checked items look healthy with zero critical RLS risks. Apply the inline notes in your next PR cycle."
+        };
+      }
+
+      function buildSummaryText(metrics) {
+        var lines = [];
+        lines.push("48h Production Readiness Self-Audit Summary");
+        lines.push("Risk Score: " + metrics.totalRisk + "/100 (" + metrics.checked + "/15 checks answered)");
+        lines.push("Breakdown: A RLS/Sec " + metrics.secRisk.a + "/43 | B Latency " + metrics.secRisk.b + "/31 | C AWS/Retries " + metrics.secRisk.c + "/26");
+        lines.push("Triage: " + metrics.rec.heading);
+
+        var note = (state.stackNote || "").trim();
+        if (note) {
+          lines.push("Stack/Bill: " + note);
+        }
+
+        if (metrics.flagged.length > 0) {
+          lines.push("Top flags:");
+          metrics.flagged.slice(0, 6).forEach(function (f) {
+            lines.push("- [" + f.chk.id + " " + f.status.toUpperCase() + ", +" + f.pts + "] " + f.chk.title);
+          });
+        } else {
+          lines.push("Top flags: none marked Risk or Unknown yet.");
+        }
+
+        lines.push("Next step: reply with a quick written scope check (plain PostgreSQL RLS, Go, Node/TS, AWS, Docker).");
+        return lines.join("\n");
+      }
+
+      function updateDashboard() {
+        var m = computeMetrics();
+
+        // Update nav counts & section badges
+        ["a", "b", "c"].forEach(function (sec) {
+          document.getElementById("nav-count-" + sec).textContent = m.counts[sec] + "/5";
+          document.getElementById("badge-" + sec).textContent = m.secRisk[sec] + " / " + SECTION_TOTALS[sec] + " risk pts";
+          var pct = Math.min(100, Math.round((m.secRisk[sec] / SECTION_TOTALS[sec]) * 100));
+          var bar = document.getElementById("bar-fill-" + sec);
+          bar.style.width = pct + "%";
+          bar.style.backgroundColor = pct >= 50 ? "#b91c1c" : pct >= 25 ? "#ca8a04" : "#0f766e";
+          document.getElementById("bar-text-" + sec).textContent = m.secRisk[sec] + " / " + SECTION_TOTALS[sec];
+        });
+
+        // Score gauge
+        var offset = GAUGE_CIRCUMFERENCE * (1 - m.totalRisk / 100);
+        var gauge = document.getElementById("gauge-fill");
+        gauge.setAttribute("stroke-dashoffset", String(offset.toFixed(2)));
+        var strokeColor = m.checked === 0 ? "#94a3b8" : (m.criticalRlsRisk || m.totalRisk >= 45) ? "#b91c1c" : m.totalRisk >= 22 ? "#ca8a04" : "#15803d";
+        gauge.style.stroke = strokeColor;
+
+        document.getElementById("score-num").textContent = String(m.totalRisk);
+        document.getElementById("progress-pill").textContent = m.checked + " / 15 checked";
+
+        var bandEl = document.getElementById("score-band");
+        var descEl = document.getElementById("score-desc");
+        if (m.checked === 0) {
+          bandEl.textContent = "Awaiting results";
+          descEl.textContent = "Tick Passed, Risk, or Unknown on each check. Passed adds 0, Unknown adds half weight, Risk adds full weight.";
+        } else if (m.criticalRlsRisk) {
+          bandEl.textContent = "Critical RLS exposure";
+          descEl.textContent = "A1 or A2 is flagged Risk. Lock down tenant isolation before performance tuning or instance downsizing.";
+        } else if (m.totalRisk >= 45) {
+          bandEl.textContent = "High production risk";
+          descEl.textContent = "Multiple confirmed gaps or unknowns need immediate scoping before traffic climbs.";
+        } else if (m.totalRisk >= 22) {
+          bandEl.textContent = "Moderate risk";
+          descEl.textContent = "Targeted fixes in your highest-scoring section will prevent outages or billing spikes.";
+        } else {
+          bandEl.textContent = "Low risk";
+          descEl.textContent = m.checked < 15
+            ? (15 - m.checked) + " checks remain unverified. Complete them to confirm full coverage."
+            : "All 15 checks reviewed with low risk exposure.";
+        }
+
+        // Recommendation card
+        var recBox = document.getElementById("rec-box");
+        recBox.setAttribute("data-tier", m.rec.tier);
+        document.getElementById("rec-kicker").textContent = m.rec.kicker;
+        document.getElementById("rec-heading").textContent = m.rec.heading;
+        document.getElementById("rec-copy").textContent = m.rec.copy;
+
+        // Top red flags
+        var flagsList = document.getElementById("flags-list");
+        flagsList.innerHTML = "";
+        if (m.flagged.length === 0) {
+          var emptyLi = document.createElement("li");
+          emptyLi.className = "flag-item";
+          emptyLi.textContent = "No risks or unknowns flagged yet.";
+          flagsList.appendChild(emptyLi);
+        } else {
+          m.flagged.slice(0, 5).forEach(function (item) {
+            var li = document.createElement("li");
+            li.className = "flag-item is-" + item.status;
+            var dot = document.createElement("span");
+            dot.className = "flag-dot";
+            var txt = document.createElement("span");
+            txt.textContent = item.chk.id + " (" + item.status + ", +" + item.pts + "): " + item.chk.title;
+            li.appendChild(dot);
+            li.appendChild(txt);
+            flagsList.appendChild(li);
+          });
+        }
+
+        // Summary text + WhatsApp dynamic URLs
+        var summary = buildSummaryText(m);
+        document.getElementById("summary-preview").value = summary;
+
+        var waEncoded = encodeURIComponent(summary.length > 1400 ? summary.slice(0, 1400) + "..." : summary);
+        var waUrl = appendPitchCodeToWa(WA_BASE + waEncoded, pitchCode);
+        document.getElementById("btn-wa-dynamic").setAttribute("href", waUrl);
+        document.getElementById("btn-wa-footer").setAttribute("href", waUrl);
+
+        // Mobile dock
+        document.getElementById("dock-score").textContent = "Risk " + m.totalRisk + "/100 \u00b7 " + m.checked + "/15";
+        document.getElementById("dock-rec").textContent = m.rec.shortName;
+      }
+
+      function copyText(text, onDone) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onDone, function () {
+            fallbackCopy(text, onDone);
+          });
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onDone();
+        } catch (err) {
+          // Silent fallback failure; preview remains selectable.
+        }
+        document.body.removeChild(ta);
+      }
+
+      function bindEvents() {
+        document.addEventListener("click", function (event) {
+          var target = event.target;
+          if (!(target instanceof Element)) return;
+
+          var statusBtn = target.closest(".status-btn");
+          if (statusBtn) {
+            var id = statusBtn.getAttribute("data-check");
+            var choice = statusBtn.getAttribute("data-choice");
+            if (state.answers[id] === choice) {
+              delete state.answers[id];
+            } else {
+              state.answers[id] = choice;
+            }
+            saveState();
+
+            var card = document.getElementById("check-" + id);
+            var active = state.answers[id] || "";
+            if (active) {
+              card.setAttribute("data-status", active);
+            } else {
+              card.removeAttribute("data-status");
+            }
+            card.querySelectorAll(".status-btn").forEach(function (btn) {
+              var isMatch = btn.getAttribute("data-choice") === active;
+              btn.classList.toggle("is-active", isMatch);
+              btn.setAttribute("aria-pressed", String(isMatch));
+            });
+
+            updateDashboard();
+            return;
+          }
+
+          var copyCodeBtn = target.closest(".copy-code-btn");
+          if (copyCodeBtn) {
+            var codeEl = document.getElementById(copyCodeBtn.getAttribute("data-copy-id"));
+            if (!codeEl) return;
+            var rawText = codeEl.textContent || "";
+            copyText(rawText, function () {
+              copyCodeBtn.textContent = "Copied";
+              copyCodeBtn.classList.add("is-copied");
+              window.setTimeout(function () {
+                copyCodeBtn.textContent = "Copy";
+                copyCodeBtn.classList.remove("is-copied");
+              }, 1600);
+            });
+            return;
+          }
+
+          var scrollBtn = target.closest("[data-scroll-target]");
+          if (scrollBtn) {
+            var el = document.getElementById(scrollBtn.getAttribute("data-scroll-target"));
+            if (el) {
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        });
+
+        var stackInput = document.getElementById("stack-note");
+        stackInput.value = state.stackNote;
+        stackInput.addEventListener("input", function () {
+          state.stackNote = stackInput.value;
+          saveState();
+          updateDashboard();
+        });
+
+        document.getElementById("btn-copy-summary").addEventListener("click", function () {
+          var preview = document.getElementById("summary-preview");
+          var fb = document.getElementById("copy-feedback");
+          copyText(preview.value, function () {
+            fb.textContent = "Diagnostic summary copied to clipboard.";
+            window.setTimeout(function () {
+              fb.textContent = "";
+            }, 2600);
+          });
+        });
+
+        document.getElementById("btn-reset-top").addEventListener("click", function () {
+          state = { answers: {}, stackNote: "" };
+          saveState();
+          document.getElementById("stack-note").value = "";
+          renderChecks();
+          updateDashboard();
+        });
+
+        document.getElementById("btn-print-top").addEventListener("click", function () {
+          window.print();
+        });
+
+        document.getElementById("btn-print-side").addEventListener("click", function () {
+          window.print();
+        });
+      }
+
+      renderChecks();
+      bindEvents();
+      updateDashboard();
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #526071;
+      --border: #dce3ec;
+      --border-strong: #c2cddb;
+      --accent: #0f766e;
+      --accent-hover: #0d5f59;
+      --accent-soft: #e6f4f2;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --code-kw: #7dd3fc;
+      --code-str: #86efac;
+      --code-cmt: #94a3b8;
+      --pass: #15803d;
+      --pass-bg: #f0fdf4;
+      --pass-border: #86efac;
+      --risk: #b91c1c;
+      --risk-bg: #fef2f2;
+      --risk-border: #fca5a5;
+      --unk: #a16207;
+      --unk-bg: #fefce8;
+      --unk-border: #fde047;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 88px;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Header / Hero */
+    .hero {
+      background-color: var(--surface);
+      background-image: radial-gradient(#d8e0ea 1px, transparent 1px);
+      background-size: 20px 20px;
+      border-bottom: 1px solid var(--border);
+      padding: 28px 0 26px;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #b5dfd9;
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 750;
+      color: var(--ink);
+      max-width: 24ch;
+    }
+
+    .hero-lead {
+      margin: 0 0 16px;
+      font-size: 16px;
+      color: var(--ink-secondary);
+      max-width: 64ch;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .hero-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: var(--ink-muted);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      border-color: transparent;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    /* Section jump tabs */
+    .jump-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .jump-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .jump-tabs {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .jump-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .jump-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .jump-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .jump-utils {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Proof Strip */
+    .proof-strip {
+      margin: 22px 0 6px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .proof-item {
+      border-left: 2px solid var(--accent);
+      padding-left: 10px;
+    }
+
+    .proof-metric {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .proof-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      margin-top: 20px;
+      align-items: start;
+    }
+
+    .checks-column,
+    .triage-column,
+    .check-card,
+    .triage-card {
+      min-width: 0;
+    }
+
+    @media (min-width: 1060px) {
+      body {
+        padding-bottom: 40px;
+      }
+
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 348px;
+      }
+
+      .triage-column {
+        position: sticky;
+        top: 66px;
+      }
+
+      .mobile-dock {
+        display: none;
+      }
+    }
+
+    /* Section Header */
+    .audit-section {
+      margin-bottom: 28px;
+      scroll-margin-top: 72px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .section-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Check Card */
+    .check-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .check-card[data-status="pass"] {
+      border-left-color: var(--pass);
+    }
+
+    .check-card[data-status="risk"] {
+      border-left-color: var(--risk);
+      background: #fffafa;
+    }
+
+    .check-card[data-status="unknown"] {
+      border-left-color: var(--unk);
+      background: #fffef7;
+    }
+
+    .check-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .check-id-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .check-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+
+    .check-weight {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .check-critical-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--risk);
+      background: var(--risk-bg);
+      border: 1px solid var(--risk-border);
+      padding: 1px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .check-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .check-why {
+      margin: 6px 0 12px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    /* Status Toggle Buttons */
+    .status-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      transition: all 0.12s ease;
+    }
+
+    .status-btn:hover {
+      border-color: var(--ink-muted);
+    }
+
+    .status-btn.is-active[data-choice="pass"] {
+      background: var(--pass-bg);
+      color: var(--pass);
+      border-color: var(--pass);
+    }
+
+    .status-btn.is-active[data-choice="risk"] {
+      background: var(--risk-bg);
+      color: var(--risk);
+      border-color: var(--risk);
+    }
+
+    .status-btn.is-active[data-choice="unknown"] {
+      background: var(--unk-bg);
+      color: var(--unk);
+      border-color: #ca8a04;
+    }
+
+    /* Code Block */
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-code-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 5px;
+    }
+
+    .copy-code-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .copy-code-btn.is-copied {
+      background: #166534;
+      border-color: #4ade80;
+      color: #ffffff;
+    }
+
+    pre.snippet {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.5;
+      color: var(--code-ink);
+      tab-size: 2;
+      white-space: pre;
+    }
+
+    .kw { color: var(--code-kw); font-weight: 600; }
+    .str { color: var(--code-str); }
+    .cmt { color: var(--code-cmt); font-style: italic; }
+
+    /* Pass/Fix Grid */
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    @media (min-width: 680px) {
+      .criteria-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .criteria-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .criteria-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    /* Right Triage Panel */
+    .triage-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      scroll-margin-top: 72px;
+    }
+
+    .triage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .triage-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .progress-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .score-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+    }
+
+    .gauge-svg {
+      width: 88px;
+      height: 88px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: #e2e8f0;
+      stroke-width: 9;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .gauge-num {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .gauge-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .score-band {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 3px;
+      color: var(--ink);
+    }
+
+    .score-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* Section Bars */
+    .breakdown {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-row {
+      font-size: 12px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .bar-meta span:last-child {
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+    }
+
+    .bar-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Recommendation Box */
+    .rec-box {
+      padding: 12px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      margin-bottom: 14px;
+    }
+
+    .rec-box[data-tier="self"] {
+      border-color: var(--pass-border);
+      background: var(--pass-bg);
+    }
+
+    .rec-box[data-tier="tier1"] {
+      border-color: var(--risk-border);
+      background: var(--risk-bg);
+    }
+
+    .rec-box[data-tier="tier2"] {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .rec-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin: 0 0 3px;
+    }
+
+    .rec-heading {
+      margin: 0 0 5px;
+      font-size: 14.5px;
+      font-weight: 750;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .rec-copy {
+      margin: 0;
+      font-size: 12.8px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    /* Top Red Flags */
+    .flags-wrap {
+      margin-bottom: 14px;
+    }
+
+    .flags-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin: 0 0 6px;
+    }
+
+    .flags-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .flag-item {
+      font-size: 12.5px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--ink-muted);
+    }
+
+    .flag-item.is-risk .flag-dot { background: var(--risk); }
+    .flag-item.is-unknown .flag-dot { background: #ca8a04; }
+
+    /* Optional Stack Field */
+    .context-field {
+      margin-bottom: 12px;
+    }
+
+    .context-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .context-field input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+    }
+
+    /* Summary Copy Box */
+    .summary-preview {
+      width: 100%;
+      min-height: 118px;
+      padding: 9px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .triage-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .triage-actions .btn,
+    .cta-stack .btn {
+      width: 100%;
+      justify-content: center;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .copy-feedback {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pass);
+      min-height: 18px;
+      text-align: center;
+    }
+
+    /* Conversion Footer */
+    .conversion-footer {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .footer-grid {
+        grid-template-columns: 1.35fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .footer-heading {
+      margin: 0 0 8px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .footer-text {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    .tier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .tier-table th,
+    .tier-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .tier-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+    }
+
+    .tier-price {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .scope-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .legal-bar {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    /* Mobile sticky bottom bar */
+    .mobile-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border-strong);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .dock-stats {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .dock-score {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .dock-rec {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 1060px) {
+      .mobile-dock {
+        display: none;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        margin: 14mm 12mm;
+        size: A4;
+      }
+
+      body {
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+        font-size: 10.5pt;
+      }
+
+      .hero {
+        background: #ffffff;
+        border-bottom: 2px solid #0f172a;
+        padding: 0 0 12px;
+      }
+
+      .jump-bar,
+      .mobile-dock,
+      .hero-actions,
+      .copy-code-btn,
+      .triage-actions,
+      .context-field,
+      .copy-feedback {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+        margin-top: 14px;
+      }
+
+      .triage-column {
+        position: static;
+        margin-bottom: 18px;
+        page-break-after: avoid;
+      }
+
+      .triage-card,
+      .check-card,
+      .conversion-footer,
+      .proof-strip {
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .check-card {
+        border: 1px solid #94a3b8;
+        border-left-width: 4px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+
+      .code-wrap {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+      }
+
+      .code-header {
+        background: #e2e8f0;
+        color: #0f172a;
+        border-bottom: 1px solid #cbd5e1;
+      }
+
+      pre.snippet {
+        color: #0f172a;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 8.5pt;
+      }
+
+      .kw { color: #0f172a; }
+      .str { color: #0f172a; }
+      .cmt { color: #475569; }
+
+      .status-btn {
+        border-color: #cbd5e1;
+        padding: 3px 7px;
+        font-size: 8.5pt;
+      }
+
+      .status-btn:not(.is-active) {
+        opacity: 0.4;
+      }
+
+      .summary-preview {
+        min-height: 90px;
+        border-color: #94a3b8;
+      }
+
+      a::after {
+        content: " (" attr(href) ")";
+        font-size: 8.5pt;
+        color: #475569;
+        word-break: break-all;
+      }
+
+      #btn-wa-dynamic::after,
+      #btn-wa-footer::after {
+        content: " (https://wa.me/6282138735653)";
+        font-size: 8.5pt;
+        color: #334155;
+      }
+
+      #btn-rescue-footer::after {
+        content: " (https://adyan.admos.id/en/rescue/)";
+        font-size: 8.5pt;
+        color: #334155;
+      }
+
+      .btn-link-print::after {
+        content: " (" attr(href) ")";
+        font-size: 8.5pt;
+        color: #334155;
+      }
+    }
+</style>

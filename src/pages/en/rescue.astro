@@ -185,6 +185,13 @@ const jsonLd = rescueJsonLd();
             </g>
           </svg>
         </figure>
+
+        <p class="audit-callout">
+          Not sure where the bottleneck or RLS gap is?{" "}
+          <a href="/en/audit/" data-umami-event="audit-open" data-umami-event-spot="en-rescue">
+            Run the free 10-minute Postgres RLS &amp; AWS Cost Self-Audit →
+          </a>
+        </p>
       </section>
 
       <section class="section" aria-labelledby="tiers-title">
@@ -569,6 +576,26 @@ const jsonLd = rescueJsonLd();
     width: 100%;
     min-width: 600px;
     height: auto;
+  }
+
+  .audit-callout {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  .audit-callout a {
+    color: var(--ledger-deep);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .audit-callout a:hover {
+    text-decoration: underline;
   }
 
   h2 {

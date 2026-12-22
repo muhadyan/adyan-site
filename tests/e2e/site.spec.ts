@@ -203,7 +203,7 @@ test("privacy page names the TikTok scopes", async ({ page }) => {
 test("removed /kelas/ page is not served or linked", async ({ page, request }) => {
   const response = await request.get("/kelas/");
   expect(response.status()).toBe(404);
-  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/", "/privacy/", "/terms/"]) {
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/", "/en/audit/", "/privacy/", "/terms/"]) {
     await page.goto(path);
     await expect(page.locator('a[href*="kelas"]'), path).toHaveCount(0);
   }
@@ -219,7 +219,7 @@ test("unknown paths return a styled 404 page", async ({ page }) => {
 test("removed CV PDF is not served or linked anywhere", async ({ page, request }) => {
   const response = await request.get("/M_Adyan_Rohutomo_CV.pdf");
   expect(response.status()).toBe(404);
-  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/"]) {
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/", "/en/audit/"]) {
     await page.goto(path);
     await expect(page.locator('a[href*="M_Adyan_Rohutomo_CV"]'), path).toHaveCount(0);
   }
@@ -418,6 +418,11 @@ test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, mobile s
   await expect(heroWa).toHaveAttribute("data-umami-event-lane", "rescue");
   await expect(heroWa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/${SITE.whatsapp}\\?text=`));
 
+  const auditLink = page.locator('a[href="/en/audit/"]');
+  await expect(auditLink).toBeVisible();
+  await expect(auditLink).toHaveAttribute("data-umami-event", "audit-open");
+  await expect(auditLink).toHaveAttribute("data-umami-event-spot", "en-rescue");
+
   const sticky = page.locator(".sticky-rescue");
   if (testInfo.project.name === "mobile") {
     await expect(sticky).not.toHaveAttribute("data-shown");
@@ -430,6 +435,84 @@ test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, mobile s
   } else {
     await expect(sticky).toBeHidden();
   }
+});
+
+test("/en/audit/ serves interactive self-audit with live scoring, Umami CTAs, and zero horizontal overflow", async ({
+  page,
+  request,
+}, testInfo) => {
+  const res = await request.get("/en/audit/");
+  expect(res.status()).toBe(200);
+
+  if (testInfo.project.name === "mobile") {
+    await page.setViewportSize({ width: 390, height: 844 });
+  } else {
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+
+  await page.goto("/en/audit/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Postgres RLS");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://adyan.admos.id/en/audit/");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://adyan.admos.id/en/audit/");
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://adyan.admos.id/og-audit.png");
+
+  const tracker = page.locator(`script[src="${SITE.umamiSrc}"]`);
+  await expect(tracker).toHaveAttribute("data-website-id", SITE.umamiId);
+  await expect(tracker).toHaveAttribute("data-domains", "adyan.admos.id");
+
+  await expect(page.locator("#btn-copy-summary")).toHaveAttribute("data-umami-event", "audit-copy-summary");
+  const contraLink = page.locator("#btn-contra-footer");
+  await expect(contraLink).toHaveAttribute("href", "https://contra.com/m_adyan_rohutomo_jrf7e1cm");
+  await expect(contraLink).toHaveAttribute("data-umami-event", "contra-click");
+  await expect(contraLink).toHaveAttribute("data-umami-event-lane", "audit");
+  const rescueLink = page.locator("#btn-rescue-footer");
+  await expect(rescueLink).toHaveAttribute("href", "/en/rescue/");
+  await expect(rescueLink).toHaveAttribute("data-umami-event", "rescue-open");
+  await expect(rescueLink).toHaveAttribute("data-umami-event-spot", "audit");
+
+  for (const id of ["#btn-wa-dynamic", "#btn-wa-footer"]) {
+    const wa = page.locator(id);
+    await expect(wa).toHaveAttribute("data-umami-event", "wa-click");
+    await expect(wa).toHaveAttribute("data-umami-event-lane", "audit");
+    await expect(wa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/${SITE.whatsapp}\\?text=`));
+  }
+
+  // Initial state: 0 risk score, 0 / 15 checked, 15 check cards rendered.
+  await expect(page.locator(".check-card")).toHaveCount(15);
+  await expect(page.locator("#score-num")).toHaveText("0");
+  await expect(page.locator("#progress-pill")).toHaveText("0 / 15 checked");
+
+  // Tick A1 as Risk (+10, critical RLS).
+  await page.locator('#check-A1 .status-btn[data-choice="risk"]').click();
+  await expect(page.locator("#score-num")).toHaveText("10");
+  await expect(page.locator("#progress-pill")).toHaveText("1 / 15 checked");
+  await expect(page.locator("#rec-box")).toHaveAttribute("data-tier", "tier1");
+  await expect(page.locator("#btn-wa-dynamic")).toHaveAttribute("href", /Risk%20Score%3A%2010%2F100/);
+
+  // Tick B1 as Unknown (+4 half of 7).
+  await page.locator('#check-B1 .status-btn[data-choice="unknown"]').click();
+  await expect(page.locator("#score-num")).toHaveText("14");
+  await expect(page.locator("#progress-pill")).toHaveText("2 / 15 checked");
+
+  // Reset restores score to 0.
+  await page.locator("#btn-reset-top").click();
+  await expect(page.locator("#score-num")).toHaveText("0");
+  await expect(page.locator("#progress-pill")).toHaveText("0 / 15 checked");
+
+  // Mobile dock is shown only on narrow viewports.
+  if (testInfo.project.name === "mobile") {
+    await expect(page.locator(".mobile-dock")).toBeVisible();
+  } else {
+    await expect(page.locator(".mobile-dock")).toBeHidden();
+  }
+
+  // Zero horizontal overflow on both mobile (390x844) and desktop (1440x900).
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test("rendered pages contain zero em dashes and zero banned privacy strings", async ({ page }) => {
@@ -446,13 +529,13 @@ test("rendered pages contain zero em dashes and zero banned privacy strings", as
     "p95 under 90",
     "-99% server errors",
   ];
-  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/"]) {
+  for (const path of ["/", "/en/", "/website/", "/kasir/", "/pembukuan/", "/en/rescue/", "/en/audit/"]) {
     await page.goto(path);
     const body = await page.evaluate(() => document.body.innerText);
     for (const term of banned) {
       expect(body, `${path}: ${term}`).not.toContain(term);
     }
-    if (path !== "/en/rescue/") {
+    if (path !== "/en/rescue/" && path !== "/en/audit/") {
       expect(body, `${path}: Pre-launch`).not.toContain("Pre-launch");
     }
   }
