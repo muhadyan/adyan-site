@@ -283,7 +283,7 @@ test("/ shows secondary /cek-hpp/ link in Quickstart with zero horizontal overfl
   await expect(checkerLink).toBeVisible();
   await expect(checkerLink).toHaveAttribute("data-umami-event", "cek-hpp-open");
   await expect(checkerLink).toHaveAttribute("data-umami-event-spot", "home");
-  await expect(page.locator(".quickstart .checker-callout")).toContainText("Excel usaha Anda");
+  await expect(page.locator(".quickstart .checker-callout")).toContainText("Excel usahamu");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

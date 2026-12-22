@@ -306,15 +306,15 @@ describe("cek-hpp page template, CUAN events, and guardrails", () => {
     expect(pageSrc).toContain('value="6.000.000"');
   });
 
-  it("links /cek-hpp/ cleanly from /pembukuan/ and / using Anda register", () => {
+  it("links /cek-hpp/ cleanly from /pembukuan/ and / using kamu register", () => {
     expect(doorsSrc).toContain('href="/cek-hpp/"');
     expect(doorsSrc).toContain('data-umami-event="cek-hpp-open"');
     expect(doorsSrc).toContain('data-umami-event-spot="pembukuan"');
-    expect(doorsSrc).toContain("Excel usaha Anda");
+    expect(doorsSrc).toContain("Excel usahamu");
     expect(doorsSrc).toContain('data-umami-event="accounting-trial-click"');
     expect(quickSrc).toContain('href="/cek-hpp/"');
     expect(quickSrc).toContain('data-umami-event="cek-hpp-open"');
-    expect(quickSrc).toContain("Excel usaha Anda");
+    expect(quickSrc).toContain("Excel usahamu");
   });
 
   it("passes all copy, privacy, and no-network guardrails", () => {
