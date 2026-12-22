@@ -535,7 +535,7 @@ test("rendered pages contain zero em dashes and zero banned privacy strings", as
     for (const term of banned) {
       expect(body, `${path}: ${term}`).not.toContain(term);
     }
-    if (path !== "/en/rescue/" && path !== "/en/audit/") {
+    if (path !== "/en/rescue/") {
       expect(body, `${path}: Pre-launch`).not.toContain("Pre-launch");
     }
   }
