@@ -174,8 +174,8 @@ test("home lane cards open each lane page", async ({ page }) => {
 
 test("shows the bookkeeping and ERP packages with their starting prices", async ({ page }) => {
   await page.goto("/pembukuan/");
-  await expect(page.getByRole("article", { name: "Paket Pembukuan" })).toContainText("Rp10 juta");
-  await expect(page.getByRole("article", { name: "Paket ERP" })).toContainText("Rp25 juta");
+  await expect(page.getByRole("article", { name: "Paket Pembukuan" })).toContainText("Rp 10.000.000");
+  await expect(page.getByRole("article", { name: "Paket ERP" })).toContainText("Rp 25.000.000");
 });
 
 // Google's OAuth consent screen links here (Gmail send-only app for pitch emails).
@@ -225,7 +225,7 @@ test("removed CV PDF is not served or linked anywhere", async ({ page, request }
   }
 });
 
-test("/kasir/ hero keeps unified WA CTA, Laris door, avatar above y=430 on 390x844, and captioned mockups", async ({
+test("/kasir/ hero keeps unified WA CTA, Laris door, single reply line, and captioned mockups without duplicate photo", async ({
   page,
 }, testInfo) => {
   await page.goto("/kasir/");
@@ -242,29 +242,41 @@ test("/kasir/ hero keeps unified WA CTA, Laris door, avatar above y=430 on 390x8
   await expect(page.locator(".sticky-wa .label")).toHaveText("Tanya Kasir via WA");
   await expect(page.locator(".hero figcaption")).toBeVisible();
   await expect(page.locator(".hero figcaption")).toContainText("Tampilan Admos Laris di HP (contoh data).");
+  // Photo and "ex Tokopedia" live in the trust band once, not repeated in the hero.
+  await expect(page.locator(".hero .trust .face")).toHaveCount(0);
+  await expect(page.locator(".hero")).not.toContainText("ex Tokopedia");
+  await expect(page.locator(".hero")).toContainText("Rp 5.000.000");
+  await expect(page.locator(".hero")).not.toContainText("0,70%");
+  await expect(page.locator(".lane-proof .avatar")).toBeVisible();
+  await expect(page.locator(".lane-proof")).toContainText("ex Tokopedia");
 
   if (testInfo.project.name === "mobile") {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => document.fonts.ready);
-    const avatar = await page.locator(".hero .trust .face").boundingBox();
-    expect(avatar).not.toBeNull();
-    expect(avatar!.y + avatar!.height).toBeLessThanOrEqual(430);
+    const trust = await page.locator(".hero .trust").boundingBox();
+    expect(trust).not.toBeNull();
+    expect(trust!.y + trust!.height).toBeLessThanOrEqual(430);
     const shotPanel = await page.locator(".hero .phones").boundingBox();
     expect(shotPanel).not.toBeNull();
     expect(shotPanel!.y).toBeLessThan(844 - 160);
   }
 });
 
-test("/pembukuan/ shows outcome H1, accounting-trial-click, and 2-door comparison", async ({ page }) => {
+test("/pembukuan/ shows outcome H1, accounting-trial-click, single starting price in hero, and 2-door comparison", async ({ page }) => {
   await page.goto("/pembukuan/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Laporan laba rugi dan arus kas rapi tanpa rekap nota tiap malam.",
   );
   await expect(page.locator(".hero")).toContainText("draf jurnal");
+  await expect(page.locator(".hero")).toContainText("Rp 10.000.000");
+  await expect(page.locator(".hero")).not.toContainText("Rp 99.000");
+  await expect(page.locator(".hero")).not.toContainText("Rp 1.250.000");
   const trial = page.locator('a[data-umami-event="accounting-trial-click"]');
   await expect(trial).toHaveAttribute("href", "https://accounting.admos.id");
   await expect(trial).toHaveAttribute("data-umami-event-lane", "pembukuan");
-  await expect(page.locator(".doors")).toContainText("Custom Pembukuan mulai Rp10 jt / ERP Rp25 jt");
+  await expect(page.locator(".doors")).toContainText("Admos Accounting");
+  await expect(page.locator(".doors")).not.toContainText("Rp 1.250.000");
+  await expect(page.locator(".doors")).not.toContainText("Rp 10.000.000");
   const checkerLink = page.locator('a[href="/cek-hpp/"]');
   await expect(checkerLink).toBeVisible();
   await expect(checkerLink).toHaveAttribute("data-umami-event", "cek-hpp-open");
@@ -393,7 +405,7 @@ test("/en/rescue/ renders fixed-scope sprint tiers, individual JSON-LD, mobile s
     "Book 48h Rescue on Contra ($500-$750)",
   );
   await expect(page.locator(".risk-note")).toContainText(
-    "Written scope before payment · Milestone checkout · 30-day warranty",
+    "Written scope before payment. Milestone checkout. 30-day warranty.",
   );
   await expect(page.getByRole("article", { name: /Tier 1/ })).toContainText("$500");
   await expect(page.getByRole("article", { name: /Tier 2/ })).toContainText("$750");
@@ -770,4 +782,199 @@ test("rendered pages contain zero em dashes and zero banned privacy strings", as
       expect(body, `${path}: Pre-launch`).not.toContain("Pre-launch");
     }
   }
+});
+
+test("UI/UX cleanup: no sideways overflow at 390x844 and 1440x900 on every page", async ({ page }) => {
+  const allPaths = [
+    "/",
+    "/en/",
+    "/website/",
+    "/kasir/",
+    "/pembukuan/",
+    "/en/website/",
+    "/en/kasir/",
+    "/en/pembukuan/",
+    "/cek-hpp/",
+    "/en/rescue/",
+    "/en/audit/",
+  ];
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(vp);
+    for (const path of allPaths) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${path} @ ${vp.width}x${vp.height}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test("UI/UX cleanup: touch targets are at least 40px high on phone", async ({ page }, testInfo) => {
+  if (testInfo.project.name !== "mobile") return;
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const checkMinHeight = async (selector: string, label: string) => {
+    const els = page.locator(selector);
+    const count = await els.count();
+    expect(count, `${label} missing`).toBeGreaterThan(0);
+    for (let i = 0; i < count; i += 1) {
+      const box = await els.nth(i).boundingBox();
+      expect(box, `${label}[${i}] box`).not.toBeNull();
+      expect(box!.height, `${label}[${i}] height`).toBeGreaterThanOrEqual(40);
+    }
+  };
+
+  await page.goto("/");
+  await checkMinHeight(".header .name", "home header name");
+  await checkMinHeight('.quickstart a[data-umami-event="quickstart-click"]', "home quickstart link");
+
+  await page.goto("/pembukuan/");
+  await checkMinHeight(".header .name", "pembukuan header name");
+  await checkMinHeight('.quickstart a[data-umami-event="quickstart-click"]', "pembukuan quickstart link");
+
+  await page.goto("/en/rescue/");
+  await checkMinHeight(".rescue-header .name", "rescue header name");
+  await checkMinHeight(".rescue-header .back", "rescue Full site link");
+  await checkMinHeight('.hero a[data-umami-event="email-click"]', "rescue Email link");
+  await checkMinHeight('.record-body a[href*="github.com"]', "rescue GitHub link");
+
+  await page.goto("/en/audit/");
+  await checkMinHeight(".jump-tab", "audit tabs");
+  await checkMinHeight("#btn-reset-top", "audit Reset button");
+  await checkMinHeight(".status-btn", "audit Pass/Risk/Unknown buttons");
+  await checkMinHeight(".copy-code-btn", "audit Copy buttons");
+});
+
+test("UI/UX cleanup: text sizes are at least 13px on /en/audit/ and /en/rescue/ diagram", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/audit/");
+  const smallAudit = await page.evaluate(() => {
+    const hits: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const text = node.textContent?.trim();
+      if (!text) continue;
+      const el = node.parentElement;
+      if (!el) continue;
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const size = parseFloat(style.fontSize);
+      if (size < 13) hits.push(`${el.tagName}.${el.className}: ${size}px ("${text.slice(0, 30)}")`);
+    }
+    return hits;
+  });
+  expect(smallAudit).toEqual([]);
+
+  await page.goto("/en/rescue/");
+  const smallDiagram = await page.evaluate(() => {
+    const card = document.querySelector(".arch-card");
+    if (!card) return ["missing .arch-card"];
+    const hits: string[] = [];
+    for (const el of card.querySelectorAll("strong, span, p, text")) {
+      const style = getComputedStyle(el);
+      const size = parseFloat(style.fontSize);
+      if (size < 13) hits.push(`${el.tagName}: ${size}px ("${el.textContent?.trim()}")`);
+    }
+    return hits;
+  });
+  expect(smallDiagram).toEqual([]);
+});
+
+test("UI/UX cleanup: Indonesian pages use one Rp X.XXX.XXX price format", async ({ page }) => {
+  for (const path of ["/", "/website/", "/kasir/", "/pembukuan/", "/cek-hpp/"]) {
+    await page.goto(path);
+    const body = await page.evaluate(() => document.body.innerText);
+    const badPrices = body.match(/Rp\d|Rp\s[\d.,]+\s?(juta|jt|ribu|rb)\b|\/bln\b/g) ?? [];
+    expect(badPrices, path).toEqual([]);
+  }
+});
+
+test("UI/UX cleanup: footer WhatsApp button fits on one line at 390px", async ({ page }, testInfo) => {
+  if (testInfo.project.name !== "mobile") return;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const btn = page.locator(".footer .cta .button");
+  const lines = await btn.evaluate((el) => {
+    const range = document.createRange();
+    for (const node of el.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+        range.selectNodeContents(node);
+        return range.getClientRects().length;
+      }
+    }
+    return 0;
+  });
+  expect(lines).toBe(1);
+});
+
+test("UI/UX cleanup: /cek-hpp/ supports arrow-key tabs and moves focus to checklist", async ({ page }) => {
+  await page.goto("/cek-hpp/");
+  const tabHpp = page.locator("#tab-hpp");
+  const tabExcel = page.locator("#tab-excel");
+  await tabHpp.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabExcel).toBeFocused();
+  await expect(tabExcel).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(tabHpp).toBeFocused();
+  await expect(tabHpp).toHaveAttribute("aria-selected", "true");
+
+  await page.locator("#goChecklistBtn").click();
+  await expect(tabExcel).toHaveAttribute("aria-selected", "true");
+  const focusInChecklist = await page.evaluate(() => {
+    const panel = document.getElementById("panel-excel");
+    return Boolean(panel && panel.contains(document.activeElement));
+  });
+  expect(focusInChecklist).toBe(true);
+});
+
+test("UI/UX cleanup: anchor links land clear of the sticky header", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/kasir/", "/pembukuan/"]) {
+    await page.goto(path);
+    await page.locator('a[href="#get-title"]').click();
+    await page.waitForTimeout(450);
+    const gap = await page.evaluate(() => {
+      const header = document.querySelector(".header")!.getBoundingClientRect();
+      const target = document.getElementById("get-title")!.getBoundingClientRect();
+      return target.top - header.bottom;
+    });
+    expect(gap, path).toBeGreaterThanOrEqual(0);
+  }
+});
+
+test("uses postcode 55282 and omits old postcode 55281 across the built site", async ({ page }) => {
+  const allPaths = [
+    "/",
+    "/en/",
+    "/website/",
+    "/kasir/",
+    "/pembukuan/",
+    "/en/website/",
+    "/en/kasir/",
+    "/en/pembukuan/",
+    "/cek-hpp/",
+    "/en/rescue/",
+    "/en/audit/",
+    "/privacy/",
+    "/terms/",
+  ];
+  for (const path of allPaths) {
+    await page.goto(path);
+    const html = await page.content();
+    expect(html, `${path} should not contain 55281`).not.toContain("55281");
+  }
+  await page.goto("/");
+  await expect(page.locator("footer address")).toContainText("55282");
+  const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(jsonLd).toContain('"postalCode":"55282"');
 });
