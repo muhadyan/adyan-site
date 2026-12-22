@@ -242,10 +242,11 @@ test("/kasir/ hero keeps unified WA CTA, Laris door, single reply line, and capt
   await expect(page.locator(".sticky-wa .label")).toHaveText("Tanya Kasir via WA");
   await expect(page.locator(".hero figcaption")).toBeVisible();
   await expect(page.locator(".hero figcaption")).toContainText("Tampilan Admos Laris di HP (contoh data).");
-  // Photo and "ex Tokopedia" live in the trust band once, not repeated in the hero.
+  // Photo and "ex Tokopedia" live in the trust band once, not repeated in the hero on lane pages.
   await expect(page.locator(".hero .trust .face")).toHaveCount(0);
   await expect(page.locator(".hero")).not.toContainText("ex Tokopedia");
   await expect(page.locator(".hero")).toContainText("Rp 5.000.000");
+  await expect(page.locator(".hero .alt-door")).toContainText("gratis 100 pesanan lunas/bulan");
   await expect(page.locator(".hero")).not.toContainText("0,70%");
   await expect(page.locator(".lane-proof .avatar")).toBeVisible();
   await expect(page.locator(".lane-proof")).toContainText("ex Tokopedia");
@@ -255,28 +256,32 @@ test("/kasir/ hero keeps unified WA CTA, Laris door, single reply line, and capt
     await page.evaluate(() => document.fonts.ready);
     const trust = await page.locator(".hero .trust").boundingBox();
     expect(trust).not.toBeNull();
-    expect(trust!.y + trust!.height).toBeLessThanOrEqual(430);
+    expect(trust!.y + trust!.height).toBeLessThanOrEqual(460);
     const shotPanel = await page.locator(".hero .phones").boundingBox();
     expect(shotPanel).not.toBeNull();
     expect(shotPanel!.y).toBeLessThan(844 - 160);
   }
 });
 
-test("/pembukuan/ shows outcome H1, accounting-trial-click, single starting price in hero, and 2-door comparison", async ({ page }) => {
+test("/pembukuan/ shows outcome H1, both starting prices in hero, full SaaS card facts, and no duplicate grey note", async ({ page }) => {
   await page.goto("/pembukuan/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Laporan laba rugi dan arus kas rapi tanpa rekap nota tiap malam.",
   );
   await expect(page.locator(".hero")).toContainText("draf jurnal");
-  await expect(page.locator(".hero")).toContainText("Rp 10.000.000");
-  await expect(page.locator(".hero")).not.toContainText("Rp 99.000");
+  await expect(page.locator(".hero .dual-start")).toContainText("Siap pakai: Rp 99.000/bulan, gratis 30 hari pertama");
+  await expect(page.locator(".hero .dual-start")).toContainText("Custom: mulai Rp 10.000.000");
   await expect(page.locator(".hero")).not.toContainText("Rp 1.250.000");
   const trial = page.locator('a[data-umami-event="accounting-trial-click"]');
   await expect(trial).toHaveAttribute("href", "https://accounting.admos.id");
   await expect(trial).toHaveAttribute("data-umami-event-lane", "pembukuan");
   await expect(page.locator(".doors")).toContainText("Admos Accounting");
+  await expect(page.locator(".doors")).toContainText("Rp 99.000/bulan setelah 30 hari gratis");
+  await expect(page.locator(".doors")).toContainText("60 kredit AI selamat datang");
+  await expect(page.locator(".doors")).toContainText("200 kredit AI/bulan");
   await expect(page.locator(".doors")).not.toContainText("Rp 1.250.000");
   await expect(page.locator(".doors")).not.toContainText("Rp 10.000.000");
+  await expect(page.locator(".quickstart .saas-note")).toHaveCount(0);
   const checkerLink = page.locator('a[href="/cek-hpp/"]');
   await expect(checkerLink).toBeVisible();
   await expect(checkerLink).toHaveAttribute("data-umami-event", "cek-hpp-open");
@@ -814,40 +819,150 @@ test("UI/UX cleanup: no sideways overflow at 390x844 and 1440x900 on every page"
   }
 });
 
-test("UI/UX cleanup: touch targets are at least 40px high on phone", async ({ page }, testInfo) => {
+test("UI/UX cleanup: every visible button and stand-alone link is at least 40px high on phone", async ({
+  page,
+}, testInfo) => {
   if (testInfo.project.name !== "mobile") return;
   await page.setViewportSize({ width: 390, height: 844 });
 
-  const checkMinHeight = async (selector: string, label: string) => {
-    const els = page.locator(selector);
-    const count = await els.count();
-    expect(count, `${label} missing`).toBeGreaterThan(0);
-    for (let i = 0; i < count; i += 1) {
-      const box = await els.nth(i).boundingBox();
-      expect(box, `${label}[${i}] box`).not.toBeNull();
-      expect(box!.height, `${label}[${i}] height`).toBeGreaterThanOrEqual(40);
-    }
-  };
+  const allPaths = [
+    "/",
+    "/en/",
+    "/website/",
+    "/kasir/",
+    "/pembukuan/",
+    "/en/website/",
+    "/en/kasir/",
+    "/en/pembukuan/",
+    "/cek-hpp/",
+    "/en/rescue/",
+    "/en/audit/",
+    "/privacy/",
+    "/terms/",
+  ];
 
-  await page.goto("/");
-  await checkMinHeight(".header .name", "home header name");
-  await checkMinHeight('.quickstart a[data-umami-event="quickstart-click"]', "home quickstart link");
+  for (const path of allPaths) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const small = await page.evaluate(() => {
+      const hits: string[] = [];
+      const isVisible = (el: Element): boolean => {
+        if (el.closest("[hidden]")) return false;
+        const s = getComputedStyle(el);
+        if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+      const isInlineInSentence = (el: Element): boolean => {
+        if (el.tagName !== "A") return false;
+        if (el.classList.contains("button") || el.classList.contains("btn") || el.classList.contains("visit") || el.classList.contains("back")) {
+          return false;
+        }
+        const parent = el.parentElement;
+        if (!parent || !["P", "LI", "SPAN", "TD", "DD"].includes(parent.tagName)) return false;
+        const clone = parent.cloneNode(true) as Element;
+        for (const a of clone.querySelectorAll("a")) a.remove();
+        // Text outside links in the same paragraph/sentence marks an inline sentence link.
+        return (clone.textContent ?? "").replace(/[().,:;!?'"“”\s]/g, "").length > 0;
+      };
 
-  await page.goto("/pembukuan/");
-  await checkMinHeight(".header .name", "pembukuan header name");
-  await checkMinHeight('.quickstart a[data-umami-event="quickstart-click"]', "pembukuan quickstart link");
+      for (const el of document.querySelectorAll("a[href], button")) {
+        if (el.classList.contains("skip")) continue;
+        if (!isVisible(el)) continue;
+        if (isInlineInSentence(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.height < 39.9) {
+          hits.push(`${el.tagName}.${el.className} "${(el.textContent ?? "").trim().slice(0, 40)}" = ${r.height.toFixed(1)}px`);
+        }
+      }
+      return hits;
+    });
+    expect(small, path).toEqual([]);
+  }
+});
 
-  await page.goto("/en/rescue/");
-  await checkMinHeight(".rescue-header .name", "rescue header name");
-  await checkMinHeight(".rescue-header .back", "rescue Full site link");
-  await checkMinHeight('.hero a[data-umami-event="email-click"]', "rescue Email link");
-  await checkMinHeight('.record-body a[href*="github.com"]', "rescue GitHub link");
+test("UI/UX cleanup: header keeps visible space before the dot on all headers", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [path, sel] of [
+    ["/", ".header .name"],
+    ["/en/rescue/", ".rescue-header .name"],
+    ["/cek-hpp/", ".site-header .brand-link"],
+  ] as const) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const gap = await page.locator(sel).evaluate((el) => {
+      const span = el.querySelector("span");
+      if (!span) return -1;
+      const nameNode = el.firstChild;
+      if (!nameNode || nameNode.nodeType !== Node.TEXT_NODE) return -1;
+      const r1 = document.createRange();
+      r1.selectNodeContents(nameNode);
+      const r2 = document.createRange();
+      const text = span.textContent ?? "";
+      const dotIdx = text.indexOf("·");
+      if (dotIdx === -1 || !span.firstChild) return -1;
+      r2.setStart(span.firstChild, dotIdx);
+      r2.setEnd(span.firstChild, dotIdx + 1);
+      return r2.getBoundingClientRect().left - r1.getBoundingClientRect().right;
+    });
+    expect(gap, path).toBeGreaterThanOrEqual(2);
+  }
+});
 
+test("UI/UX cleanup: / and /en/ heroes show portrait and ex Tokopedia on mobile; /en/kasir/ omits duplicate custom price", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/", "/en/"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator(".hero .trust-home .face")).toBeVisible();
+    await expect(page.locator(".hero .trust-home")).toContainText("ex Tokopedia");
+    await expect(page.locator(".hero .chip")).toHaveCount(0);
+    await expect(page.locator(".hero .trust-home")).not.toContainText("·");
+    const box = await page.locator(".hero .trust-home .face").boundingBox();
+    expect(box!.y + box!.height, path).toBeLessThan(844 * 2);
+  }
+  await page.goto("/en/kasir/");
+  await expect(page.locator(".doors")).not.toContainText("Rp5 million");
+});
+
+test("UI/UX cleanup: /en/audit/ respects prefers-reduced-motion and fits Reset inside 390px jump bar", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/audit/");
-  await checkMinHeight(".jump-tab", "audit tabs");
-  await checkMinHeight("#btn-reset-top", "audit Reset button");
-  await checkMinHeight(".status-btn", "audit Pass/Risk/Unknown buttons");
-  await checkMinHeight(".copy-code-btn", "audit Copy buttons");
+  const reduced = await page.evaluate(() => ({
+    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+    btnTransition: getComputedStyle(document.querySelector(".btn")!).transitionDuration,
+  }));
+  expect(reduced.scrollBehavior).toBe("auto");
+  expect(reduced.btnTransition).toBe("0s");
+
+  const barCheck = await page.evaluate(() => {
+    const inner = document.querySelector(".jump-inner")!;
+    const reset = document.getElementById("btn-reset-top")!.getBoundingClientRect();
+    return {
+      overflow: inner.scrollWidth - inner.clientWidth,
+      resetLeft: reset.left,
+      resetRight: reset.right,
+      viewportWidth: document.documentElement.clientWidth,
+    };
+  });
+  expect(barCheck.overflow).toBeLessThanOrEqual(0);
+  expect(barCheck.resetLeft).toBeGreaterThanOrEqual(0);
+  expect(barCheck.resetRight).toBeLessThanOrEqual(barCheck.viewportWidth);
+});
+
+test("UI/UX cleanup: /en/rescue/ and /en/audit/ show both winter and summer US ET overlap hours", async ({
+  page,
+}) => {
+  for (const path of ["/en/rescue/", "/en/audit/"]) {
+    await page.goto(path);
+    const body = await page.evaluate(() => document.body.innerText);
+    expect(body, path).toContain("8-10 AM ET in winter, 9-11 AM ET in summer");
+  }
 });
 
 test("UI/UX cleanup: text sizes are at least 13px on /en/audit/ and /en/rescue/ diagram", async ({ page }) => {
@@ -937,18 +1052,33 @@ test("UI/UX cleanup: /cek-hpp/ supports arrow-key tabs and moves focus to checkl
   expect(focusInChecklist).toBe(true);
 });
 
-test("UI/UX cleanup: anchor links land clear of the sticky header", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ["/kasir/", "/pembukuan/"]) {
-    await page.goto(path);
-    await page.locator('a[href="#get-title"]').click();
+test("UI/UX cleanup: anchor links land clear of the sticky header at 390x844 and 1440x900", async ({ page }) => {
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(vp);
+    for (const path of ["/kasir/", "/pembukuan/"]) {
+      await page.goto(path);
+      await page.locator('a[href="#get-title"]').click();
+      await page.waitForTimeout(450);
+      const gap = await page.evaluate(() => {
+        const header = document.querySelector(".header")!.getBoundingClientRect();
+        const target = document.getElementById("get-title")!.getBoundingClientRect();
+        return target.top - header.bottom;
+      });
+      expect(gap, `${path} @ ${vp.width}x${vp.height}`).toBeGreaterThanOrEqual(0);
+    }
+
+    await page.goto("/en/audit/");
+    await page.locator('.jump-tab[data-scroll-target="section-b"]').click();
     await page.waitForTimeout(450);
-    const gap = await page.evaluate(() => {
-      const header = document.querySelector(".header")!.getBoundingClientRect();
-      const target = document.getElementById("get-title")!.getBoundingClientRect();
-      return target.top - header.bottom;
+    const auditGap = await page.evaluate(() => {
+      const bar = document.querySelector(".jump-bar")!.getBoundingClientRect();
+      const target = document.getElementById("section-b")!.getBoundingClientRect();
+      return target.top - bar.bottom;
     });
-    expect(gap, path).toBeGreaterThanOrEqual(0);
+    expect(auditGap, `/en/audit/ @ ${vp.width}x${vp.height}`).toBeGreaterThanOrEqual(0);
   }
 });
 
