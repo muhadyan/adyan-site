@@ -91,7 +91,7 @@ const jsonLd = rescueJsonLd();
 
     <main id="main">
       <section class="hero wrap" aria-labelledby="rescue-title">
-        <p class="eyebrow num">Fixed-Scope Engineering Sprint · Individual Contract · Go / PostgreSQL / AWS</p>
+        <p class="eyebrow">Fixed-scope engineering sprint for Go, PostgreSQL, and AWS</p>
         <h1 id="rescue-title">Fix your broken AI app, Postgres bottleneck, or AWS bill in 48 hours.</h1>
         <p class="lede">
           A focused, fixed-fee rescue sprint for SaaS and AI-built web apps that broke in production, slowed down
@@ -150,7 +150,7 @@ const jsonLd = rescueJsonLd();
             )
           }
         </div>
-        <p class="risk-note">Written scope before payment · Milestone checkout · 30-day warranty</p>
+        <p class="risk-note">Written scope before payment. Milestone checkout. <span class="nowrap">30-day</span> warranty.</p>
         <p class="contract-note">
           {
             CONTRA_URL
@@ -158,38 +158,35 @@ const jsonLd = rescueJsonLd();
               : "Invoiced individually by M Adyan Rohutomo via Contra (booking profile opening soon) or direct Wise USD-to-IDR transfer."
           }
         </p>
-        <p class="trust-strip num">
-          In my fifth year as a backend engineer (ex Tokopedia) · 20:00-22:00 WIB overlap (09:00-11:00 ET)
+        <p class="trust-strip">
+          In my fifth year as a backend engineer (ex Tokopedia). US overlap: 20:00-22:00 WIB (8-10 AM ET in winter, 9-11 AM ET in summer).
         </p>
 
         <figure class="arch-card" aria-label="Rescue inspection flow diagram">
-          <svg viewBox="0 0 760 120" role="img" aria-labelledby="arch-title">
-            <title id="arch-title">48-hour backend rescue inspection flow: API traffic, Go or Node service, plain PostgreSQL RLS, and verified PR</title>
-            <g fill="none" stroke="currentColor" stroke-width="1.5">
-              <rect x="12" y="24" width="152" height="72" rx="6" fill="#fffefa" stroke="#c8d2ca" />
-              <rect x="206" y="24" width="156" height="72" rx="6" fill="#fffefa" stroke="#1f5e4b" />
-              <rect x="404" y="24" width="160" height="72" rx="6" fill="#fffefa" stroke="#1f5e4b" />
-              <rect x="606" y="24" width="142" height="72" rx="6" fill="#dde8e1" stroke="#1f5e4b" />
-              <path d="M164 60h42M362 60h42M564 60h42" stroke="#1f5e4b" />
-              <path d="M198 54l8 6-8 6M396 54l8 6-8 6M598 54l8 6-8 6" stroke="#1f5e4b" />
-            </g>
-            <g font-family="Martian Mono, monospace" font-size="11" fill="#1b2420" text-anchor="middle">
-              <text x="88" y="54" font-weight="600">ALB / Traffic</text>
-              <text x="88" y="74" fill="#4a5751">CloudWatch p95</text>
-              <text x="284" y="54" font-weight="600">API Hotspot</text>
-              <text x="284" y="74" fill="#4a5751">Go / Node / Laravel</text>
-              <text x="484" y="54" font-weight="600">PostgreSQL</text>
-              <text x="484" y="74" fill="#4a5751">EXPLAIN + Plain RLS</text>
-              <text x="677" y="54" font-weight="600">Tested PR</text>
-              <text x="677" y="74" fill="#174637">48h + Rollback</text>
-            </g>
-          </svg>
+          <ol class="arch-flow">
+            <li class="arch-step">
+              <strong>ALB / Traffic</strong>
+              <span>CloudWatch p95</span>
+            </li>
+            <li class="arch-step is-ledger">
+              <strong>API hotspot</strong>
+              <span>Go, Node, or Laravel</span>
+            </li>
+            <li class="arch-step is-ledger">
+              <strong>PostgreSQL</strong>
+              <span>EXPLAIN + plain RLS</span>
+            </li>
+            <li class="arch-step is-done">
+              <strong>Tested PR</strong>
+              <span>48h + rollback</span>
+            </li>
+          </ol>
         </figure>
 
         <p class="audit-callout">
           Not sure where the bottleneck or RLS gap is?{" "}
           <a href="/en/audit/" data-umami-event="audit-open" data-umami-event-spot="en-rescue">
-            Run the free 10-minute Postgres RLS &amp; AWS Cost Self-Audit →
+            Run the free 10-minute Postgres RLS &amp; AWS Cost Self-Audit
           </a>
         </p>
       </section>
@@ -197,7 +194,7 @@ const jsonLd = rescueJsonLd();
       <section class="section" aria-labelledby="tiers-title">
         <div class="wrap">
           <div class="section-head">
-            <h2 id="tiers-title">Two Fixed-Scope Tiers</h2>
+            <h2 id="tiers-title">Two fixed-scope tiers</h2>
             <p>Written acceptance checklist and fixed price agreed before access or payment.</p>
           </div>
           <div class="tiers">
@@ -205,7 +202,7 @@ const jsonLd = rescueJsonLd();
               RESCUE_TIERS.map((tier) => (
                 <article class="slip" aria-label={`${tier.label}: ${tier.title}`}>
                   <div class="tier-head">
-                    <span class="chip">{tier.label} · {tier.duration}</span>
+                    <span class="chip">{tier.label}, {tier.duration}</span>
                     <span class="total tier-price">{tier.price}</span>
                   </div>
                   <h3>{tier.title}</h3>
@@ -245,7 +242,7 @@ const jsonLd = rescueJsonLd();
       <section class="section" aria-labelledby="proof-title">
         <div class="wrap">
           <div class="section-head">
-            <h2 id="proof-title">Verified Engineering Track Record</h2>
+            <h2 id="proof-title">Verified engineering track record</h2>
             <p>Production systems and benchmarks measured in real workloads.</p>
           </div>
           <ul class="record-list">
@@ -254,7 +251,7 @@ const jsonLd = rescueJsonLd();
                 <li class="record-row ruled">
                   <div>
                     <h3>{item.title}</h3>
-                    <p class="record-role num">{item.role}</p>
+                    <p class="record-role">{item.role}</p>
                   </div>
                   <div class="record-body">
                     <ul>
@@ -277,7 +274,7 @@ const jsonLd = rescueJsonLd();
 
       <section class="section" aria-labelledby="clock-title">
         <div class="wrap">
-          <h2 id="clock-title">How the 48-Hour Clock Works</h2>
+          <h2 id="clock-title">How the 48-hour clock works</h2>
           <ol class="steps">
             {
               RESCUE_STEPS.map((s) => (
@@ -294,7 +291,7 @@ const jsonLd = rescueJsonLd();
 
       <section class="section" aria-labelledby="fit-title">
         <div class="wrap">
-          <h2 id="fit-title">Best Fit &amp; Scope Boundaries</h2>
+          <h2 id="fit-title">Best fit and scope boundaries</h2>
           <div class="fit-grid">
             <div class="fit-box ruled">
               <h3>Strong fit</h3>
@@ -336,8 +333,8 @@ const jsonLd = rescueJsonLd();
         <div class="footer-cta">
           <h2>Ready to scope a 48-hour rescue?</h2>
           <p class="footer-sub">
-            Send your stack, main bottleneck, and whether repo/read-only logs are ready. US overlap: 09:00-11:00 ET
-            (20:00-22:00 WIB).
+            Send your stack, main bottleneck, and whether repo/read-only logs are ready. US overlap: 20:00-22:00 WIB
+            (8-10 AM ET in winter, 9-11 AM ET in summer).
           </p>
           <div class="actions">
             <a
@@ -364,7 +361,7 @@ const jsonLd = rescueJsonLd();
           </div>
         </div>
         <div class="base">
-          <p>© {new Date().getFullYear()} M Adyan Rohutomo · Individual Engineering Contractor, Indonesia (UTC+7)</p>
+          <p>© {new Date().getFullYear()} M Adyan Rohutomo, Individual Engineering Contractor, Indonesia (UTC+7)</p>
           <ul>
             <li><a href="/en/">Full site</a></li>
             <li><a href={SITE.github} rel="noopener" target="_blank">GitHub</a></li>
@@ -446,10 +443,18 @@ const jsonLd = rescueJsonLd();
   }
 
   .name {
+    display: inline-block;
+    min-height: 44px;
+    padding-block: 11px;
+    line-height: 22px;
     color: var(--ink);
     font-weight: 700;
     font-size: 0.9375rem;
     text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nowrap {
     white-space: nowrap;
   }
 
@@ -461,10 +466,14 @@ const jsonLd = rescueJsonLd();
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
   }
 
   .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding-inline: 4px;
     font-size: 0.875rem;
     color: var(--ink-soft);
   }
@@ -478,7 +487,7 @@ const jsonLd = rescueJsonLd();
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      min-height: 38px;
+      min-height: 40px;
       padding: 0 14px;
       border: 1px solid var(--ledger);
       border-radius: var(--radius);
@@ -489,14 +498,14 @@ const jsonLd = rescueJsonLd();
   }
 
   .hero {
-    padding-block: clamp(32px, 5vw, 72px) clamp(48px, 6vw, 80px);
+    padding-block: clamp(24px, 4vw, 52px) clamp(32px, 4.5vw, 56px);
   }
 
   .eyebrow {
-    font-size: 0.78125rem;
+    font-size: 0.8125rem;
     color: var(--ledger-deep);
     font-weight: 600;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   h1 {
@@ -536,6 +545,10 @@ const jsonLd = rescueJsonLd();
   }
 
   .inline-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding-inline: 2px;
     font-weight: 600;
     font-size: 0.9375rem;
   }
@@ -554,33 +567,98 @@ const jsonLd = rescueJsonLd();
   }
 
   .trust-strip {
-    margin-top: 16px;
-    padding-top: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
     border-top: 1px solid var(--rule);
-    font-size: 0.78125rem;
+    font-size: 0.8125rem;
     color: var(--ink-soft);
     max-width: 56rem;
   }
 
   .arch-card {
-    margin-top: 28px;
+    margin-top: 24px;
     padding: 16px;
     background: var(--paper-deep);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    overflow-x: auto;
   }
 
-  .arch-card svg {
-    display: block;
-    width: 100%;
-    min-width: 600px;
-    height: auto;
+  .arch-flow {
+    display: grid;
+    gap: 28px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .arch-step {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+    background: var(--slip);
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+
+  .arch-step strong {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .arch-step span {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+
+  .arch-step.is-ledger {
+    border-color: var(--ledger);
+  }
+
+  .arch-step.is-done {
+    background: var(--ledger-tint);
+    border-color: var(--ledger);
+  }
+
+  .arch-step.is-done span {
+    color: var(--ledger-deep);
+  }
+
+  .arch-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    width: 10px;
+    height: 10px;
+    border-right: 1.5px solid var(--ledger);
+    border-bottom: 1.5px solid var(--ledger);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  @media (min-width: 720px) {
+    .arch-flow {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .arch-step {
+      align-content: center;
+    }
+
+    .arch-step:not(:last-child)::after {
+      left: calc(100% + 6px);
+      top: 50%;
+      transform: translateY(-50%) rotate(-45deg);
+    }
   }
 
   .audit-callout {
     margin-top: 14px;
-    padding: 12px 16px;
+    padding: 10px 16px;
     background: var(--paper-deep);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
@@ -589,13 +667,13 @@ const jsonLd = rescueJsonLd();
   }
 
   .audit-callout a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     color: var(--ledger-deep);
     font-weight: 600;
-    text-decoration: none;
-  }
-
-  .audit-callout a:hover {
     text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   h2 {
@@ -713,7 +791,7 @@ const jsonLd = rescueJsonLd();
 
   .record-role {
     margin-top: 4px;
-    font-size: 0.78125rem;
+    font-size: 0.8125rem;
     color: var(--ink-soft);
   }
 
@@ -726,8 +804,10 @@ const jsonLd = rescueJsonLd();
   }
 
   .record-body a {
-    display: inline-block;
-    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-top: 6px;
     font-size: 0.875rem;
     font-weight: 600;
   }
@@ -824,15 +904,69 @@ const jsonLd = rescueJsonLd();
   }
 
   summary {
-    padding-block: 16px;
-    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0;
+    font-weight: 650;
+    font-size: var(--step-1);
     cursor: pointer;
+    list-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  summary:active {
+    color: var(--ledger-deep);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: "+";
+    flex: none;
+    color: var(--ledger);
+    font-family: var(--font-mono);
+    transition: rotate 200ms var(--ease-out);
+  }
+
+  details[open] summary::after {
+    rotate: 45deg;
   }
 
   details p {
-    padding-bottom: 16px;
+    padding-bottom: 22px;
     max-width: 44rem;
     color: var(--ink-soft);
+  }
+
+  details[open] p {
+    animation: answer 200ms var(--ease-out) both;
+  }
+
+  @keyframes answer {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  @keyframes answer-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    summary::after {
+      transition: none;
+    }
+
+    details[open] p {
+      animation-name: answer-fade;
+    }
   }
 
   .rescue-footer {
@@ -893,6 +1027,9 @@ const jsonLd = rescueJsonLd();
   }
 
   .base a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     color: #fff;
   }
 

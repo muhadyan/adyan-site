@@ -13,10 +13,16 @@ describe("OFFERS", () => {
 });
 
 describe("rupiah", () => {
-  it("writes millions the Indonesian way", () => {
-    expect(rupiah(2_500_000, "id")).toBe("Rp2,5 juta");
-    expect(rupiah(5_000_000, "id")).toBe("Rp5 juta");
-    expect(rupiah(750_000, "id")).toBe("Rp750 ribu");
+  it("formats Indonesian prices uniformly as 'Rp 2.500.000'", () => {
+    expect(rupiah(2_500_000, "id")).toBe("Rp 2.500.000");
+    expect(rupiah(5_000_000, "id")).toBe("Rp 5.000.000");
+    expect(rupiah(10_000_000, "id")).toBe("Rp 10.000.000");
+    expect(rupiah(25_000_000, "id")).toBe("Rp 25.000.000");
+    expect(rupiah(1_250_000, "id")).toBe("Rp 1.250.000");
+    expect(rupiah(750_000, "id")).toBe("Rp 750.000");
+    expect(rupiah(99_000, "id")).toBe("Rp 99.000");
+    expect(rupiah(100, "id")).toBe("Rp 100");
+    expect(rupiah(-9_000, "id")).toBe("-Rp 9.000");
   });
 
   it("writes millions the English way", () => {
@@ -25,8 +31,8 @@ describe("rupiah", () => {
     expect(rupiah(750_000, "en")).toBe("Rp750k");
   });
 
-  it("has a short form for tight spots", () => {
-    expect(rupiah(2_500_000, "id", true)).toBe("Rp2,5 jt");
+  it("keeps Indonesian prices exact even when short is passed", () => {
+    expect(rupiah(2_500_000, "id", true)).toBe("Rp 2.500.000");
     expect(rupiah(10_000_000, "en", true)).toBe("Rp10M");
   });
 });

@@ -17,10 +17,10 @@ export const en: Copy = {
     ],
     cta: "Ask which system fits on WhatsApp",
     ctaNote: "Share a quick note about your business and I will reply directly with scope, cost, and timeline.",
-    chip: "ex Tokopedia · 5+ yrs Finance",
     reply: "Direct reply from Adyan",
     hours: "(Mon-Sat, 09:00-17:00 WIB, no agency middlemen).",
-    shotsCaption: "Ummu Alfatih online shop · Admos Laris POS (sample data)",
+    trustHome: "Adyan Rohutomo (ex Tokopedia), direct reply Mon-Sat 09:00-17:00 WIB, no agency middlemen.",
+    shotsCaption: "Ummu Alfatih online shop and Admos Laris POS (sample data)",
   },
   lanes: {
     title: "Start with what hurts most",
@@ -110,7 +110,7 @@ export const en: Copy = {
         },
         hero: {
           title: "Phone POS & clean stock for shops, bazaars and online sales.",
-          lede: "Scan QR labels per item, stock drops when paid, and cash sales keep working when the signal drops (QRIS needs a connection). Start ready-to-use with Admos Laris (free first 100 paid orders/month, then Rp100/order + 0.70% QRIS) or build custom from Rp5 million.",
+          lede: "Scan QR labels per item, stock drops when paid, and cash sales keep working when the signal drops (QRIS needs a connection).",
           scope: "for 1 outlet, cashier + admin accounts",
           cta: "Check POS workflow fit on WA",
           ctaNote: "Direct reply from Adyan (Mon-Sat, 09:00-17:00 WIB, no agency middlemen).",
@@ -178,10 +178,10 @@ export const en: Copy = {
         },
         hero: {
           title: "Clean profit-and-loss and cash flow reports without late-night receipt recaps.",
-          lede: "Snap a receipt or record a transaction, and AI prepares a journal draft for your approval. Start fast with Admos Accounting (30-day free trial, then Rp99,000/month + optional Excel Migration Rp1.25 million) or build custom from Rp10 million.",
+          lede: "Snap a receipt or record a transaction, and AI prepares a journal draft for your approval.",
           scope: "for 1-3 branches, opening data imported from Excel",
           cta: "Send 1 sample Excel recap on WA",
-          ctaNote: "Reviewed directly by Adyan (5+ yrs Finance) · Free before any commitment.",
+          ctaNote: "Reviewed directly by Adyan (5+ yrs Finance). Free before any commitment.",
           stickyLabel: "Ask Bookkeeping on WA",
         },
         packages: [
@@ -252,11 +252,11 @@ export const en: Copy = {
     allTitle: "Included in every package",
     all: [
       "A written quote per feature before you pay",
-      "30% deposit · 40% at the demo · 30% at handover",
+      "30% deposit, 40% at the demo, 30% at handover",
       "Source code, database & hosting account in the client’s name",
-      "90-day bug warranty · optional maintenance ±10-15%/year",
+      "90-day bug warranty, optional maintenance ±10-15%/year",
     ],
-    riskStrip: "Written quote before payment · 30% deposit · 90-day bug warranty",
+    riskStrip: "Written quote before payment. 30% deposit. 90-day bug warranty.",
     problemsTitle: "Problems this usually solves",
     faqTitle: "Common questions",
   },
@@ -469,7 +469,7 @@ export const en: Copy = {
   },
   footer: {
     title: "Tell me what your business needs",
-    cta: "Chat directly with Adyan on WA",
+    cta: "Chat with Adyan on WA",
     email: "Or email",
     visit: "Visit in person (book on WhatsApp first)",
     hours: "Monday to Saturday, 09:00 to 17:00",

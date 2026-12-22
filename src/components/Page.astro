@@ -47,6 +47,7 @@ const full = locale === "en";
       phones={phones}
       wide={findShot(HERO_SHOTS.wide)}
       caption={copy.hero.shotsCaption}
+      showPortrait
     >
       <p>
         {
@@ -68,7 +69,7 @@ const full = locale === "en";
               PostgreSQL RLS hardening, or AWS cost spikes.
             </p>
             <a href="/en/rescue/" data-umami-event="rescue-open" data-umami-event-spot="en-home">
-              See the 48-hour rescue sprint →
+              See the 48-hour rescue sprint
             </a>
           </div>
         </section>
@@ -94,7 +95,7 @@ const full = locale === "en";
 
 <style>
   .rescue-banner {
-    padding-bottom: clamp(32px, 5vw, 56px);
+    padding-bottom: clamp(24px, 3.5vw, 36px);
   }
 
   .rescue-banner-inner {
@@ -117,6 +118,9 @@ const full = locale === "en";
   }
 
   .rescue-banner-inner a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     font-weight: 600;
     white-space: nowrap;
   }

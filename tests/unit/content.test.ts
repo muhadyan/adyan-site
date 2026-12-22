@@ -192,8 +192,21 @@ describe("lanes", () => {
 
 describe("prices", () => {
   const allowed = (locale: "id" | "en") => {
-    const monthlyFormatted = locale === "id" ? "Rp99.000" : "Rp99,000";
-    const migrationExact = locale === "id" ? "Rp1,25 juta" : "Rp1.25 million";
+    if (locale === "id") {
+      return new Set(
+        [
+          ...Object.values(OFFERS).map((o) => o.from),
+          ...Object.values(RENEWAL),
+          ACCOUNTING_PRICING.monthly,
+          ACCOUNTING_PRICING.excelMigration,
+          ACCOUNTING_PRICING.selfHost,
+          ACCOUNTING_PRICING.bundle,
+          LARIS_PRICING.perOrder,
+        ].map((n) => rupiah(n, "id")),
+      );
+    }
+    const monthlyFormatted = "Rp99,000";
+    const migrationExact = "Rp1.25 million";
     return new Set(
       [...Object.values(OFFERS).map((o) => o.from), ...Object.values(RENEWAL), ACCOUNTING_PRICING.excelMigration]
         .flatMap((n) => [rupiah(n, locale), rupiah(n, locale, true)])
@@ -202,12 +215,56 @@ describe("prices", () => {
   };
 
   // A price typed by hand could drift from OFFERS, the JSON-LD and Maps.
-  it("only shows prices from OFFERS", () => {
+  // SEO meta titles/descriptions stay verbatim per the hard rule, so check visible body copy here.
+  it("only shows prices from OFFERS in the agreed format", () => {
+    const bodyOnly = (copy: typeof id) => {
+      const { meta: _m, lanes, ...rest } = copy;
+      return {
+        ...rest,
+        lanes: { ...lanes, items: lanes.items.map(({ meta: _lm, ...laneRest }) => laneRest) },
+      };
+    };
+    const priceRe = /Rp\s?\d+(?:[.,]\d+)*(?:\s(?:juta|ribu|million)|jt|rb|M|k)?/g;
     for (const [locale, copy] of [["id", id], ["en", en]] as const) {
-      const found = strings(copy).flatMap((s) => s.match(/Rp\s?[\d.,]+(\s(juta|ribu|million)|jt|rb|M|k)?/g) ?? []);
+      const found = strings(bodyOnly(copy)).flatMap((s) => s.match(priceRe) ?? []);
       expect(found.length).toBeGreaterThan(0);
-      expect(found.filter((p) => !allowed(locale).has(p))).toEqual([]);
+      expect(found.filter((p) => !allowed(locale).has(p)), locale).toEqual([]);
     }
+  });
+
+  it("uses the agreed Rp X.XXX.XXX format in Indonesian quickstart and kasir data", () => {
+    const idQuickStrings = strings(QUICK_START);
+    const idKasirStrings = strings(KASIR_HERO.id);
+    const found = [...idQuickStrings, ...idKasirStrings].flatMap(
+      (s) => s.match(/Rp\s?[\d.,]+(\s(juta|ribu|million)|jt|rb|M|k)?/g) ?? [],
+    );
+    expect(found.length).toBeGreaterThan(0);
+    for (const price of found) {
+      expect(price).toMatch(/^Rp \d{1,3}(?:\.\d{3})*$/);
+    }
+    expect([...idQuickStrings, ...idKasirStrings].join("\n")).not.toMatch(/\/bln\b/);
+  });
+
+  it("has no middot separators in Indonesian or English body copy", () => {
+    const stripTitles = (copy: typeof id) => {
+      const { meta: _m, lanes, ...rest } = copy;
+      const lanesBody = {
+        ...lanes,
+        items: lanes.items.map(({ meta: _lm, ...laneRest }) => laneRest),
+      };
+      return strings({ ...rest, lanes: lanesBody });
+    };
+    const bodyStrings = [
+      ...stripTitles(id),
+      ...stripTitles(en),
+      ...strings(QUICK_START),
+      ...strings(KASIR_HERO),
+      ...strings(RESCUE_TIERS),
+      ...strings(RESCUE_TRACK_RECORD),
+      ...strings(RESCUE_STEPS),
+      ...strings(RESCUE_FAQ),
+    ];
+    expect(bodyStrings.filter((s) => s.includes("·"))).toEqual([]);
   });
 
   // Each hero line names one offer, so no product borrows a cheaper one's price.
@@ -223,11 +280,13 @@ describe("prices", () => {
   });
 
   it("gives each offer its own price in the home description", () => {
+    const idMetaExpected = { website: "Rp2,5 juta", kasir: "Rp5 juta", pembukuan: "Rp10 juta" } as const;
     for (const [locale, copy] of [["id", id], ["en", en]] as const) {
       const sentences = copy.meta.description.split(". ");
       for (const [word, key] of [[/website/i, "website"], [/kasir|\bPOS\b/i, "kasir"], [/pembukuan|bookkeeping/i, "pembukuan"]] as const) {
         const sentence = sentences.find((s) => word.test(s) && /Rp/.test(s));
-        expect(sentence, `${locale} ${key}`).toContain(rupiah(OFFERS[key].from, locale));
+        const expected = locale === "id" ? idMetaExpected[key] : rupiah(OFFERS[key].from, locale);
+        expect(sentence, `${locale} ${key}`).toContain(expected);
       }
     }
   });

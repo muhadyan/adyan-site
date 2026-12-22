@@ -19,10 +19,25 @@ interface Props {
   /** Desktop screenshot shown behind the first phone on large screens (home only). */
   wide?: Shot;
   caption?: string;
+  /** Show a small portrait and single "ex Tokopedia" reply line (home pages only). */
+  showPortrait?: boolean;
 }
 
 // The price lines go in the default slot, between the headline and the button.
-const { copy, locale, title, ctaLabel, riskStrip, ctaNote, wa, lane, phones, wide, caption } = Astro.props;
+const {
+  copy,
+  locale,
+  title,
+  ctaLabel,
+  riskStrip,
+  ctaNote,
+  wa,
+  lane,
+  phones,
+  wide,
+  caption,
+  showPortrait = false,
+} = Astro.props;
 const { hero } = copy;
 ---
 
@@ -46,14 +61,18 @@ const { hero } = copy;
       {riskStrip && <p class="risk-strip">{riskStrip}</p>}
       <p class="cta-note">{ctaNote}</p>
     </div>
-    <div class="trust">
-      <Image src={portrait} alt={copy.why.photoAlt} widths={[48, 96]} sizes="48px" class="face" loading="eager" />
-      <p>
-        <span class="chip">{hero.chip}</span>
-        <span class="reply">{hero.reply}</span>
-        <span class="hours">{hero.hours}</span>
-      </p>
-    </div>
+    {
+      showPortrait ? (
+        <div class="trust-home">
+          <Image src={portrait} alt={copy.why.photoAlt} widths={[40, 80]} sizes="40px" class="face" loading="eager" />
+          <p>{hero.trustHome}</p>
+        </div>
+      ) : (
+        <p class="trust">
+          {hero.reply} <span class="hours">{hero.hours}</span>
+        </p>
+      )
+    }
   </div>
   <figure class:list={["visual", { "has-wide": wide }]}>
     {
@@ -88,7 +107,7 @@ const { hero } = copy;
     gap: 24px;
     align-items: start;
     /* Tight top so the WhatsApp button shows on first open, down to 1366x768 laptops and 360x640 phones. */
-    padding-block: clamp(16px, 3.2vw, 48px) clamp(48px, 7vw, 96px);
+    padding-block: clamp(16px, 3vw, 40px) clamp(32px, 4.5vw, 60px);
   }
 
   @media (min-width: 900px) {
@@ -156,16 +175,26 @@ const { hero } = copy;
   }
 
   .trust {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 14px;
+    margin-top: 12px;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
 
-  .trust :global(.face) {
+  .trust-home {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 0.8125rem;
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .trust-home :global(.face) {
     flex: none;
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     object-fit: cover;
     object-position: 50% 22%;
@@ -173,20 +202,11 @@ const { hero } = copy;
     outline: 1px solid var(--rule);
   }
 
-  .trust p {
-    display: grid;
-    justify-items: start;
-    gap: 2px;
-    font-size: 0.84375rem;
-    line-height: 1.3;
-  }
-
   .hours {
     color: var(--ink-soft);
-    font-size: 0.78125rem;
   }
 
-  /* Phones: two phone screenshots side by side on a pale panel, cropped at the bottom. */
+  /* Phones: two phone screenshots side by side on a pale panel, sized to the images with no dead bottom gap. */
   .visual {
     position: relative;
   }
@@ -200,15 +220,14 @@ const { hero } = copy;
     align-items: flex-start;
     justify-content: center;
     gap: 14px;
-    height: 360px;
-    padding: 20px 12px 0;
+    padding: 16px 12px;
     overflow: hidden;
     list-style: none;
     background: var(--paper-deep);
     border-radius: var(--radius);
   }
 
-  /* Natural aspect ratio (780x1688): the panel crops only the bottom, never the sides. */
+  /* Natural aspect ratio (780x1688): preserves aspect ratio with zero horizontal clipping. */
   .phones li {
     flex: none;
     width: min(160px, 42%);
@@ -224,7 +243,7 @@ const { hero } = copy;
   figcaption {
     margin-top: 8px;
     color: var(--ink-soft);
-    font-size: 0.78125rem;
+    font-size: 0.8125rem;
   }
 
   @media (min-width: 900px) {

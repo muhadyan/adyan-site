@@ -1,4 +1,6 @@
 import type { Copy } from "./types";
+import { OFFERS, RENEWAL, rupiah } from "../data/offers";
+import { LARIS_PRICING } from "../data/kasirHero";
 
 export const id: Copy = {
   meta: {
@@ -11,16 +13,16 @@ export const id: Copy = {
   hero: {
     title: "Website dan sistem usaha yang ikut cara kerjamu.",
     lede: [
-      { text: "Website mulai", price: "Rp2,5 juta" },
-      { text: "Kasir & stok mulai", price: "Rp5 juta" },
-      { text: "Pembukuan mulai", price: "Rp10 juta" },
+      { text: "Website mulai", price: rupiah(OFFERS.website.from, "id") },
+      { text: "Kasir & stok mulai", price: rupiah(OFFERS.kasir.from, "id") },
+      { text: "Pembukuan mulai", price: rupiah(OFFERS.pembukuan.from, "id") },
     ],
     cta: "Tanya kecocokan sistem via WA",
     ctaNote: "Ceritakan singkat usahamu, aku balas langsung dengan saran alur, perkiraan biaya, dan waktu.",
-    chip: "ex Tokopedia · 5+ th Finance",
     reply: "Balas langsung dari Adyan",
     hours: "(Senin-Sabtu, 09.00-17.00 WIB, bukan admin CS).",
-    shotsCaption: "Toko online Ummu Alfatih · Kasir Admos Laris (contoh data)",
+    trustHome: "Adyan Rohutomo (ex Tokopedia), balas langsung Senin-Sabtu 09.00-17.00 WIB, bukan admin CS.",
+    shotsCaption: "Toko online Ummu Alfatih dan kasir Admos Laris (contoh data)",
   },
   lanes: {
     title: "Mulai dari yang paling bikin pusing",
@@ -60,7 +62,7 @@ export const id: Copy = {
               "3x revisi",
               "Selesai ±2 minggu",
             ],
-            notes: ["Tahun ke-2 dst: Rp750 ribu/tahun (domain + hosting + SSL)."],
+            notes: [`Tahun ke-2 dst: ${rupiah(RENEWAL.website, "id")}/tahun (domain + hosting + SSL).`],
           },
         ],
         problems: [
@@ -91,7 +93,7 @@ export const id: Copy = {
           },
           {
             q: "Setelah tahun pertama bayar berapa?",
-            a: "Rp750 ribu/tahun untuk domain .com, hosting, dan SSL. Isi website tetap bisa kamu ubah sendiri lewat admin panel.",
+            a: `${rupiah(RENEWAL.website, "id")}/tahun untuk domain .com, hosting, dan SSL. Isi website tetap bisa kamu ubah sendiri lewat admin panel.`,
           },
         ],
       },
@@ -110,7 +112,7 @@ export const id: Copy = {
         },
         hero: {
           title: "Kasir HP & stok rapi untuk toko, bazar, dan jualan online.",
-          lede: "Scan QR tiap barang, stok langsung berkurang saat lunas, dan kasir tunai tetap jalan saat sinyal hilang (QRIS butuh jaringan). Pilih siap pakai lewat Admos Laris (gratis 100 pesanan lunas pertama/bulan, lalu Rp100/pesanan + 0,70% QRIS) atau custom mulai Rp5 juta.",
+          lede: "Scan QR tiap barang, stok langsung berkurang saat lunas, dan kasir tunai tetap jalan saat sinyal hilang (QRIS butuh jaringan).",
           scope: "untuk 1 outlet, akun kasir + admin",
           cta: "Tanya kecocokan alur kasir via WA",
           ctaNote: "Balas langsung dari Adyan (Senin-Sabtu, 09.00-17.00 WIB, bukan admin CS).",
@@ -178,10 +180,10 @@ export const id: Copy = {
         },
         hero: {
           title: "Laporan laba rugi dan arus kas rapi tanpa rekap nota tiap malam.",
-          lede: "Foto nota atau catat transaksi, AI menyusun draf jurnal yang tinggal kamu setujui. Mulai cepat pakai Admos Accounting (trial gratis 30 hari, lalu Rp99.000/bulan + opsi Migrasi Excel Rp1,25 juta) atau bangun sistem custom mulai Rp10 juta.",
+          lede: "Foto nota atau catat transaksi, AI menyusun draf jurnal yang tinggal kamu setujui.",
           scope: "untuk 1-3 cabang, impor data awal dari Excel",
           cta: "Kirim 1 contoh rekap Excel via WA",
-          ctaNote: "Dicek langsung oleh Adyan (5+ th Finance) · Gratis sebelum ada komitmen.",
+          ctaNote: "Dicek langsung oleh Adyan (5+ th Finance). Gratis sebelum ada komitmen.",
           stickyLabel: "Tanya Pembukuan via WA",
         },
         packages: [
@@ -252,11 +254,11 @@ export const id: Copy = {
     allTitle: "Berlaku untuk semua paket",
     all: [
       "Penawaran tertulis per fitur sebelum bayar",
-      "30% DP · 40% saat demo · 30% serah terima",
+      "30% DP, 40% saat demo, 30% serah terima",
       "Source code, database & akun hosting atas nama klien",
-      "Garansi bug 90 hari · perawatan opsional ±10-15%/tahun",
+      "Garansi bug 90 hari, perawatan opsional ±10-15%/tahun",
     ],
-    riskStrip: "Estimasi tertulis sebelum bayar · DP 30% · Garansi bug 90 hari",
+    riskStrip: "Estimasi tertulis sebelum bayar. DP 30%. Garansi bug 90 hari.",
     problemsTitle: "Masalah yang biasanya selesai",
     faqTitle: "Yang sering ditanya",
   },
@@ -299,7 +301,7 @@ export const id: Copy = {
           "Satu Akun Admos dengan Admos Accounting. Penjualan Laris langsung tercatat di pembukuan, kalau usahanya juga pakai Accounting",
         ],
         status:
-          "Live. Gratis 100 pesanan lunas pertama/bulan, lalu Rp100/pesanan (biaya QRIS 0,70% dari penyedia tetap berlaku).",
+          `Live. Gratis ${LARIS_PRICING.freeOrders} pesanan lunas pertama/bulan, lalu ${rupiah(LARIS_PRICING.perOrder, "id")}/pesanan (biaya QRIS ${LARIS_PRICING.qrisFee.id} dari penyedia tetap berlaku).`,
         stack: ["Go", "PostgreSQL", "Next.js PWA", "QRIS"],
       },
       {
@@ -443,7 +445,7 @@ export const id: Copy = {
     items: [
       {
         q: "Berapa biayanya?",
-        a: "Website mulai Rp2,5 juta, kasir & stok mulai Rp5 juta, pembukuan mulai Rp10 juta, dan ERP mulai Rp25 juta. Harga final mengikuti fitur, dan kamu dapat penawaran tertulis per fitur sebelum ada pembayaran apa pun.",
+        a: `Website mulai ${rupiah(OFFERS.website.from, "id")}, kasir & stok mulai ${rupiah(OFFERS.kasir.from, "id")}, pembukuan mulai ${rupiah(OFFERS.pembukuan.from, "id")}, dan ERP mulai ${rupiah(OFFERS.erp.from, "id")}. Harga final mengikuti fitur, dan kamu dapat penawaran tertulis per fitur sebelum ada pembayaran apa pun.`,
       },
       {
         q: "Bagaimana pembayarannya?",
@@ -469,7 +471,7 @@ export const id: Copy = {
   },
   footer: {
     title: "Ceritakan kebutuhan usahamu",
-    cta: "Chat langsung dengan Adyan via WA",
+    cta: "Chat Adyan via WA",
     email: "Atau email",
     visit: "Datang langsung (janjian dulu via WhatsApp)",
     hours: "Senin sampai Sabtu, 09.00 sampai 17.00",

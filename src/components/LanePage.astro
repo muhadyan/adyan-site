@@ -17,7 +17,7 @@ import QuickStart from "./QuickStart.astro";
 import Faq from "./Faq.astro";
 import Footer from "./Footer.astro";
 import StickyWa from "./StickyWa.astro";
-import { QUICK_START } from "../data/quickstart";
+import { ACCOUNTING_PRICING, QUICK_START } from "../data/quickstart";
 
 interface Props {
   locale: Locale;
@@ -31,6 +31,18 @@ const paths = { id: lanePath(lane.slug, "id"), en: lanePath(lane.slug, "en") };
 const from = OFFERS[lane.packages[0]!.offer].from;
 const phones = LANE_SHOTS[lane.slug].map((file) => findShot(file)!);
 const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
+const pembukuanSaasPrice =
+  locale === "id"
+    ? `${rupiah(ACCOUNTING_PRICING.monthly, "id")}/bulan`
+    : `Rp${ACCOUNTING_PRICING.monthly.toLocaleString("en-US")}/month`;
+const pembukuanReadyLine =
+  locale === "id"
+    ? `Siap pakai: ${pembukuanSaasPrice}, gratis ${ACCOUNTING_PRICING.trialDays} hari pertama`
+    : `Ready to use: ${pembukuanSaasPrice}, free first ${ACCOUNTING_PRICING.trialDays} days`;
+const pembukuanCustomLine =
+  locale === "id"
+    ? `Custom: ${copy.lanes.from} ${rupiah(from, "id")}`
+    : `Custom: ${copy.lanes.from} ${rupiah(from, "en")}`;
 ---
 
 <Base
@@ -58,7 +70,12 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
           phones={phones}
         >
           <p>{lane.hero.lede}</p>
-          {lane.slug !== "pembukuan" && (
+          {lane.slug === "pembukuan" ? (
+            <ul class="dual-start">
+              <li>{pembukuanReadyLine}</li>
+              <li>{pembukuanCustomLine}</li>
+            </ul>
+          ) : (
             <p class="start">
               <span class="from">{copy.lanes.from}</span>
               <span class="total">{rupiah(from, locale)}</span>
@@ -78,18 +95,24 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
     <section class="section" aria-labelledby="get-title">
       <div class="wrap">
         <h2 id="get-title">{price.heading}</h2>
-        <div class="slips">
-          {lane.packages.map((pkg) => <PriceCard pkg={pkg} from={price.from} locale={locale} />)}
+        <div class:list={["packages-layout", { single: lane.packages.length === 1 }]}>
+          <div class="slips">
+            {lane.packages.map((pkg) => <PriceCard pkg={pkg} from={price.from} locale={locale} />)}
+          </div>
+          <div class="packages-meta">
+            <p class="final">{price.final}</p>
+            <h3>{price.allTitle}</h3>
+            <ul class="terms">
+              {price.all.map((term) => <li class="ruled">{term}</li>)}
+            </ul>
+          </div>
         </div>
-        <p class="final">{price.final}</p>
-        <h3>{price.allTitle}</h3>
-        <ul class="terms">
-          {price.all.map((term) => <li class="ruled">{term}</li>)}
-        </ul>
       </div>
     </section>
 
-    {locale === "id" && lane.slug === "pembukuan" && <QuickStart heading={QUICK_START.pembukuanTitle} />}
+    {locale === "id" && lane.slug === "pembukuan" && (
+      <QuickStart heading={QUICK_START.pembukuanTitle} showSaasNote={false} />
+    )}
 
     <section class="section" aria-labelledby="problems-title">
       <div class="wrap">
@@ -163,6 +186,23 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
     font-size: 1.75rem;
   }
 
+  .dual-start {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 0;
+    list-style: none;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .dual-start li {
+    padding-left: 12px;
+    border-left: 3px double var(--ledger);
+  }
+
   .from {
     color: var(--ink-soft);
     font-size: 0.84375rem;
@@ -181,27 +221,41 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
     font-size: var(--step-2);
   }
 
-  .slips {
+  .packages-layout {
     display: grid;
     gap: 24px;
     margin-top: clamp(20px, 3vw, 32px);
+  }
+
+  .slips {
+    display: grid;
+    gap: 24px;
   }
 
   @media (min-width: 720px) {
     .slips {
       grid-template-columns: repeat(auto-fit, minmax(0, 420px));
     }
+
+    .packages-layout.single {
+      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+      gap: 32px 48px;
+      align-items: start;
+    }
   }
 
   .final {
     max-width: 40rem;
-    margin-top: 16px;
     color: var(--ink-soft);
     font-size: 0.9375rem;
   }
 
-  h3 {
-    margin-top: 28px;
+  .packages-layout.single .final {
+    margin-top: 0;
+  }
+
+  .packages-layout h3 {
+    margin-top: 24px;
     font-size: 1.1875rem;
   }
 
@@ -220,7 +274,7 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
   }
 
   @media (min-width: 900px) {
-    .terms {
+    .packages-layout:not(.single) .terms {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px 32px;
     }
@@ -258,7 +312,8 @@ const others = copy.lanes.items.filter((l) => l.slug !== lane.slug);
 
   @media (min-width: 720px) {
     .others {
-      grid-template-columns: repeat(2, minmax(0, 360px));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
     }
   }
 
