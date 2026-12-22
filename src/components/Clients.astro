@@ -30,7 +30,7 @@ const { clients, locale, skip = [] } = Astro.props;
               <div class="who">
                 <h3>{client.name}</h3>
                 <p class="role">{client.role}</p>
-                <p class="period num">{client.period}</p>
+                <p class="period">{client.period}</p>
               </div>
               <div class="what">
                 <p>{client.summary}</p>
@@ -111,7 +111,7 @@ const { clients, locale, skip = [] } = Astro.props;
   .period {
     margin-top: 4px;
     color: var(--ink-soft);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
   .what {

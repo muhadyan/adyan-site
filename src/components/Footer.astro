@@ -52,7 +52,7 @@ const { footer, hero } = copy;
       ></iframe>
     </div>
     <div class="base">
-      <p>© {new Date().getFullYear()} {SITE.name} · {BUSINESS.name}, Yogyakarta</p>
+      <p>© {new Date().getFullYear()} {SITE.name}, {BUSINESS.name}, Yogyakarta</p>
       <ul>
         <li><a href={SITE.github} rel="noopener" target="_blank">{footer.github}</a></li>
         <li><a href={SITE.linkedin} rel="noopener" target="_blank">{footer.linkedin}</a></li>
@@ -69,9 +69,9 @@ const { footer, hero } = copy;
 
   .cta {
     display: grid;
-    gap: 16px;
+    gap: 14px;
     justify-items: start;
-    padding-block: clamp(72px, 10vw, 120px) clamp(48px, 6vw, 72px);
+    padding-block: clamp(48px, 6.5vw, 80px) clamp(32px, 4vw, 52px);
   }
 
   h2 {
@@ -90,6 +90,7 @@ const { footer, hero } = copy;
     margin-top: 8px;
     background: #fff;
     color: var(--ledger-deep);
+    white-space: nowrap;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -106,6 +107,13 @@ const { footer, hero } = copy;
 
   .email {
     color: #e3eee8;
+  }
+
+  .email a,
+  .base a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
   }
 
   a:not(.button) {
@@ -183,9 +191,10 @@ const { footer, hero } = copy;
   .base {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px 24px;
-    padding-block: 24px 32px;
+    gap: 8px 24px;
+    padding-block: 18px 24px;
     border-top: 1px solid rgb(255 255 255 / 0.25);
     font-size: 0.875rem;
     color: #d3e3da;
