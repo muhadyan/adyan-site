@@ -2,6 +2,8 @@ import { SITE } from "../config";
 
 export const CEK_HPP_PEMBUKUAN_PATH = "/pembukuan/";
 export const CEK_HPP_WA_REF = "[ref: audit-excel]";
+export const MAX_IDR_INPUT = 1e15;
+export const MAX_PCT_INPUT = 100;
 
 export const CEK_HPP_META = {
   title: "Kalkulator HPP, Margin & Kesiapan Migrasi Excel ke Pembukuan | Adyan Rohutomo",
@@ -10,6 +12,10 @@ export const CEK_HPP_META = {
   path: "/cek-hpp/",
   ogImage: `${SITE.url}/og-cek-hpp.png`,
 } as const;
+
+export type ParseResult =
+  | { ok: true; value: number; empty: boolean }
+  | { ok: false; error: string };
 
 export type HppInput = {
   costProduct: number;
@@ -21,6 +27,8 @@ export type HppInput = {
   fixedMonthly: number;
   targetMargin: number;
 };
+
+export type BepStatus = "reachable" | "loss" | "breakeven" | "overflow";
 
 export type HppResult = {
   hpp: number;
@@ -37,6 +45,8 @@ export type HppResult = {
   bepUnits: number;
   bepOmzet: number;
   bepReachable: boolean;
+  bepStatus: BepStatus;
+  overflow: boolean;
   tone: "risk" | "warn" | "ok";
   advice: string;
 };
@@ -144,62 +154,235 @@ export type MigrationResult = {
   recommendation: string;
 };
 
-export function parseNonNegative(raw: string | number | null | undefined): number {
-  if (raw === null || raw === undefined || raw === "") return 0;
-  const n = Number(raw);
-  return Number.isFinite(n) ? Math.max(0, n) : 0;
+const SCI_NOTATION_RE = /^\d+(?:[.,]\d+)?e[+-]?\d+$/i;
+
+/**
+ * Parses Indonesian/international Rupiah input.
+ * Accepts: "1000000", "1.000.000", "1,000,000", "1 000 000", "Rp 1.000.000", "65.000",
+ * and decimal values where the last separator is not followed by exactly 3 digits ("65.000,50", "65000,5").
+ */
+export function parseRupiahInput(raw: string | number | null | undefined): ParseResult {
+  if (raw === null || raw === undefined) return { ok: true, value: 0, empty: true };
+  if (typeof raw === "number") {
+    if (!Number.isFinite(raw)) return { ok: false, error: "Angka terlalu besar (maks. Rp 1.000.000.000.000.000)." };
+    if (raw < 0) return { ok: false, error: "Nilai tidak boleh negatif." };
+    if (raw > MAX_IDR_INPUT) return { ok: false, error: "Angka terlalu besar (maks. Rp 1.000.000.000.000.000)." };
+    return { ok: true, value: raw, empty: false };
+  }
+
+  const trimmed = raw.trim();
+  if (trimmed === "") return { ok: true, value: 0, empty: true };
+
+  if (trimmed.startsWith("-")) {
+    return { ok: false, error: "Nilai tidak boleh negatif." };
+  }
+
+  const withoutPrefix = trimmed.replace(/^rp\.?\s*/i, "").trim();
+  if (withoutPrefix === "") {
+    return { ok: false, error: "Masukkan angka yang valid, misalnya 65.000." };
+  }
+  if (withoutPrefix.startsWith("-")) {
+    return { ok: false, error: "Nilai tidak boleh negatif." };
+  }
+
+  const compact = withoutPrefix.replace(/[\s\u00a0\u202f]+/g, "");
+  if (SCI_NOTATION_RE.test(compact)) {
+    const num = Number(compact.replace(",", "."));
+    if (!Number.isFinite(num) || num > MAX_IDR_INPUT) {
+      return { ok: false, error: "Angka terlalu besar (maks. Rp 1.000.000.000.000.000)." };
+    }
+    return { ok: true, value: num, empty: false };
+  }
+
+  if (!/^\d[\d.,]*$/.test(compact) || /[.,]{2,}/.test(compact) || /[.,]$/.test(compact)) {
+    return { ok: false, error: "Masukkan angka yang valid, misalnya 65.000." };
+  }
+
+  const lastDot = compact.lastIndexOf(".");
+  const lastComma = compact.lastIndexOf(",");
+  const lastSep = Math.max(lastDot, lastComma);
+
+  let normalized: string;
+  if (lastSep === -1) {
+    normalized = compact;
+  } else {
+    const intPart = compact.slice(0, lastSep);
+    const fracPart = compact.slice(lastSep + 1);
+    if (fracPart.length === 3) {
+      normalized = compact.replace(/[.,]/g, "");
+    } else {
+      normalized = `${intPart.replace(/[.,]/g, "")}.${fracPart}`;
+    }
+  }
+
+  const value = Number(normalized);
+  if (!Number.isFinite(value) || value > MAX_IDR_INPUT) {
+    return { ok: false, error: "Angka terlalu besar (maks. Rp 1.000.000.000.000.000)." };
+  }
+  return { ok: true, value, empty: false };
+}
+
+/**
+ * Parses percentage input where both comma and dot are decimal separators ("0,70", "0.70", "12,5").
+ * Optional trailing "%" is accepted.
+ */
+export function parsePercentInput(raw: string | number | null | undefined): ParseResult {
+  if (raw === null || raw === undefined) return { ok: true, value: 0, empty: true };
+  if (typeof raw === "number") {
+    if (!Number.isFinite(raw)) return { ok: false, error: "Persentase terlalu besar (maks. 100%)." };
+    if (raw < 0) return { ok: false, error: "Persentase tidak boleh negatif." };
+    if (raw > MAX_PCT_INPUT) return { ok: false, error: "Persentase terlalu besar (maks. 100%)." };
+    return { ok: true, value: raw, empty: false };
+  }
+
+  const trimmed = raw.trim();
+  if (trimmed === "") return { ok: true, value: 0, empty: true };
+
+  const withoutPct = trimmed.replace(/\s*%$/, "").trim();
+  if (withoutPct === "") {
+    return { ok: false, error: "Masukkan persen yang valid, misalnya 0,70." };
+  }
+  if (withoutPct.startsWith("-")) {
+    return { ok: false, error: "Persentase tidak boleh negatif." };
+  }
+
+  if (SCI_NOTATION_RE.test(withoutPct)) {
+    const num = Number(withoutPct.replace(",", "."));
+    if (!Number.isFinite(num) || num > MAX_PCT_INPUT) {
+      return { ok: false, error: "Persentase terlalu besar (maks. 100%)." };
+    }
+    return { ok: true, value: num, empty: false };
+  }
+
+  if (!/^\d+(?:[.,]\d+)?$/.test(withoutPct)) {
+    return { ok: false, error: "Masukkan persen yang valid, misalnya 0,70." };
+  }
+
+  const value = Number(withoutPct.replace(",", "."));
+  if (!Number.isFinite(value) || value > MAX_PCT_INPUT) {
+    return { ok: false, error: "Persentase terlalu besar (maks. 100%)." };
+  }
+  return { ok: true, value, empty: false };
+}
+
+export function formatRupiahInput(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  if (Number.isInteger(n)) return n.toLocaleString("id-ID");
+  return n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 }
 
 export function formatRp(n: number): string {
   if (!Number.isFinite(n)) return "Rp 0";
-  return `Rp ${Math.round(n).toLocaleString("id-ID")}`;
+  const rounded = Math.round(n);
+  if (rounded === 0) return "Rp 0";
+  if (rounded < 0) return `-Rp ${Math.abs(rounded).toLocaleString("id-ID")}`;
+  return `Rp ${rounded.toLocaleString("id-ID")}`;
 }
 
 export function formatMargin(n: number): string {
-  if (!Number.isFinite(n)) return "0.0%";
-  return `${n.toFixed(1)}%`;
+  if (!Number.isFinite(n)) return "0,0%";
+  const fixed = n.toFixed(1);
+  const normalized = fixed === "-0.0" ? "0.0" : fixed;
+  return `${normalized.replace(".", ",")}%`;
+}
+
+function formatPctOneDecimal(ratio: number): string {
+  if (!Number.isFinite(ratio)) return "0,0%";
+  return `${(ratio * 100).toFixed(1).replace(".", ",")}%`;
+}
+
+function isBadAmount(n: number): boolean {
+  return !Number.isFinite(n) || n > MAX_IDR_INPUT;
 }
 
 export function computeHpp(input: HppInput): HppResult {
-  const cp = parseNonNegative(input.costProduct);
-  const pk = parseNonNegative(input.costPack);
-  const ib = parseNonNegative(input.costInbound);
-  const sp = parseNonNegative(input.sellPrice);
-  const feePct = Math.min(80, parseNonNegative(input.feePct));
-  const promoPct = Math.min(80, parseNonNegative(input.promoPct));
-  const fixed = parseNonNegative(input.fixedMonthly);
-  const rawTarget = parseNonNegative(input.targetMargin);
+  const rawCp = Number.isNaN(input.costProduct) ? 0 : Math.max(0, input.costProduct);
+  const rawPk = Number.isNaN(input.costPack) ? 0 : Math.max(0, input.costPack);
+  const rawIb = Number.isNaN(input.costInbound) ? 0 : Math.max(0, input.costInbound);
+  const rawSp = Number.isNaN(input.sellPrice) ? 0 : Math.max(0, input.sellPrice);
+  const rawFixed = Number.isNaN(input.fixedMonthly) ? 0 : Math.max(0, input.fixedMonthly);
+
+  const rawFee = Number.isFinite(input.feePct) ? Math.max(0, input.feePct) : 0;
+  const rawPromo = Number.isFinite(input.promoPct) ? Math.max(0, input.promoPct) : 0;
+  const rawTarget = Number.isFinite(input.targetMargin) ? Math.max(0, input.targetMargin) : 30;
+
+  const feePct = Math.min(80, rawFee);
+  const promoPct = Math.min(80, rawPromo);
   const targetPct = Math.min(85, Math.max(1, rawTarget || 30));
 
   const fee = feePct / 100;
   const promo = promoPct / 100;
   const target = targetPct / 100;
 
-  const hppRaw = cp + pk + ib;
-  const hpp = Number.isFinite(hppRaw) ? hppRaw : 0;
+  if (
+    isBadAmount(rawCp) ||
+    isBadAmount(rawPk) ||
+    isBadAmount(rawIb) ||
+    isBadAmount(rawSp) ||
+    isBadAmount(rawFixed)
+  ) {
+    return {
+      hpp: 0,
+      keepRatio: Math.max(0.01, (1 - promo) * (1 - fee)),
+      netRev: 0,
+      profit: 0,
+      marginPct: 0,
+      fee,
+      promo,
+      target,
+      fixed: 0,
+      sellPrice: 0,
+      recPrice: 0,
+      bepUnits: 0,
+      bepOmzet: 0,
+      bepReachable: false,
+      bepStatus: "overflow",
+      overflow: true,
+      tone: "risk",
+      advice:
+        "Angka melebihi batas hitung aman (maksimal Rp 1.000.000.000.000.000 per kolom). Kecilkan nilai untuk melihat hasil yang akurat.",
+    };
+  }
+
+  const hpp = rawCp + rawPk + rawIb;
   const keepRatio = Math.max(0.01, (1 - promo) * (1 - fee));
-  const netRevRaw = sp * keepRatio;
-  const netRev = Number.isFinite(netRevRaw) ? netRevRaw : 0;
-  const profitRaw = netRev - hpp;
-  const profit = Number.isFinite(profitRaw) ? profitRaw : 0;
-  const marginRaw = netRev > 0 ? (profit / netRev) * 100 : 0;
-  const marginPct = Number.isFinite(marginRaw) ? marginRaw : 0;
+  const netRev = rawSp * keepRatio;
+  const profit = netRev - hpp;
+  const marginPct = netRev > 0 ? (profit / netRev) * 100 : 0;
 
   const recDenom = keepRatio * (1 - target);
-  const recRaw = recDenom > 0 ? hpp / recDenom : 0;
-  const recPrice = Number.isFinite(recRaw) ? recRaw : 0;
+  const recPrice = recDenom > 0 ? hpp / recDenom : 0;
 
-  const bepRaw = profit > 0 ? Math.ceil(fixed / profit) : 0;
-  const bepOmzetRaw = bepRaw * sp;
-  const bepReachable = profit > 0 && Number.isFinite(bepRaw) && Number.isFinite(bepOmzetRaw);
-  const bepUnits = bepReachable ? bepRaw : 0;
-  const bepOmzet = bepReachable ? bepOmzetRaw : 0;
+  let bepStatus: BepStatus;
+  let bepUnits = 0;
+  let bepOmzet = 0;
+  let bepReachable = false;
+
+  if (profit < 0) {
+    bepStatus = "loss";
+  } else if (profit === 0) {
+    bepStatus = "breakeven";
+  } else {
+    const bepRaw = Math.ceil(rawFixed / profit);
+    const bepOmzetRaw = bepRaw * rawSp;
+    if (Number.isFinite(bepRaw) && Number.isFinite(bepOmzetRaw)) {
+      bepStatus = "reachable";
+      bepUnits = bepRaw;
+      bepOmzet = bepOmzetRaw;
+      bepReachable = true;
+    } else {
+      bepStatus = "overflow";
+    }
+  }
 
   let tone: "risk" | "warn" | "ok";
   let advice: string;
-  if (profit <= 0) {
+  if (profit < 0) {
     tone = "risk";
     advice = `Peringatan: setelah potongan diskon dan biaya channel, penjualan saat ini masih rugi ${formatRp(Math.abs(profit))} per unit. Naikkan harga minimal ke ${formatRp(recPrice)} atau tekan biaya/promo.`;
+  } else if (profit === 0) {
+    tone = "warn";
+    advice = `Impas: setelah potongan diskon dan biaya channel, laba kotor per unit tepat Rp 0 (belum menghasilkan kontribusi untuk biaya tetap). Naikkan harga minimal ke ${formatRp(recPrice)} atau tekan biaya/promo.`;
   } else if (marginPct < target * 100) {
     tone = "warn";
     advice = `Margin kontribusi nyata (${formatMargin(marginPct)}) masih di bawah target (${(target * 100).toFixed(0)}%). Harga jual rekomendasi untuk mencapai target: ${formatRp(recPrice)}.`;
@@ -208,7 +391,7 @@ export function computeHpp(input: HppInput): HppResult {
     const bepText = bepReachable
       ? `${bepUnits.toLocaleString("id-ID")} unit/bulan`
       : "hitungan BEP melebihi batas angka";
-    advice = `Sehat: margin kontribusi (${formatMargin(marginPct)}) sudah memenuhi target. Untuk menutup biaya tetap ${formatRp(fixed)}/bulan, target minimal ${bepText}.`;
+    advice = `Sehat: margin kontribusi (${formatMargin(marginPct)}) sudah memenuhi target. Untuk menutup biaya tetap ${formatRp(rawFixed)}/bulan, target minimal ${bepText}.`;
   }
 
   return {
@@ -220,25 +403,42 @@ export function computeHpp(input: HppInput): HppResult {
     fee,
     promo,
     target,
-    fixed,
-    sellPrice: sp,
+    fixed: rawFixed,
+    sellPrice: rawSp,
     recPrice,
     bepUnits,
     bepOmzet,
     bepReachable,
+    bepStatus,
+    overflow: false,
     tone,
     advice,
   };
 }
 
 export function buildHppSummary(result: HppResult): string {
-  const bepLine = result.bepReachable
-    ? `${result.bepUnits.toLocaleString("id-ID")} unit / ${formatRp(result.bepOmzet)}`
-    : "Belum BEP (rugi per unit)";
+  if (result.overflow) {
+    return [
+      "Ringkasan Kalkulator HPP & Margin (Admos)",
+      "- Angka input melebihi batas hitung aman (maksimal Rp 1.000.000.000.000.000 per kolom).",
+    ].join("\n");
+  }
+
+  let bepLine: string;
+  if (result.bepStatus === "reachable") {
+    bepLine = `${result.bepUnits.toLocaleString("id-ID")} unit / ${formatRp(result.bepOmzet)}`;
+  } else if (result.bepStatus === "breakeven") {
+    bepLine = "Impas per unit (belum menutup biaya tetap)";
+  } else if (result.bepStatus === "overflow") {
+    bepLine = "Melebihi batas hitung (laba per unit positif)";
+  } else {
+    bepLine = "Belum BEP (rugi per unit)";
+  }
+
   return [
     "Ringkasan Kalkulator HPP & Margin (Admos)",
     `- HPP dasar/unit: ${formatRp(result.hpp)}`,
-    `- Harga jual saat ini: ${formatRp(result.sellPrice)} (diskon ${(result.promo * 100).toFixed(1)}%, fee channel ${(result.fee * 100).toFixed(1)}%)`,
+    `- Harga jual saat ini: ${formatRp(result.sellPrice)} (diskon ${formatPctOneDecimal(result.promo)}, fee channel ${formatPctOneDecimal(result.fee)})`,
     `- Penerimaan bersih: ${formatRp(result.netRev)}`,
     `- Laba kotor/unit: ${formatRp(result.profit)} (${formatMargin(result.marginPct)})`,
     `- Harga jual rekomendasi (target ${(result.target * 100).toFixed(0)}%): ${formatRp(result.recPrice)}`,

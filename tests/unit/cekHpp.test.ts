@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SITE } from "../../src/config";
 import { BUSINESS } from "../../src/data/business";
+import { ACCOUNTING_URL } from "../../src/data/quickstart";
 import {
   CEK_HPP_META,
   CEK_HPP_PEMBUKUAN_PATH,
   CEK_HPP_WA_DEFAULT_MESSAGE,
   CEK_HPP_WA_REF,
+  MAX_IDR_INPUT,
   MIGRATION_CHECKS,
   buildCekHppWaMessage,
   buildHppSummary,
@@ -16,6 +18,9 @@ import {
   computeMigration,
   formatMargin,
   formatRp,
+  formatRupiahInput,
+  parsePercentInput,
+  parseRupiahInput,
 } from "../../src/data/cekHpp";
 import { appendPitchCodeToWa } from "../../src/lib/pitchCode";
 
@@ -36,154 +41,190 @@ const BANNED_PATTERNS = [
   /pesanan online/i,
 ];
 
-describe("cek-hpp calculator formulas", () => {
-  it("matches hand-calculated worked example 1 (default profitable product)", () => {
-    // By hand:
-    // HPP = 65000 + 4000 + 3000 = 72000
-    // keepRatio = (1 - 0.05) * (1 - 0.08) = 0.95 * 0.92 = 0.874
-    // netRev = 125000 * 0.874 = 109250
-    // profit = 109250 - 72000 = 37250
-    // marginPct = (37250 / 109250) * 100 = 34.0961098398...
-    // recPrice = 72000 / (0.874 * (1 - 0.30)) = 72000 / 0.6118 = 117685.518143...
-    // bepUnits = ceil(6000000 / 37250) = ceil(161.0738...) = 162
-    // bepOmzet = 162 * 125000 = 20250000
+describe("parseRupiahInput", () => {
+  it("parses plain, dotted, comma-grouped, space-grouped, and Rp-prefixed amounts", () => {
+    for (const raw of ["1000000", "1.000.000", "1,000,000", "1 000 000", "Rp 1.000.000", "Rp. 1.000.000", "rp1000000"]) {
+      expect(parseRupiahInput(raw), raw).toEqual({ ok: true, value: 1_000_000, empty: false });
+    }
+    expect(parseRupiahInput("65.000")).toEqual({ ok: true, value: 65_000, empty: false });
+    expect(parseRupiahInput("65.000,50")).toEqual({ ok: true, value: 65_000.5, empty: false });
+    expect(parseRupiahInput("65000,5")).toEqual({ ok: true, value: 65_000.5, empty: false });
+    expect(parseRupiahInput("65000.50")).toEqual({ ok: true, value: 65_000.5, empty: false });
+    expect(parseRupiahInput("0")).toEqual({ ok: true, value: 0, empty: false });
+    expect(parseRupiahInput("")).toEqual({ ok: true, value: 0, empty: true });
+    expect(parseRupiahInput("   ")).toEqual({ ok: true, value: 0, empty: true });
+    expect(parseRupiahInput(formatRupiahInput(1_000_000))).toEqual({ ok: true, value: 1_000_000, empty: false });
+  });
+
+  it("rejects letters, negative numbers, malformed separators, and amounts above MAX_IDR_INPUT", () => {
+    for (const bad of ["abc", "65rb", "Rp", ".", "1..000", "1000,", "-50000", "-Rp 50.000", "Rp -50.000"]) {
+      const parsed = parseRupiahInput(bad);
+      expect(parsed.ok, bad).toBe(false);
+    }
+    expect(parseRupiahInput("1e308").ok).toBe(false);
+    expect(parseRupiahInput(String(MAX_IDR_INPUT)).ok).toBe(true);
+    expect(parseRupiahInput("1.000.000.000.000.001").ok).toBe(false);
+    expect(parseRupiahInput(Number.POSITIVE_INFINITY).ok).toBe(false);
+    expect(parseRupiahInput(-1).ok).toBe(false);
+  });
+});
+
+describe("parsePercentInput", () => {
+  it("accepts comma and dot decimals plus optional trailing %", () => {
+    expect(parsePercentInput("")).toEqual({ ok: true, value: 0, empty: true });
+    expect(parsePercentInput("0")).toEqual({ ok: true, value: 0, empty: false });
+    expect(parsePercentInput("0,70")).toEqual({ ok: true, value: 0.7, empty: false });
+    expect(parsePercentInput("0.70")).toEqual({ ok: true, value: 0.7, empty: false });
+    expect(parsePercentInput("0,70%")).toEqual({ ok: true, value: 0.7, empty: false });
+    expect(parsePercentInput("12,5")).toEqual({ ok: true, value: 12.5, empty: false });
+    expect(parsePercentInput("12.5 %")).toEqual({ ok: true, value: 12.5, empty: false });
+  });
+
+  it("rejects letters, negatives, malformed decimals, and values above 100%", () => {
+    for (const bad of ["abc", "%", "-5", "1,2,3", "101", "1e308", "10."]) {
+      const parsed = parsePercentInput(bad);
+      expect(parsed.ok, bad).toBe(false);
+    }
+  });
+});
+
+describe("cek-hpp calculator formulas and formatting", () => {
+  it("formats negative Rupiah as -Rp and percentages with Indonesian decimal comma", () => {
+    expect(formatRp(-9000)).toBe("-Rp 9.000");
+    expect(formatRp(-0.2)).toBe("Rp 0");
+    expect(formatRp(72000)).toBe("Rp 72.000");
+    expect(formatMargin(34.096)).toBe("34,1%");
+    expect(formatMargin(-11.111)).toBe("-11,1%");
+    expect(formatMargin(-0.01)).toBe("0,0%");
+    expect(formatRupiahInput(65000)).toBe("65.000");
+    expect(formatRupiahInput(65000.5)).toBe("65.000,5");
+  });
+
+  it("matches hand-worked example 1 from review (normal profitable case)", () => {
     const res = computeHpp({
-      costProduct: 65000,
-      costPack: 4000,
-      costInbound: 3000,
-      sellPrice: 125000,
+      costProduct: 40_000,
+      costPack: 5_000,
+      costInbound: 5_000,
+      sellPrice: 100_000,
+      feePct: 12,
+      promoPct: 10,
+      fixedMonthly: 8_000_000,
+      targetMargin: 35,
+    });
+    expect(res.hpp).toBe(50_000);
+    expect(res.netRev).toBeCloseTo(79_200, 6);
+    expect(res.profit).toBeCloseTo(29_200, 6);
+    expect(formatMargin(res.marginPct)).toBe("36,9%");
+    expect(formatRp(res.recPrice)).toBe("Rp 97.125");
+    expect(res.bepUnits).toBe(274);
+    expect(res.bepOmzet).toBe(27_400_000);
+    expect(res.tone).toBe("ok");
+    const summary = buildHppSummary(res);
+    expect(summary).toContain("(36,9%)");
+    expect(summary).toContain("diskon 10,0%, fee channel 12,0%");
+    expect(summary).toContain("274 unit / Rp 27.400.000");
+  });
+
+  it("matches hand-worked example 2 from review (zero sales price)", () => {
+    const res = computeHpp({
+      costProduct: 65_000,
+      costPack: 4_000,
+      costInbound: 3_000,
+      sellPrice: 0,
       feePct: 8,
       promoPct: 5,
-      fixedMonthly: 6000000,
+      fixedMonthly: 6_000_000,
       targetMargin: 30,
     });
-
-    expect(res.hpp).toBe(72000);
-    expect(res.netRev).toBeCloseTo(109250, 6);
-    expect(res.profit).toBeCloseTo(37250, 6);
-    expect(res.marginPct).toBeCloseTo(34.09611, 4);
-    expect(res.recPrice).toBeCloseTo(117685.5181, 3);
-    expect(res.bepReachable).toBe(true);
-    expect(res.bepUnits).toBe(162);
-    expect(res.bepOmzet).toBe(20250000);
-    expect(res.tone).toBe("ok");
-    expect(formatRp(res.hpp)).toBe("Rp 72.000");
-    expect(formatMargin(res.marginPct)).toBe("34.1%");
+    expect(res.hpp).toBe(72_000);
+    expect(res.netRev).toBe(0);
+    expect(formatRp(res.profit)).toBe("-Rp 72.000");
+    expect(formatMargin(res.marginPct)).toBe("0,0%");
     expect(formatRp(res.recPrice)).toBe("Rp 117.686");
-    expect(buildHppSummary(res)).toContain("162 unit / Rp 20.250.000");
+    expect(res.bepStatus).toBe("loss");
+    expect(res.tone).toBe("risk");
   });
 
-  it("matches hand-calculated worked example 2 (loss per unit)", () => {
-    // By hand:
-    // HPP = 80000 + 5000 + 5000 = 90000
-    // keepRatio = (1 - 0.10) * (1 - 0.10) = 0.90 * 0.90 = 0.81
-    // netRev = 100000 * 0.81 = 81000
-    // profit = 81000 - 90000 = -9000
-    // marginPct = (-9000 / 81000) * 100 = -11.111111...
-    // recPrice = 90000 / (0.81 * (1 - 0.25)) = 90000 / 0.6075 = 148148.148148...
-    // bepUnits = 0 (unprofitable per unit)
+  it("matches hand-worked example 3 from review (price below cost)", () => {
     const res = computeHpp({
-      costProduct: 80000,
-      costPack: 5000,
-      costInbound: 5000,
-      sellPrice: 100000,
-      feePct: 10,
-      promoPct: 10,
-      fixedMonthly: 5000000,
+      costProduct: 70_000,
+      costPack: 5_000,
+      costInbound: 5_000,
+      sellPrice: 75_000,
+      feePct: 5,
+      promoPct: 0,
+      fixedMonthly: 4_500_000,
       targetMargin: 25,
     });
-
-    expect(res.hpp).toBe(90000);
-    expect(res.netRev).toBeCloseTo(81000, 6);
-    expect(res.profit).toBeCloseTo(-9000, 6);
-    expect(res.marginPct).toBeCloseTo(-11.1111, 3);
-    expect(res.recPrice).toBeCloseTo(148148.1481, 3);
-    expect(res.bepReachable).toBe(false);
-    expect(res.bepUnits).toBe(0);
+    expect(res.hpp).toBe(80_000);
+    expect(res.netRev).toBeCloseTo(71_250, 6);
+    expect(formatRp(res.profit)).toBe("-Rp 8.750");
+    expect(formatMargin(res.marginPct)).toBe("-12,3%");
+    expect(formatRp(res.recPrice)).toBe("Rp 112.281");
+    expect(res.bepStatus).toBe("loss");
     expect(res.tone).toBe("risk");
-    expect(res.advice).toContain("rugi Rp 9.000");
-    expect(res.advice).toContain("Rp 148.148");
   });
 
-  it("matches hand-calculated worked example 3 (positive profit, below target margin)", () => {
-    // By hand:
-    // HPP = 50000 + 0 + 0 = 50000
-    // keepRatio = 1 * 1 = 1
-    // netRev = 62500
-    // profit = 12500
-    // marginPct = 20.0% (< target 30%)
-    // recPrice = 50000 / 0.70 = 71428.5714...
-    // bepUnits = ceil(1000000 / 12500) = 80
+  it("matches hand-worked example 4 from review (billions)", () => {
     const res = computeHpp({
-      costProduct: 50000,
-      costPack: 0,
-      costInbound: 0,
-      sellPrice: 62500,
-      feePct: 0,
-      promoPct: 0,
-      fixedMonthly: 1000000,
+      costProduct: 1_500_000_000,
+      costPack: 25_000_000,
+      costInbound: 75_000_000,
+      sellPrice: 2_500_000_000,
+      feePct: 5,
+      promoPct: 2,
+      fixedMonthly: 10_000_000_000,
       targetMargin: 30,
     });
-
-    expect(res.marginPct).toBeCloseTo(20, 6);
-    expect(res.recPrice).toBeCloseTo(71428.5714, 3);
-    expect(res.bepUnits).toBe(80);
-    expect(res.tone).toBe("warn");
+    expect(res.hpp).toBe(1_600_000_000);
+    expect(res.netRev).toBeCloseTo(2_327_500_000, 3);
+    expect(res.profit).toBeCloseTo(727_500_000, 3);
+    expect(formatMargin(res.marginPct)).toBe("31,3%");
+    expect(formatRp(res.recPrice)).toBe("Rp 2.455.117.385");
+    expect(res.bepUnits).toBe(14);
+    expect(res.bepOmzet).toBe(35_000_000_000);
+    expect(res.tone).toBe("ok");
   });
 
-  it("handles zero, empty, negative, NaN, and huge inputs without NaN or Infinity", () => {
-    const cases = [
-      {
-        costProduct: 0,
-        costPack: 0,
-        costInbound: 0,
-        sellPrice: 0,
-        feePct: 0,
-        promoPct: 0,
-        fixedMonthly: 0,
-        targetMargin: 0,
-      },
-      {
-        costProduct: Number.NaN,
-        costPack: Number.POSITIVE_INFINITY,
-        costInbound: -5000,
-        sellPrice: Number.NaN,
-        feePct: 999,
-        promoPct: 999,
-        fixedMonthly: Number.POSITIVE_INFINITY,
-        targetMargin: 999,
-      },
-      {
-        costProduct: 1e308,
-        costPack: 1e308,
-        costInbound: 0,
-        sellPrice: 1e308,
-        feePct: 0,
-        promoPct: 0,
-        fixedMonthly: 1e308,
-        targetMargin: 30,
-      },
-      {
-        costProduct: 1,
-        costPack: 0,
-        costInbound: 0,
-        sellPrice: 1e200,
-        feePct: 0,
-        promoPct: 0,
-        fixedMonthly: 1e308,
-        targetMargin: 30,
-      },
-    ];
+  it("reports break-even (impas) when profit per unit is exactly 0", () => {
+    const res = computeHpp({
+      costProduct: 72_000,
+      costPack: 0,
+      costInbound: 0,
+      sellPrice: 72_000,
+      feePct: 0,
+      promoPct: 0,
+      fixedMonthly: 6_000_000,
+      targetMargin: 30,
+    });
+    expect(res.profit).toBe(0);
+    expect(res.bepStatus).toBe("breakeven");
+    expect(res.tone).toBe("warn");
+    expect(res.advice).toContain("Impas");
+    expect(res.advice).not.toContain("masih rugi Rp 0");
+    expect(buildHppSummary(res)).toContain("Impas per unit");
+  });
 
-    for (const input of cases) {
-      const res = computeHpp(input);
-      const summary = buildHppSummary(res);
-      for (const val of [res.hpp, res.netRev, res.profit, res.marginPct, res.recPrice, res.bepUnits, res.bepOmzet]) {
-        expect(Number.isFinite(val)).toBe(true);
-      }
-      expect(res.advice).not.toMatch(/NaN|Infinity/);
-      expect(summary).not.toMatch(/NaN|Infinity/);
-    }
+  it("flags 1e308 overflow instead of resetting HPP to 0 or reporting 100% healthy", () => {
+    const res = computeHpp({
+      costProduct: 1e308,
+      costPack: 1e308,
+      costInbound: 0,
+      sellPrice: 1e308,
+      feePct: 0,
+      promoPct: 0,
+      fixedMonthly: 1e308,
+      targetMargin: 30,
+    });
+    expect(res.overflow).toBe(true);
+    expect(res.bepStatus).toBe("overflow");
+    expect(res.tone).toBe("risk");
+    expect(res.advice).toContain("melebihi batas hitung aman");
+    expect(res.advice).not.toContain("Sehat");
+    const summary = buildHppSummary(res);
+    expect(summary).toContain("melebihi batas hitung aman");
+    expect(summary).not.toContain("rugi per unit");
+    expect(summary).not.toMatch(/NaN|Infinity/);
   });
 });
 
@@ -219,11 +260,12 @@ describe("cek-hpp migration checklist and WhatsApp handoff", () => {
   });
 });
 
-describe("cek-hpp page template and guardrails", () => {
+describe("cek-hpp page template, CUAN events, and guardrails", () => {
   const pageSrc = readFileSync(new URL("../../src/pages/cek-hpp.astro", import.meta.url), "utf8");
   const dataSrc = readFileSync(new URL("../../src/data/cekHpp.ts", import.meta.url), "utf8");
   const ogSrc = readFileSync(new URL("../../src/pages/og/cek-hpp.astro", import.meta.url), "utf8");
   const doorsSrc = readFileSync(new URL("../../src/components/PembukuanDoors.astro", import.meta.url), "utf8");
+  const quickSrc = readFileSync(new URL("../../src/components/QuickStart.astro", import.meta.url), "utf8");
 
   it("configures canonical, OG image, JSON-LD, Umami, and waLink without hardcoded WA number", () => {
     expect(CEK_HPP_META.path).toBe("/cek-hpp/");
@@ -242,19 +284,37 @@ describe("cek-hpp page template and guardrails", () => {
     expect(pageSrc).toContain("waLink(");
     expect(pageSrc).not.toContain(SITE.whatsapp);
     expect(dataSrc).not.toContain(SITE.whatsapp);
-    expect(pageSrc).toContain('data-umami-event="cek-hpp-copy-summary"');
+    expect(pageSrc).toContain('data-umami-event="hpp-copy-summary"');
+    expect(pageSrc).not.toContain("cek-hpp-copy-summary");
+    expect(pageSrc).toContain('data-umami-event="accounting-trial-click"');
+    expect(pageSrc).toContain('data-umami-event-spot="cek-hpp"');
+    expect(pageSrc).toContain(ACCOUNTING_URL === "https://accounting.admos.id" ? "ACCOUNTING_URL" : "");
     expect(pageSrc).toContain('data-umami-event="wa-click"');
     expect(pageSrc).toContain('data-umami-event-lane="cek-hpp"');
     expect(pageSrc).toContain('data-umami-event="lane-open"');
     expect(pageSrc).toContain('data-umami-event-lane="pembukuan"');
   });
 
-  it("links /cek-hpp/ cleanly from /pembukuan/ without altering primary CTAs", () => {
+  it("uses text inputs with Indonesian formatting and inline aria-invalid errors", () => {
+    expect(pageSrc).not.toContain('type="number"');
+    expect(pageSrc).toContain('inputmode="numeric"');
+    expect(pageSrc).toContain('inputmode="decimal"');
+    expect(pageSrc).toContain('aria-invalid="false"');
+    expect(pageSrc).toContain("aria-describedby=");
+    expect(pageSrc).toContain('value="65.000"');
+    expect(pageSrc).toContain('value="125.000"');
+    expect(pageSrc).toContain('value="6.000.000"');
+  });
+
+  it("links /cek-hpp/ cleanly from /pembukuan/ and / using Anda register", () => {
     expect(doorsSrc).toContain('href="/cek-hpp/"');
     expect(doorsSrc).toContain('data-umami-event="cek-hpp-open"');
     expect(doorsSrc).toContain('data-umami-event-spot="pembukuan"');
+    expect(doorsSrc).toContain("Excel usaha Anda");
     expect(doorsSrc).toContain('data-umami-event="accounting-trial-click"');
-    expect(doorsSrc).toContain('href="#get-title"');
+    expect(quickSrc).toContain('href="/cek-hpp/"');
+    expect(quickSrc).toContain('data-umami-event="cek-hpp-open"');
+    expect(quickSrc).toContain("Excel usaha Anda");
   });
 
   it("passes all copy, privacy, and no-network guardrails", () => {

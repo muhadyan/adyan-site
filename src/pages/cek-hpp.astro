@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import { SITE, waLink } from "../config";
 import { BUSINESS } from "../data/business";
+import { ACCOUNTING_URL } from "../data/quickstart";
 import {
   CEK_HPP_DEFAULT_MIGRATION,
   CEK_HPP_META,
@@ -88,7 +89,6 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
             href={CEK_HPP_PEMBUKUAN_PATH}
             data-umami-event="lane-open"
             data-umami-event-lane="pembukuan"
-            data-umami-event-spot="cek-hpp"
           >
             ← Pembukuan
           </a>
@@ -140,42 +140,114 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
         <div class="grid-2">
           <div class="card">
             <h2>Komponen Biaya &amp; Target Anda</h2>
-            <p class="sub">Ubah angka sesuai satu produk atau rata-rata produk terlaris usaha Anda.</p>
+            <p class="sub">Ubah angka sesuai satu produk atau rata-rata produk terlaris usaha Anda. Format titik seperti 65.000 atau 1.000.000 didukung.</p>
 
             <div class="field-grid">
               <div class="field">
                 <label for="costProduct">Modal Produk / Bahan Baku (Rp)</label>
-                <input id="costProduct" type="number" min="0" inputmode="decimal" value="65000" />
+                <input
+                  id="costProduct"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  value="65.000"
+                  aria-invalid="false"
+                  aria-describedby="err-costProduct"
+                />
+                <small class="field-error" id="err-costProduct" role="alert" hidden></small>
               </div>
               <div class="field">
                 <label for="costPack">Kemasan &amp; Label per Unit (Rp)</label>
-                <input id="costPack" type="number" min="0" inputmode="decimal" value="4000" />
+                <input
+                  id="costPack"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  value="4.000"
+                  aria-invalid="false"
+                  aria-describedby="err-costPack"
+                />
+                <small class="field-error" id="err-costPack" role="alert" hidden></small>
               </div>
               <div class="field">
                 <label for="costInbound">Ongkir Masuk / Lainnya per Unit (Rp)</label>
-                <input id="costInbound" type="number" min="0" inputmode="decimal" value="3000" />
+                <input
+                  id="costInbound"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  value="3.000"
+                  aria-invalid="false"
+                  aria-describedby="err-costInbound"
+                />
+                <small class="field-error" id="err-costInbound" role="alert" hidden></small>
               </div>
               <div class="field">
                 <label for="sellPrice">Harga Jual Saat Ini (Rp)</label>
-                <input id="sellPrice" type="number" min="0" inputmode="decimal" value="125000" />
+                <input
+                  id="sellPrice"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  value="125.000"
+                  aria-invalid="false"
+                  aria-describedby="err-sellPrice"
+                />
+                <small class="field-error" id="err-sellPrice" role="alert" hidden></small>
               </div>
               <div class="field">
                 <label for="feePct">Potongan Channel / Marketplace (%)</label>
-                <input id="feePct" type="number" min="0" max="80" step="0.5" inputmode="decimal" value="8" />
-                <small>Misal admin marketplace, QRIS 0,70%, atau afiliasi.</small>
+                <input
+                  id="feePct"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  value="8"
+                  aria-invalid="false"
+                  aria-describedby="hint-feePct err-feePct"
+                />
+                <small id="hint-feePct">Misal admin marketplace, QRIS 0,70%, atau afiliasi.</small>
+                <small class="field-error" id="err-feePct" role="alert" hidden></small>
               </div>
               <div class="field">
                 <label for="promoPct">Rata-rata Diskon / Voucher (%)</label>
-                <input id="promoPct" type="number" min="0" max="80" step="0.5" inputmode="decimal" value="5" />
+                <input
+                  id="promoPct"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  value="5"
+                  aria-invalid="false"
+                  aria-describedby="err-promoPct"
+                />
+                <small class="field-error" id="err-promoPct" role="alert" hidden></small>
               </div>
               <div class="field">
                 <label for="fixedMonthly">Biaya Tetap Bulanan (Rp)</label>
-                <input id="fixedMonthly" type="number" min="0" inputmode="decimal" value="6000000" />
-                <small>Sewa, gaji tetap, listrik, internet, software.</small>
+                <input
+                  id="fixedMonthly"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  value="6.000.000"
+                  aria-invalid="false"
+                  aria-describedby="hint-fixedMonthly err-fixedMonthly"
+                />
+                <small id="hint-fixedMonthly">Sewa, gaji tetap, listrik, internet, software.</small>
+                <small class="field-error" id="err-fixedMonthly" role="alert" hidden></small>
               </div>
               <div class="field">
                 <label for="targetMargin">Target Margin Kontribusi (%)</label>
-                <input id="targetMargin" type="number" min="1" max="85" step="1" inputmode="decimal" value="30" />
+                <input
+                  id="targetMargin"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  value="30"
+                  aria-invalid="false"
+                  aria-describedby="err-targetMargin"
+                />
+                <small class="field-error" id="err-targetMargin" role="alert" hidden></small>
               </div>
             </div>
           </div>
@@ -220,7 +292,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
                 class="btn btn-secondary"
                 type="button"
                 id="copyHppBtn"
-                data-umami-event="cek-hpp-copy-summary"
+                data-umami-event="hpp-copy-summary"
                 data-umami-event-part="hpp"
               >
                 Salin Ringkasan HPP
@@ -279,7 +351,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
                 class="btn btn-secondary"
                 type="button"
                 id="copyMigBtn"
-                data-umami-event="cek-hpp-copy-summary"
+                data-umami-event="hpp-copy-summary"
                 data-umami-event-part="excel"
               >
                 Salin Ringkasan
@@ -311,6 +383,16 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
           <p>
             Termasuk 60 kredit AI selamat datang + 200 kredit AI/bulan untuk draf jurnal yang Anda setujui (top-up Rp 100/kredit). Menambah kuota gratis Admos Laris terkait menjadi 1.000 pesanan lunas/bulan.
           </p>
+          <a
+            class="tier-link"
+            href={ACCOUNTING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-umami-event="accounting-trial-click"
+            data-umami-event-spot="cek-hpp"
+          >
+            Coba trial 30 hari Admos Accounting →
+          </a>
         </div>
         <div class="tier-card">
           <h3>Quickstart Sekali Bayar</h3>
@@ -332,16 +414,10 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <p>
-          Dibuat oleh M Adyan Rohutomo · {BUSINESS.name} (
-          <a
+          Dibuat oleh M Adyan Rohutomo · {BUSINESS.name} (<a
             href={CEK_HPP_PEMBUKUAN_PATH}
             data-umami-event="lane-open"
-            data-umami-event-lane="pembukuan"
-            data-umami-event-spot="cek-hpp"
-          >
-            adyan.admos.id/pembukuan/
-          </a>
-          ). Berjalan lokal di browser Anda.
+            data-umami-event-lane="pembukuan">adyan.admos.id/pembukuan/</a>). Berjalan lokal di browser Anda.
         </p>
       </div>
     </footer>
@@ -357,6 +433,10 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
         computeMigration,
         formatMargin,
         formatRp,
+        formatRupiahInput,
+        parsePercentInput,
+        parseRupiahInput,
+        type ParseResult,
       } from "../data/cekHpp";
 
       let store: Storage | null = null;
@@ -397,34 +477,47 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
-      const hppIds = [
-        "costProduct",
-        "costPack",
-        "costInbound",
-        "sellPrice",
-        "feePct",
-        "promoPct",
-        "fixedMonthly",
-        "targetMargin",
-      ] as const;
+      const RUPIAH_IDS = ["costProduct", "costPack", "costInbound", "sellPrice", "fixedMonthly"] as const;
+      const PERCENT_IDS = ["feePct", "promoPct", "targetMargin"] as const;
+      const ALL_HPP_IDS = [...RUPIAH_IDS, ...PERCENT_IDS] as const;
 
-      function readNum(id: string): number {
+      function setFieldError(id: string, message: string | null): void {
+        const input = document.getElementById(id) as HTMLInputElement | null;
+        const errEl = document.getElementById(`err-${id}`);
+        if (input) {
+          input.setAttribute("aria-invalid", message ? "true" : "false");
+        }
+        if (errEl) {
+          if (message) {
+            errEl.textContent = message;
+            errEl.hidden = false;
+          } else {
+            errEl.textContent = "";
+            errEl.hidden = true;
+          }
+        }
+      }
+
+      function readField(id: string, kind: "rupiah" | "percent"): ParseResult {
         const el = document.getElementById(id) as HTMLInputElement | null;
-        return el ? Number(el.value) : 0;
+        const raw = el ? el.value : "";
+        const parsed = kind === "rupiah" ? parseRupiahInput(raw) : parsePercentInput(raw);
+        setFieldError(id, parsed.ok ? null : parsed.error);
+        return parsed;
       }
 
       let lastHppText = "";
       function calcHpp(): void {
-        const result = computeHpp({
-          costProduct: readNum("costProduct"),
-          costPack: readNum("costPack"),
-          costInbound: readNum("costInbound"),
-          sellPrice: readNum("sellPrice"),
-          feePct: readNum("feePct"),
-          promoPct: readNum("promoPct"),
-          fixedMonthly: readNum("fixedMonthly"),
-          targetMargin: readNum("targetMargin"),
-        });
+        const parsed = {
+          costProduct: readField("costProduct", "rupiah"),
+          costPack: readField("costPack", "rupiah"),
+          costInbound: readField("costInbound", "rupiah"),
+          sellPrice: readField("sellPrice", "rupiah"),
+          fixedMonthly: readField("fixedMonthly", "rupiah"),
+          feePct: readField("feePct", "percent"),
+          promoPct: readField("promoPct", "percent"),
+          targetMargin: readField("targetMargin", "percent"),
+        };
 
         const outHpp = document.getElementById("outHpp");
         const outNetRev = document.getElementById("outNetRev");
@@ -434,15 +527,48 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
         const outBep = document.getElementById("outBep");
         const advice = document.getElementById("hppAdvice");
 
-        if (outHpp) outHpp.textContent = formatRp(result.hpp);
-        if (outNetRev) outNetRev.textContent = formatRp(result.netRev);
-        if (outProfit) outProfit.textContent = formatRp(result.profit);
-        if (outMargin) outMargin.textContent = formatMargin(result.marginPct);
-        if (outRecPrice) outRecPrice.textContent = formatRp(result.recPrice);
+        const hasError = Object.values(parsed).some((item) => !item.ok);
+        if (hasError) {
+          if (outHpp) outHpp.textContent = "-";
+          if (outNetRev) outNetRev.textContent = "-";
+          if (outProfit) outProfit.textContent = "-";
+          if (outMargin) outMargin.textContent = "-";
+          if (outRecPrice) outRecPrice.textContent = "-";
+          if (outBep) outBep.textContent = "-";
+          if (advice) {
+            advice.className = "alert-box risk";
+            advice.textContent = "Periksa kolom yang ditandai merah untuk melihat hasil hitung.";
+          }
+          lastHppText = "Periksa kolom input yang ditandai merah sebelum menyalin ringkasan.";
+          return;
+        }
+
+        const result = computeHpp({
+          costProduct: parsed.costProduct.ok ? parsed.costProduct.value : 0,
+          costPack: parsed.costPack.ok ? parsed.costPack.value : 0,
+          costInbound: parsed.costInbound.ok ? parsed.costInbound.value : 0,
+          sellPrice: parsed.sellPrice.ok ? parsed.sellPrice.value : 0,
+          feePct: parsed.feePct.ok ? parsed.feePct.value : 0,
+          promoPct: parsed.promoPct.ok ? parsed.promoPct.value : 0,
+          fixedMonthly: parsed.fixedMonthly.ok ? parsed.fixedMonthly.value : 0,
+          targetMargin: parsed.targetMargin.ok ? parsed.targetMargin.value : 0,
+        });
+
+        if (outHpp) outHpp.textContent = result.overflow ? "-" : formatRp(result.hpp);
+        if (outNetRev) outNetRev.textContent = result.overflow ? "-" : formatRp(result.netRev);
+        if (outProfit) outProfit.textContent = result.overflow ? "-" : formatRp(result.profit);
+        if (outMargin) outMargin.textContent = result.overflow ? "-" : formatMargin(result.marginPct);
+        if (outRecPrice) outRecPrice.textContent = result.overflow ? "-" : formatRp(result.recPrice);
         if (outBep) {
-          outBep.textContent = result.bepReachable
-            ? `${result.bepUnits.toLocaleString("id-ID")} unit (${formatRp(result.bepOmzet)})`
-            : "Belum BEP";
+          if (result.bepStatus === "reachable") {
+            outBep.textContent = `${result.bepUnits.toLocaleString("id-ID")} unit (${formatRp(result.bepOmzet)})`;
+          } else if (result.bepStatus === "breakeven") {
+            outBep.textContent = "Impas / unit";
+          } else if (result.bepStatus === "overflow") {
+            outBep.textContent = "Melebihi batas";
+          } else {
+            outBep.textContent = "Belum BEP";
+          }
         }
         if (advice) {
           advice.className = `alert-box ${result.tone}`;
@@ -451,8 +577,18 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
         lastHppText = buildHppSummary(result);
       }
 
-      for (const id of hppIds) {
+      for (const id of ALL_HPP_IDS) {
         document.getElementById(id)?.addEventListener("input", calcHpp);
+      }
+
+      for (const id of RUPIAH_IDS) {
+        document.getElementById(id)?.addEventListener("blur", (event) => {
+          const el = event.currentTarget as HTMLInputElement;
+          const parsed = parseRupiahInput(el.value);
+          if (parsed.ok && !parsed.empty) {
+            el.value = formatRupiahInput(parsed.value);
+          }
+        });
       }
 
       const checks = Array.from(document.querySelectorAll<HTMLInputElement>(".mig-chk"));
@@ -736,11 +872,29 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
     box-shadow: 0 0 0 3px rgb(31 94 75 / 0.14);
   }
 
+  .field input[aria-invalid="true"] {
+    border-color: var(--stamp);
+    background: #fef8f8;
+  }
+
+  .field input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(179 38 30 / 0.14);
+  }
+
   .field small {
     display: block;
     margin-top: 4px;
     font-size: 0.75rem;
     color: var(--ink-soft);
+  }
+
+  .field small.field-error {
+    color: var(--stamp);
+    font-weight: 600;
+  }
+
+  .field small[hidden] {
+    display: none;
   }
 
   .kpi-grid {
@@ -969,6 +1123,9 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   }
 
   .tier-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     min-width: 0;
     background: var(--slip);
     border: 1px solid var(--rule);
@@ -991,6 +1148,20 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
   .tier-card p {
     font-size: 0.85rem;
     color: var(--ink-soft);
+  }
+
+  .tier-link {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ledger-deep);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tier-link:hover {
+      text-decoration: underline;
+    }
   }
 
   .site-footer {

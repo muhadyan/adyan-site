@@ -269,6 +269,25 @@ test("/pembukuan/ shows outcome H1, accounting-trial-click, and 2-door compariso
   await expect(checkerLink).toBeVisible();
   await expect(checkerLink).toHaveAttribute("data-umami-event", "cek-hpp-open");
   await expect(checkerLink).toHaveAttribute("data-umami-event-spot", "pembukuan");
+  await expect(checkerLink).toContainText("Kalkulator HPP & Checklist Migrasi 12 Poin gratis");
+});
+
+test("/ shows secondary /cek-hpp/ link in Quickstart with zero horizontal overflow", async ({ page }, testInfo) => {
+  if (testInfo.project.name === "mobile") {
+    await page.setViewportSize({ width: 390, height: 844 });
+  } else {
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  await page.goto("/");
+  const checkerLink = page.locator('a[href="/cek-hpp/"]');
+  await expect(checkerLink).toBeVisible();
+  await expect(checkerLink).toHaveAttribute("data-umami-event", "cek-hpp-open");
+  await expect(checkerLink).toHaveAttribute("data-umami-event-spot", "home");
+  await expect(page.locator(".quickstart .checker-callout")).toContainText("Excel usaha Anda");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test("/ places Quickstart below Founder Story and Ummu Alfatih testimonial", async ({ page }) => {
@@ -519,7 +538,7 @@ test("/en/audit/ serves interactive self-audit with live scoring, Umami CTAs, an
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("/cek-hpp/ calculates HPP and migration score, preserves [ref: audit-excel], and has zero horizontal overflow", async ({
+test("/cek-hpp/ parses Indonesian numbers, validates errors, handles CUAN events, and has zero horizontal overflow", async ({
   page,
   request,
 }, testInfo) => {
@@ -543,45 +562,154 @@ test("/cek-hpp/ calculates HPP and migration score, preserves [ref: audit-excel]
   await expect(tracker).toHaveAttribute("data-website-id", SITE.umamiId);
   await expect(tracker).toHaveAttribute("data-domains", "adyan.admos.id");
 
-  // Back link to /pembukuan/ uses lane-open convention.
+  // Back link to /pembukuan/ uses lane-open convention; footer has tight parentheses.
   const backLink = page.locator('header a[href="/pembukuan/"]');
   await expect(backLink).toHaveAttribute("data-umami-event", "lane-open");
   await expect(backLink).toHaveAttribute("data-umami-event-lane", "pembukuan");
-  await expect(backLink).toHaveAttribute("data-umami-event-spot", "cek-hpp");
+  await expect(page.locator(".site-footer")).toContainText("(adyan.admos.id/pembukuan/)");
 
-  // Worked example 1 (defaults: 65000+4000+3000=72000; 125000*0.95*0.92=109250; profit=37250; margin=34.1%; rec=117686; BEP=162 unit / Rp 20.250.000).
+  // Admos Accounting trial link with CUAN Umami event.
+  const trialLink = page.locator('a[data-umami-event="accounting-trial-click"]');
+  await expect(trialLink).toHaveAttribute("href", "https://accounting.admos.id");
+  await expect(trialLink).toHaveAttribute("data-umami-event-spot", "cek-hpp");
+
+  // Default values show Indonesian dot separators and comma decimal percentages.
+  await expect(page.locator("#costProduct")).toHaveValue("65.000");
+  await expect(page.locator("#sellPrice")).toHaveValue("125.000");
+  await expect(page.locator("#fixedMonthly")).toHaveValue("6.000.000");
   await expect(page.locator("#outHpp")).toHaveText("Rp 72.000");
   await expect(page.locator("#outNetRev")).toHaveText("Rp 109.250");
   await expect(page.locator("#outProfit")).toHaveText("Rp 37.250");
-  await expect(page.locator("#outMargin")).toHaveText("34.1%");
+  await expect(page.locator("#outMargin")).toHaveText("34,1%");
   await expect(page.locator("#outRecPrice")).toHaveText("Rp 117.686");
   await expect(page.locator("#outBep")).toHaveText("162 unit (Rp 20.250.000)");
-  await expect(page.locator("#copyHppBtn")).toHaveAttribute("data-umami-event", "cek-hpp-copy-summary");
+  await expect(page.locator("#copyHppBtn")).toHaveAttribute("data-umami-event", "hpp-copy-summary");
 
-  // Worked example 2 (loss: 80000+5000+5000=90000; 100000*0.90*0.90=81000; profit=-9000; margin=-11.1%; target=25% => rec=148148; Belum BEP).
-  await page.locator("#costProduct").fill("80000");
-  await page.locator("#costPack").fill("5000");
-  await page.locator("#costInbound").fill("5000");
-  await page.locator("#sellPrice").fill("100000");
-  await page.locator("#feePct").fill("10");
+  // Real typing & pasting of Indonesian formats (1.000.000, 65.000, 1,000,000, 0,70, 0.70).
+  await page.locator("#sellPrice").fill("1.000.000");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 874.000");
+  await page.locator("#sellPrice").fill("");
+  await page.locator("#sellPrice").pressSequentially("1,000,000");
+  await page.locator("#sellPrice").blur();
+  await expect(page.locator("#sellPrice")).toHaveValue("1.000.000");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 874.000");
+
+  await page.locator("#costProduct").fill("65.000");
+  await expect(page.locator("#outHpp")).toHaveText("Rp 72.000");
+
+  // Paste event check for 1.000.000 and 0,70.
+  await page.locator("#sellPrice").evaluate((el) => {
+    const input = el as HTMLInputElement;
+    input.value = "1.000.000";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("blur", { bubbles: true }));
+  });
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 874.000");
+
+  await page.locator("#feePct").fill("0,70");
+  await page.locator("#promoPct").fill("0");
+  await expect(page.locator("#feePct")).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 993.000");
+
+  await page.locator("#feePct").fill("0.70");
+  await expect(page.locator("#feePct")).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 993.000");
+
+  // Review Example 1: Normal profitable case.
+  await page.locator("#costProduct").fill("40.000");
+  await page.locator("#costPack").fill("5.000");
+  await page.locator("#costInbound").fill("5.000");
+  await page.locator("#sellPrice").fill("100.000");
+  await page.locator("#feePct").fill("12");
   await page.locator("#promoPct").fill("10");
-  await page.locator("#fixedMonthly").fill("5000000");
-  await page.locator("#targetMargin").fill("25");
-  await expect(page.locator("#outHpp")).toHaveText("Rp 90.000");
-  await expect(page.locator("#outNetRev")).toHaveText("Rp 81.000");
-  await expect(page.locator("#outProfit")).toHaveText("Rp -9.000");
-  await expect(page.locator("#outMargin")).toHaveText("-11.1%");
-  await expect(page.locator("#outRecPrice")).toHaveText("Rp 148.148");
+  await page.locator("#fixedMonthly").fill("8.000.000");
+  await page.locator("#targetMargin").fill("35");
+  await expect(page.locator("#outHpp")).toHaveText("Rp 50.000");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 79.200");
+  await expect(page.locator("#outProfit")).toHaveText("Rp 29.200");
+  await expect(page.locator("#outMargin")).toHaveText("36,9%");
+  await expect(page.locator("#outRecPrice")).toHaveText("Rp 97.125");
+  await expect(page.locator("#outBep")).toHaveText("274 unit (Rp 27.400.000)");
+
+  // Review Example 2: Zero sales price (empty string treated as 0).
+  await page.locator("#costProduct").fill("65.000");
+  await page.locator("#costPack").fill("4.000");
+  await page.locator("#costInbound").fill("3.000");
+  await page.locator("#sellPrice").fill("");
+  await page.locator("#feePct").fill("8");
+  await page.locator("#promoPct").fill("5");
+  await page.locator("#fixedMonthly").fill("6.000.000");
+  await page.locator("#targetMargin").fill("30");
+  await expect(page.locator("#outHpp")).toHaveText("Rp 72.000");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 0");
+  await expect(page.locator("#outProfit")).toHaveText("-Rp 72.000");
+  await expect(page.locator("#outMargin")).toHaveText("0,0%");
+  await expect(page.locator("#outRecPrice")).toHaveText("Rp 117.686");
   await expect(page.locator("#outBep")).toHaveText("Belum BEP");
 
-  // Empty, zero, and very large inputs never show NaN or Infinity.
-  for (const val of ["", "0", "999999999999999"]) {
-    await page.locator("#costProduct").fill(val);
-    await page.locator("#sellPrice").fill(val);
-    await page.locator("#fixedMonthly").fill(val);
-    const panelText = await page.locator("#panel-hpp").innerText();
-    expect(panelText).not.toMatch(/NaN|Infinity/);
-  }
+  // Review Example 3: Price below cost.
+  await page.locator("#costProduct").fill("70.000");
+  await page.locator("#costPack").fill("5.000");
+  await page.locator("#costInbound").fill("5.000");
+  await page.locator("#sellPrice").fill("75.000");
+  await page.locator("#feePct").fill("5");
+  await page.locator("#promoPct").fill("0");
+  await page.locator("#fixedMonthly").fill("4.500.000");
+  await page.locator("#targetMargin").fill("25");
+  await expect(page.locator("#outHpp")).toHaveText("Rp 80.000");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 71.250");
+  await expect(page.locator("#outProfit")).toHaveText("-Rp 8.750");
+  await expect(page.locator("#outMargin")).toHaveText("-12,3%");
+  await expect(page.locator("#outRecPrice")).toHaveText("Rp 112.281");
+  await expect(page.locator("#outBep")).toHaveText("Belum BEP");
+
+  // Review Example 4: Billions.
+  await page.locator("#costProduct").fill("1.500.000.000");
+  await page.locator("#costPack").fill("25.000.000");
+  await page.locator("#costInbound").fill("75.000.000");
+  await page.locator("#sellPrice").fill("2.500.000.000");
+  await page.locator("#feePct").fill("5");
+  await page.locator("#promoPct").fill("2");
+  await page.locator("#fixedMonthly").fill("10.000.000.000");
+  await page.locator("#targetMargin").fill("30");
+  await expect(page.locator("#outHpp")).toHaveText("Rp 1.600.000.000");
+  await expect(page.locator("#outNetRev")).toHaveText("Rp 2.327.500.000");
+  await expect(page.locator("#outProfit")).toHaveText("Rp 727.500.000");
+  await expect(page.locator("#outMargin")).toHaveText("31,3%");
+  await expect(page.locator("#outRecPrice")).toHaveText("Rp 2.455.117.385");
+  await expect(page.locator("#outBep")).toHaveText("14 unit (Rp 35.000.000.000)");
+
+  // Exact break-even (impas) says impas, not rugi Rp 0.
+  await page.locator("#costProduct").fill("72.000");
+  await page.locator("#costPack").fill("0");
+  await page.locator("#costInbound").fill("0");
+  await page.locator("#sellPrice").fill("72.000");
+  await page.locator("#feePct").fill("0");
+  await page.locator("#promoPct").fill("0");
+  await expect(page.locator("#outProfit")).toHaveText("Rp 0");
+  await expect(page.locator("#outBep")).toHaveText("Impas / unit");
+  await expect(page.locator("#hppAdvice")).toContainText("Impas");
+
+  // Invalid inputs (abc, -50000, 1e308) show inline aria-invalid error and do NOT silently count as 0.
+  await page.locator("#costProduct").fill("abc");
+  await expect(page.locator("#costProduct")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#err-costProduct")).toBeVisible();
+  await expect(page.locator("#outHpp")).toHaveText("-");
+
+  await page.locator("#costProduct").fill("-50000");
+  await expect(page.locator("#costProduct")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#err-costProduct")).toContainText("negatif");
+  await expect(page.locator("#outHpp")).toHaveText("-");
+
+  await page.locator("#costProduct").fill("1e308");
+  await expect(page.locator("#costProduct")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#err-costProduct")).toContainText("terlalu besar");
+  await expect(page.locator("#outHpp")).toHaveText("-");
+  expect(await page.locator("#panel-hpp").innerText()).not.toMatch(/NaN|Infinity|100,0%/);
+
+  await page.locator("#costProduct").fill("65.000");
+  await expect(page.locator("#costProduct")).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator("#err-costProduct")).toBeHidden();
 
   // Zero overflow on Calculator tab.
   const hppOverflow = await page.evaluate(
@@ -593,7 +721,7 @@ test("/cek-hpp/ calculates HPP and migration score, preserves [ref: audit-excel]
   await page.locator("#tab-excel").click();
   await expect(page.locator(".mig-chk")).toHaveCount(12);
   await expect(page.locator("#migScore")).toHaveText("0 / 100");
-  await expect(page.locator("#copyMigBtn")).toHaveAttribute("data-umami-event", "cek-hpp-copy-summary");
+  await expect(page.locator("#copyMigBtn")).toHaveAttribute("data-umami-event", "hpp-copy-summary");
 
   for (let i = 0; i < 6; i += 1) {
     await page.locator(".mig-chk").nth(i).check();
