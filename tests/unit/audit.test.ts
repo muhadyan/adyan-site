@@ -95,4 +95,27 @@ describe("audit page data and template", () => {
     expect(rescueSrc).toContain('data-umami-event="audit-open"');
     expect(rescueSrc).toContain('data-umami-event-spot="en-rescue"');
   });
+
+  it("reuses shared global CSS, EnHeader, and EnFooter without foreign tokens, gradients, or pills", () => {
+    const pageSrc = readFileSync(new URL("../../src/pages/en/audit.astro", import.meta.url), "utf8");
+    const rescueSrc = readFileSync(new URL("../../src/pages/en/rescue.astro", import.meta.url), "utf8");
+    expect(pageSrc).toContain('import "../../styles/global.css"');
+    expect(pageSrc).toContain("EnHeader");
+    expect(pageSrc).toContain("EnFooter");
+    expect(rescueSrc).toContain("EnHeader");
+    expect(rescueSrc).toContain("EnFooter");
+    expect(pageSrc).toContain('content="#f2f4ef"');
+    expect(pageSrc).toContain('var STORAGE_KEY = "admos_prod_readiness_audit_v1";');
+    expect(pageSrc).not.toMatch(/gradient\s*\(/i);
+    expect(pageSrc).not.toContain("#0f766e");
+    expect(pageSrc).not.toMatch(/border-radius:\s*999px/i);
+    expect(pageSrc).not.toContain("--font-sans:");
+    expect(pageSrc).not.toContain("--font-mono:");
+    expect(pageSrc).not.toContain("box-shadow:");
+    expect(pageSrc).toContain("$500");
+    expect(pageSrc).toContain("$750");
+    expect(pageSrc).toContain("$550 on Upwork");
+    expect(pageSrc).toContain("30-day");
+    expect(pageSrc).toContain("20:00-22:00 WIB (8-10 AM ET in winter, 9-11 AM ET in summer)");
+  });
 });
