@@ -1,4 +1,6 @@
 import { SITE } from "../config";
+import { formatRupiahId } from "./offers";
+import { ACCOUNTING_PRICING } from "./quickstart";
 
 export const CEK_HPP_PEMBUKUAN_PATH = "/pembukuan/";
 export const CEK_HPP_WA_REF = "[ref: audit-excel]";
@@ -272,11 +274,7 @@ export function formatRupiahInput(n: number): string {
 }
 
 export function formatRp(n: number): string {
-  if (!Number.isFinite(n)) return "Rp 0";
-  const rounded = Math.round(n);
-  if (rounded === 0) return "Rp 0";
-  if (rounded < 0) return `-Rp ${Math.abs(rounded).toLocaleString("id-ID")}`;
-  return `Rp ${rounded.toLocaleString("id-ID")}`;
+  return formatRupiahId(n);
 }
 
 export function formatMargin(n: number): string {
@@ -469,7 +467,7 @@ export function computeMigration(checkedFlags: readonly boolean[]): MigrationRes
       tone: "ok",
       barColor: "#174637",
       recommendation:
-        "Siap pindah cepat ke Admos Accounting (trial gratis 30 hari, lanjut Rp 99.000/bln). Jika ingin langsung beres tanpa repot impor sendiri, tersedia Quickstart Migrasi Excel Rp 1.250.000.",
+        `Siap pindah cepat ke Admos Accounting (trial gratis ${ACCOUNTING_PRICING.trialDays} hari, lanjut ${formatRupiahId(ACCOUNTING_PRICING.monthly)}/bulan). Jika ingin langsung beres tanpa repot impor sendiri, tersedia Quickstart Migrasi Excel ${formatRupiahId(ACCOUNTING_PRICING.excelMigration)}.`,
     };
   }
   if (score >= 42) {
@@ -481,7 +479,7 @@ export function computeMigration(checkedFlags: readonly boolean[]): MigrationRes
       tone: "warn",
       barColor: "#b45309",
       recommendation:
-        "Cukup siap, tinggal merapikan beberapa poin di atas sebelum cut-off. Paling hemat: rapikan saldo awal & SKU bersama Quickstart Migrasi dari Excel Rp 1.250.000 (atau Bundle Self-Host Rp 1.999.000).",
+        `Cukup siap, tinggal merapikan beberapa poin di atas sebelum cut-off. Paling hemat: rapikan saldo awal & SKU bersama Quickstart Migrasi dari Excel ${formatRupiahId(ACCOUNTING_PRICING.excelMigration)} (atau Bundle Self-Host ${formatRupiahId(ACCOUNTING_PRICING.bundle)}).`,
     };
   }
   return {

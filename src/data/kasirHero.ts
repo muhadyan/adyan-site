@@ -1,4 +1,5 @@
 import type { Locale } from "../content/types";
+import { OFFERS, rupiah } from "./offers";
 
 export const LARIS_URL = "https://laris.admos.id";
 
@@ -11,7 +12,6 @@ export const LARIS_PRICING = {
 
 export type KasirHeroCopy = {
   readyLead: string;
-  readyMeta: string;
   ready: {
     badge: string;
     title: string;
@@ -30,34 +30,32 @@ export type KasirHeroCopy = {
 export const KASIR_HERO: Record<Locale, KasirHeroCopy> = {
   id: {
     readyLead: "Siap pakai:",
-    readyMeta: "(gratis 100 pesanan lunas/bln, lalu Rp100/pesanan + 0,70% QRIS)",
     ready: {
       badge: "Siap pakai",
       title: "Admos Laris",
-      body: "Gratis 100 pesanan lunas pertama/bulan, lalu Rp100/pesanan (biaya QRIS 0,70% dari penyedia tetap berlaku).",
+      body: `Gratis ${LARIS_PRICING.freeOrders} pesanan lunas pertama/bulan, lalu ${rupiah(LARIS_PRICING.perOrder, "id")}/pesanan (biaya QRIS ${LARIS_PRICING.qrisFee.id} dari penyedia tetap berlaku).`,
       cta: "Coba Admos Laris",
     },
     custom: {
       badge: "Custom build",
       title: "Custom Kasir & Stok",
-      body: "Mulai Rp5 juta (1 outlet, akun kasir + admin, source code atas nama klien, ±3-4 minggu).",
+      body: "1 outlet, akun kasir + admin, source code atas nama klien, selesai sekitar 3-4 minggu.",
       cta: "Lihat paket custom",
     },
     caption: "Tampilan Admos Laris di HP (contoh data).",
   },
   en: {
     readyLead: "Ready to use:",
-    readyMeta: "(free first 100 paid orders/mo, then Rp100/order + 0.70% QRIS)",
     ready: {
       badge: "Ready to use",
       title: "Admos Laris",
-      body: "Free for the first 100 paid orders/month, then Rp100/order (QRIS 0.70% payment-provider fee always applies).",
+      body: `Free for the first ${LARIS_PRICING.freeOrders} paid orders/month, then Rp${LARIS_PRICING.perOrder}/order (QRIS ${LARIS_PRICING.qrisFee.en} payment-provider fee always applies).`,
       cta: "Try Admos Laris",
     },
     custom: {
       badge: "Custom build",
-      title: "Custom POS & Stock",
-      body: "From Rp5 million (1 outlet, cashier + admin accounts, source code in your name, about 3-4 weeks).",
+      title: "Custom POS and stock",
+      body: `From ${rupiah(OFFERS.kasir.from, "en")} (1 outlet, cashier + admin accounts, source code in your name, about 3-4 weeks).`,
       cta: "See custom package",
     },
     caption: "Admos Laris on a phone (sample data).",

@@ -19,13 +19,24 @@ export type OfferKey = keyof typeof OFFERS;
 export const RENEWAL = { website: 750_000 } as const;
 
 const UNITS = {
-  id: { million: [" juta", " jt"], thousand: [" ribu", "rb"], decimal: "," },
   en: { million: [" million", "M"], thousand: ["k", "k"], decimal: "." },
 } as const;
 
-/** "Rp2,5 juta" / "Rp2.5 million"; `short` gives "Rp2,5 jt" / "Rp2.5M". */
+/** Exact Indonesian Rupiah format used across all Indonesian pages: "Rp 2.500.000". */
+export function formatRupiahId(amount: number): string {
+  if (!Number.isFinite(amount)) return "Rp 0";
+  const rounded = Math.round(amount);
+  if (rounded === 0) return "Rp 0";
+  if (rounded < 0) return `-Rp ${Math.abs(rounded).toLocaleString("id-ID")}`;
+  return `Rp ${rounded.toLocaleString("id-ID")}`;
+}
+
+/** ID: always "Rp 2.500.000". EN: "Rp2.5 million" / short "Rp2.5M". */
 export function rupiah(amount: number, locale: Locale, short = false): string {
-  const unit = UNITS[locale];
+  if (locale === "id") {
+    return formatRupiahId(amount);
+  }
+  const unit = UNITS.en;
   const [value, words] = amount >= 1_000_000 ? [amount / 1_000_000, unit.million] : [amount / 1_000, unit.thousand];
   const number = String(Math.round(value * 10) / 10).replace(".", unit.decimal);
   return `Rp${number}${words[short ? 1 : 0]}`;

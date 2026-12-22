@@ -13,13 +13,13 @@ const COPY = {
     heading: "Pilih jalur yang pas untuk usahamu",
     ready: {
       badge: "Siap pakai",
-      title: "Mulai Cepat: Admos Accounting Rp99rb/bln + Migrasi/Self-Host",
-      body: "Trial gratis 30 hari, lalu Rp99.000/bulan (termasuk 60 kredit AI selamat datang + 200 kredit AI/bulan untuk draf jurnal yang kamu setujui). Opsi sekali bayar: Migrasi Excel Rp1,25 juta, Self-Host Rp1 juta, atau Bundle Rp1,999 juta.",
+      title: "Admos Accounting",
+      body: "Aplikasi siap pakai tanpa instalasi. Foto nota, AI menyusun draf jurnal yang tinggal kamu setujui, plus opsi migrasi Excel atau self-host di daftar harga di bawah.",
       cta: "Coba Admos Accounting gratis 30 hari",
     },
     custom: {
       badge: "Custom build",
-      title: "Custom Pembukuan mulai Rp10 jt / ERP Rp25 jt",
+      title: "Custom Pembukuan & ERP",
       body: "Dibangun mengikuti alur persetujuan dan struktur cabang usahamu. Source code, database, dan hosting atas nama klien, plus garansi bug 90 hari.",
       cta: "Lihat paket custom",
     },
@@ -28,13 +28,13 @@ const COPY = {
     heading: "Choose the path that fits your business",
     ready: {
       badge: "Ready to use",
-      title: "Start Fast: Admos Accounting Rp99k/mo + Migration/Self-Host",
-      body: "30-day free trial, then Rp99,000/month (includes 60 welcome AI credits + 200 AI credits/month for journal drafts you approve). One-time options: Excel Migration Rp1.25M, Self-Host Rp1M, or Bundle Rp1.999M.",
+      title: "Admos Accounting",
+      body: "30-day free trial, then Rp99,000/month (includes 60 welcome AI credits and 200 AI credits/month for journal drafts you approve). One-time options: Excel Migration Rp1.25M, Self-Host Rp1M, or Bundle Rp1.999M.",
       cta: "Try Admos Accounting free for 30 days",
     },
     custom: {
       badge: "Custom build",
-      title: "Custom Bookkeeping from Rp10M / ERP Rp25M",
+      title: "Custom bookkeeping and ERP",
       body: "Built around your approval flow and branch structure. Source code, database and hosting in the client's name, plus a 90-day bug warranty.",
       cta: "See custom packages",
     },
@@ -78,7 +78,7 @@ const c = COPY[locale];
           data-umami-event="cek-hpp-open"
           data-umami-event-spot="pembukuan"
         >
-          Coba Kalkulator HPP &amp; Checklist Migrasi 12 Poin gratis →
+          Coba Kalkulator HPP &amp; Checklist Migrasi 12 Poin gratis
         </a>
       </p>
     )}
@@ -87,7 +87,7 @@ const c = COPY[locale];
 
 <style>
   .doors {
-    padding-block: clamp(40px, 6vw, 64px);
+    padding-block: clamp(32px, 4.5vw, 52px);
   }
 
   h2 {
@@ -170,14 +170,12 @@ const c = COPY[locale];
   }
 
   .checker-callout a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     color: var(--ledger-deep);
     font-weight: 600;
-    text-decoration: none;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .checker-callout a:hover {
-      text-decoration: underline;
-    }
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 </style>

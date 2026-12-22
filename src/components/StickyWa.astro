@@ -63,9 +63,9 @@ const { label, price, wa, lane } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     min-height: 56px;
-    padding: 0 16px env(safe-area-inset-bottom);
+    padding: 0 12px env(safe-area-inset-bottom);
     background: var(--ledger);
     border-top: 1px solid var(--ledger-deep);
     color: #fff;
@@ -95,13 +95,16 @@ const { label, price, wa, lane } = Astro.props;
   .label {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    font-size: 0.9375rem;
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .price {
     color: var(--ledger-tint);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     font-size: 0.8125rem;
     font-weight: 600;
     white-space: nowrap;

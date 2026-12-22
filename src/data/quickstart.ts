@@ -1,3 +1,5 @@
+import { OFFERS, rupiah } from "./offers";
+
 export const ACCOUNTING_URL = "https://accounting.admos.id";
 export const ACCOUNTING_PRICING_URL = "https://accounting.admos.id/harga";
 
@@ -5,6 +7,8 @@ export const ACCOUNTING_PRICING_URL = "https://accounting.admos.id/harga";
 export const ACCOUNTING_PRICING = {
   trialDays: 30,
   monthly: 99_000,
+  welcomeCredits: 60,
+  monthlyCredits: 200,
   excelMigration: 1_250_000,
   selfHost: 1_000_000,
   bundle: 1_999_000,
@@ -30,13 +34,14 @@ export const QUICK_START = {
   pembukuanTitle: "Mulai lebih cepat: migrasi Excel, self-host & otomasi",
   subline:
     "Untuk usaha yang sudah jalan dan ingin rapikan pembukuan atau otomasi pekerjaan berulang terlebih dulu.",
+  saasNote: `Langganan Admos Accounting terpisah: ${rupiah(ACCOUNTING_PRICING.monthly, "id")}/bulan (gratis ${ACCOUNTING_PRICING.trialDays} hari pertama, termasuk ${ACCOUNTING_PRICING.welcomeCredits} kredit AI selamat datang dan ${ACCOUNTING_PRICING.monthlyCredits} kredit AI/bulan untuk draf jurnal dari foto nota).`,
   items: [
     {
       id: "excel-migration",
       title: "Migrasi dari Excel (Admos Accounting)",
-      price: "Rp 1.250.000",
+      price: rupiah(ACCOUNTING_PRICING.excelMigration, "id"),
       note: "sekali bayar",
-      body: "Daftar akun, saldo awal, dan aset dipindahkan dari Excel ke Admos Accounting. Langganan aplikasi terpisah Rp 99.000/bulan (gratis 30 hari pertama; termasuk 200 kredit AI/bulan untuk menyusun draf jurnal dari foto nota).",
+      body: "Daftar akun, saldo awal, dan aset dipindahkan dari Excel ke Admos Accounting.",
       cta: "Lihat di accounting.admos.id",
       kind: "external",
       href: ACCOUNTING_PRICING_URL,
@@ -44,9 +49,9 @@ export const QUICK_START = {
     {
       id: "self-host",
       title: "Self-Host Setup",
-      price: "Rp 1.000.000",
+      price: rupiah(ACCOUNTING_PRICING.selfHost, "id"),
       note: "sekali bayar",
-      body: "Admos Accounting dipasang di server milik usahamu sendiri agar data sepenuhnya kamu kelola. Tanpa biaya langganan bulanan.",
+      body: "Dipasang di server milik usahamu sendiri tanpa biaya langganan bulanan.",
       cta: "Lihat di accounting.admos.id",
       kind: "external",
       href: ACCOUNTING_PRICING_URL,
@@ -54,9 +59,9 @@ export const QUICK_START = {
     {
       id: "bundle",
       title: "Bundle Self-Host + Migrasi",
-      price: "Rp 1.999.000",
-      note: "hemat dari Rp 2.250.000 · sekali bayar",
-      body: "Keduanya sekaligus dengan prioritas pengerjaan. Dibicarakan lewat WhatsApp sebelum ada pembayaran.",
+      price: rupiah(ACCOUNTING_PRICING.bundle, "id"),
+      note: `sekali bayar, hemat dari ${rupiah(ACCOUNTING_PRICING.excelMigration + ACCOUNTING_PRICING.selfHost, "id")}`,
+      body: "Keduanya sekaligus dengan prioritas pengerjaan, dibicarakan lewat WhatsApp sebelum bayar.",
       cta: "Lihat di accounting.admos.id",
       kind: "external",
       href: ACCOUNTING_PRICING_URL,
@@ -64,9 +69,9 @@ export const QUICK_START = {
     {
       id: "automation-sprint",
       title: "Sprint Otomasi Usaha (Custom)",
-      price: "Mulai Rp 2,5 juta",
+      price: `mulai ${rupiah(OFFERS.website.from, "id")}`,
       note: "penawaran tertulis dulu",
-      body: "Rapikan satu alur kerja manual (rekap Excel lintas channel, sinkronisasi stok CSV, laporan WA/spreadsheet, atau integrasi internal). Source code atas nama klien.",
+      body: "Rapikan satu alur kerja manual (rekap Excel lintas channel, stok CSV, atau laporan WA) dengan source code atas nama klien.",
       cta: "Diskusi via WhatsApp",
       kind: "wa",
     },
