@@ -1108,3 +1108,502 @@ test("uses postcode 55282 and omits old postcode 55281 across the built site", a
   const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
   expect(jsonLd).toContain('"postalCode":"55282"');
 });
+
+test("/en/audit/ uses the site fonts, ledger tokens, shared header/footer, and matches /en/rescue/ style", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/audit/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const styleCheck = await page.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const bodyStyle = getComputedStyle(document.body);
+    const h1Style = getComputedStyle(document.querySelector("h1")!);
+    const preStyle = getComputedStyle(document.querySelector("pre.snippet")!);
+    const scoreStyle = getComputedStyle(document.getElementById("score-num")!);
+    const heroStyle = getComputedStyle(document.querySelector(".hero")!);
+    const primaryBtn = getComputedStyle(document.querySelector(".hero .button")!);
+    const checkCard = getComputedStyle(document.querySelector(".check-card")!);
+    const header = document.querySelector("header.rescue-header");
+    const footer = document.querySelector("footer.rescue-footer");
+    return {
+      paperToken: rootStyle.getPropertyValue("--paper").trim(),
+      ledgerToken: rootStyle.getPropertyValue("--ledger").trim(),
+      bodyBg: bodyStyle.backgroundColor,
+      bodyFont: bodyStyle.fontFamily,
+      h1Font: h1Style.fontFamily,
+      h1Wdth: h1Style.fontVariationSettings,
+      preFont: preStyle.fontFamily,
+      scoreFont: scoreStyle.fontFamily,
+      heroBgImage: heroStyle.backgroundImage,
+      primaryBtnBg: primaryBtn.backgroundColor,
+      checkCardShadow: checkCard.boxShadow,
+      hasHeader: Boolean(header),
+      hasFooter: Boolean(footer),
+      backLinkHref: header?.querySelector(".back")?.getAttribute("href"),
+    };
+  });
+
+  expect(styleCheck.paperToken).toBe("#f2f4ef");
+  expect(styleCheck.ledgerToken).toBe("#1f5e4b");
+  expect(styleCheck.bodyBg).toBe("rgb(242, 244, 239)");
+  expect(styleCheck.primaryBtnBg).toBe("rgb(31, 94, 75)");
+  expect(styleCheck.bodyFont).toContain("Archivo");
+  expect(styleCheck.h1Font).toContain("Archivo");
+  expect(styleCheck.h1Wdth).toContain("wdth");
+  expect(styleCheck.preFont).toContain("Martian Mono");
+  expect(styleCheck.scoreFont).toContain("Martian Mono");
+  expect(styleCheck.heroBgImage).toBe("none");
+  expect(styleCheck.checkCardShadow).toBe("none");
+  expect(styleCheck.hasHeader).toBe(true);
+  expect(styleCheck.hasFooter).toBe(true);
+  expect(styleCheck.backLinkHref).toBe("/en/rescue/");
+});
+
+test("/en/audit/ preserves exact score, triage, copied summary, and saved progress from origin/main", async ({
+  page,
+}) => {
+  const cases = [
+    {
+      name: "none",
+      payload: { answers: {}, stackNote: "" },
+      score: "0",
+      checked: "0 / 15 checked",
+      tier: "neutral",
+      heading: "Complete at least 1 check",
+      summary: [
+        "48h Production Readiness Self-Audit Summary",
+        "Risk Score: 0/100 (0/15 checks answered)",
+        "Breakdown: A RLS/Sec 0/43 | B Latency 0/31 | C AWS/Retries 0/26",
+        "Triage: Complete at least 1 check",
+        "Top flags: none marked Risk or Unknown yet.",
+        "Next step: reply with a quick written scope check (plain PostgreSQL RLS, Go, Node/TS, AWS, Docker).",
+      ].join("\n"),
+    },
+    {
+      name: "mixed",
+      payload: {
+        answers: {
+          A1: "pass",
+          A2: "risk",
+          A3: "unknown",
+          B1: "risk",
+          B2: "unknown",
+          B3: "pass",
+          C1: "risk",
+          C2: "pass",
+          C4: "unknown",
+        },
+        stackNote: "Next.js + Postgres + AWS EC2, ~$420/mo",
+      },
+      score: "33",
+      checked: "9 / 15 checked",
+      tier: "tier1",
+      heading: "Tier 1: 48h AI-App & Postgres RLS Rescue ($500 Contra / $550 Upwork)",
+      summary: [
+        "48h Production Readiness Self-Audit Summary",
+        "Risk Score: 33/100 (9/15 checks answered)",
+        "Breakdown: A RLS/Sec 14/43 | B Latency 11/31 | C AWS/Retries 8/26",
+        "Triage: Tier 1: 48h AI-App & Postgres RLS Rescue ($500 Contra / $550 Upwork)",
+        "Stack/Bill: Next.js + Postgres + AWS EC2, ~$420/mo",
+        "Top flags:",
+        "- [A2 RISK, +10] Zero USING (true) or blanket public policies on tenant data",
+        "- [B1 RISK, +7] Top total-time queries audited via pg_stat_statements",
+        "- [C1 RISK, +6] EC2 and RDS instances right-sized against 14-day CPU and RAM",
+        "- [A3 UNKNOWN, +4] INSERT and UPDATE policies explicitly declare WITH CHECK",
+        "- [B2 UNKNOWN, +4] No runaway sequential scans on large tenant, FK, or JSONB tables",
+        "- [C4 UNKNOWN, +2] Detached EBS volumes, old snapshots, and idle Elastic IPs cleared",
+        "Next step: reply with a quick written scope check (plain PostgreSQL RLS, Go, Node/TS, AWS, Docker).",
+      ].join("\n"),
+    },
+    {
+      name: "all_risk",
+      payload: {
+        answers: {
+          A1: "risk",
+          A2: "risk",
+          A3: "risk",
+          A4: "risk",
+          A5: "risk",
+          B1: "risk",
+          B2: "risk",
+          B3: "risk",
+          B4: "risk",
+          B5: "risk",
+          C1: "risk",
+          C2: "risk",
+          C3: "risk",
+          C4: "risk",
+          C5: "risk",
+        },
+        stackNote: "Go + Postgres + AWS, ~$1200/mo",
+      },
+      score: "100",
+      checked: "15 / 15 checked",
+      tier: "tier1",
+      heading: "Tier 1: 48h AI-App & Postgres RLS Rescue ($500 Contra / $550 Upwork)",
+      summary: [
+        "48h Production Readiness Self-Audit Summary",
+        "Risk Score: 100/100 (15/15 checks answered)",
+        "Breakdown: A RLS/Sec 43/43 | B Latency 31/31 | C AWS/Retries 26/26",
+        "Triage: Tier 1: 48h AI-App & Postgres RLS Rescue ($500 Contra / $550 Upwork)",
+        "Stack/Bill: Go + Postgres + AWS, ~$1200/mo",
+        "Top flags:",
+        "- [A2 RISK, +10] Zero USING (true) or blanket public policies on tenant data",
+        "- [A1 RISK, +10] Tenant tables enforce both ENABLE and FORCE ROW LEVEL SECURITY",
+        "- [A5 RISK, +8] Service keys, DB URLs, and LLM tokens stay out of client bundles",
+        "- [A4 RISK, +8] Transaction-scoped SET LOCAL used under connection pooling",
+        "- [B2 RISK, +7] No runaway sequential scans on large tenant, FK, or JSONB tables",
+        "- [B1 RISK, +7] Top total-time queries audited via pg_stat_statements",
+        "Next step: reply with a quick written scope check (plain PostgreSQL RLS, Go, Node/TS, AWS, Docker).",
+      ].join("\n"),
+    },
+    {
+      name: "tier2_only",
+      payload: {
+        answers: {
+          A1: "pass",
+          A2: "pass",
+          A3: "pass",
+          A4: "pass",
+          A5: "pass",
+          B1: "risk",
+          B2: "risk",
+          C1: "risk",
+          C2: "unknown",
+        },
+        stackNote: "Laravel + Postgres + AWS EC2",
+      },
+      score: "23",
+      checked: "9 / 15 checked",
+      tier: "tier2",
+      heading: "Tier 2: 48h Latency & AWS Cost Rescue ($750 fixed)",
+      summary: [
+        "48h Production Readiness Self-Audit Summary",
+        "Risk Score: 23/100 (9/15 checks answered)",
+        "Breakdown: A RLS/Sec 0/43 | B Latency 14/31 | C AWS/Retries 9/26",
+        "Triage: Tier 2: 48h Latency & AWS Cost Rescue ($750 fixed)",
+        "Stack/Bill: Laravel + Postgres + AWS EC2",
+        "Top flags:",
+        "- [B2 RISK, +7] No runaway sequential scans on large tenant, FK, or JSONB tables",
+        "- [B1 RISK, +7] Top total-time queries audited via pg_stat_statements",
+        "- [C1 RISK, +6] EC2 and RDS instances right-sized against 14-day CPU and RAM",
+        "- [C2 UNKNOWN, +3] NAT Gateway and cross-AZ data transfer charges accounted for",
+        "Next step: reply with a quick written scope check (plain PostgreSQL RLS, Go, Node/TS, AWS, Docker).",
+      ].join("\n"),
+    },
+  ];
+
+  await page.goto("/en/audit/");
+  for (const c of cases) {
+    await page.evaluate((payload) => {
+      localStorage.setItem("admos_prod_readiness_audit_v1", JSON.stringify(payload));
+    }, c.payload);
+    await page.reload();
+    await expect(page.locator("#score-num"), c.name).toHaveText(c.score);
+    await expect(page.locator("#progress-pill"), c.name).toHaveText(c.checked);
+    await expect(page.locator("#rec-box"), c.name).toHaveAttribute("data-tier", c.tier);
+    await expect(page.locator("#rec-heading"), c.name).toHaveText(c.heading);
+    await expect(page.locator("#summary-preview"), c.name).toHaveValue(c.summary);
+    await expect(page.locator("#stack-note"), c.name).toHaveValue(c.payload.stackNote);
+  }
+});
+
+test("/en/audit/ aligns jump bar gutter, fits hero CTA above dock, keeps footer clear, and flags scrollable code on 390x844", async ({
+  page,
+}, testInfo) => {
+  if (testInfo.project.name !== "mobile") return;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/audit/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const layout = await page.evaluate(() => {
+    const mainWrap = document.querySelector("main.wrap")!;
+    const jumpInner = document.querySelector(".jump-inner")!;
+    const headerInner = document.querySelector(".header-inner")!;
+    const heroBtn = document.querySelector(".hero .button")!.getBoundingClientRect();
+    const dock = document.querySelector(".mobile-dock")!.getBoundingClientRect();
+    const mainStyle = getComputedStyle(mainWrap);
+    const jumpStyle = getComputedStyle(jumpInner);
+    const headerStyle = getComputedStyle(headerInner);
+    const scrollableCount = document.querySelectorAll('.code-wrap[data-scrollable="true"]').length;
+    const preOverflowCount = Array.from(document.querySelectorAll("pre.snippet")).filter(
+      (pre) => pre.scrollWidth > pre.clientWidth + 1,
+    ).length;
+    return {
+      mainPadLeft: mainStyle.paddingLeft,
+      jumpPadLeft: jumpStyle.paddingLeft,
+      headerPadLeft: headerStyle.paddingLeft,
+      heroBtnBottom: heroBtn.bottom,
+      dockTop: dock.top,
+      scrollableCount,
+      preOverflowCount,
+    };
+  });
+
+  expect(layout.jumpPadLeft).toBe(layout.mainPadLeft);
+  expect(layout.headerPadLeft).toBe(layout.mainPadLeft);
+  expect(layout.heroBtnBottom).toBeLessThanOrEqual(layout.dockTop - 8);
+  expect(layout.scrollableCount).toBe(layout.preOverflowCount);
+  expect(layout.preOverflowCount).toBeGreaterThan(0);
+
+  // Scrolled to very bottom: footer base links remain clear above mobile dock.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const clearance = await page.evaluate(() => {
+    const lastLink = document.querySelector("footer.rescue-footer .base a")!.getBoundingClientRect();
+    const dock = document.querySelector(".mobile-dock")!.getBoundingClientRect();
+    return dock.top - lastLink.bottom;
+  });
+  expect(clearance).toBeGreaterThanOrEqual(0);
+});
+
+test("/en/audit/ print view shows all 15 checks cleanly and hides interactive chrome", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/audit/");
+  await page.emulateMedia({ media: "print" });
+
+  const printInfo = await page.evaluate(() => {
+    const checks = Array.from(document.querySelectorAll(".check-card"));
+    const visibleChecks = checks.filter((el) => getComputedStyle(el).display !== "none").length;
+    const hidden = [".rescue-header", ".jump-bar", ".mobile-dock", ".hero-actions", ".copy-code-btn"].every((sel) => {
+      const el = document.querySelector(sel);
+      return !el || getComputedStyle(el).display === "none";
+    });
+    const bg = getComputedStyle(document.body).backgroundColor;
+    const fg = getComputedStyle(document.body).color;
+    return { visibleChecks, hidden, bg, fg };
+  });
+
+  expect(printInfo.visibleChecks).toBe(15);
+  expect(printInfo.hidden).toBe(true);
+  expect(printInfo.bg).toBe("rgb(255, 255, 255)");
+  expect(printInfo.fg).toBe("rgb(0, 0, 0)");
+});
+
+test("PR #34 review: skip link renders visibly above EnHeader on Tab on /en/audit/ and /en/rescue/", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/en/audit/", "/en/rescue/"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.keyboard.press("Tab");
+    const skipCheck = await page.evaluate(() => {
+      const skip = document.querySelector("a.skip") as HTMLElement | null;
+      if (!skip) return { focused: false, topHit: "missing" };
+      const r = skip.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return {
+        focused: document.activeElement === skip,
+        top: r.top,
+        topHit: hit === skip ? "skip" : hit ? `${hit.tagName}.${hit.className}` : "none",
+      };
+    });
+    expect(skipCheck.focused, path).toBe(true);
+    expect(skipCheck.top, path).toBeGreaterThanOrEqual(0);
+    expect(skipCheck.topHit, path).toBe("skip");
+  }
+});
+
+test("PR #34 review: code snippet focus ring is unclipped and Copy button focus ring has >= 3:1 contrast", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/audit/");
+  await page.evaluate(() => document.fonts.ready);
+
+  // Use keyboard Tab from A1 Unknown button -> Copy button -> pre#code-A1 so :focus-visible matches.
+  await page.locator('#check-A1 .status-btn[data-choice="unknown"]').focus();
+  await page.keyboard.press("Tab");
+  const copyFocus = await page.evaluate(() => {
+    const parse = (s: string) => {
+      const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
+    };
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const ratio = (a: number[], b: number[]) => {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const btn = document.activeElement as HTMLElement;
+    const header = btn.closest(".code-header")!;
+    const btnStyle = getComputedStyle(btn);
+    const hdrStyle = getComputedStyle(header);
+    return {
+      isCopy: btn.classList.contains("copy-code-btn"),
+      outlineWidth: parseFloat(btnStyle.outlineWidth),
+      outlineStyle: btnStyle.outlineStyle,
+      contrast: ratio(parse(btnStyle.outlineColor), parse(hdrStyle.backgroundColor)),
+    };
+  });
+  expect(copyFocus.isCopy).toBe(true);
+  expect(copyFocus.outlineStyle).not.toBe("none");
+  expect(copyFocus.outlineWidth).toBeGreaterThanOrEqual(2);
+  expect(copyFocus.contrast).toBeGreaterThanOrEqual(3);
+
+  await page.keyboard.press("Tab");
+  const preFocus = await page.evaluate(() => {
+    const parse = (s: string) => {
+      const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
+    };
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const ratio = (a: number[], b: number[]) => {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const pre = document.activeElement as HTMLElement;
+    const wrap = pre.closest(".code-wrap")!;
+    const preStyle = getComputedStyle(pre);
+    const wrapStyle = getComputedStyle(wrap);
+    return {
+      isPre: pre.tagName === "PRE",
+      wrapOverflow: wrapStyle.overflow,
+      outlineWidth: parseFloat(preStyle.outlineWidth),
+      outlineStyle: preStyle.outlineStyle,
+      outlineOffset: parseFloat(preStyle.outlineOffset),
+      contrast: ratio(parse(preStyle.outlineColor), parse(preStyle.backgroundColor)),
+    };
+  });
+  expect(preFocus.isPre).toBe(true);
+  expect(preFocus.outlineStyle).not.toBe("none");
+  expect(preFocus.outlineWidth).toBeGreaterThanOrEqual(2);
+  expect(preFocus.contrast).toBeGreaterThanOrEqual(3);
+  expect(preFocus.wrapOverflow !== "hidden" || preFocus.outlineOffset < 0).toBe(true);
+});
+
+test("PR #34 review: ticking a check causes zero layout shift and updates code scroll indicators", async ({
+  page,
+}) => {
+  for (const vp of [
+    { width: 1100, height: 900 },
+    { width: 768, height: 900 },
+  ]) {
+    await page.setViewportSize(vp);
+    await page.goto("/en/audit/");
+    await page.evaluate(() => document.fonts.ready);
+
+    const before = await page.evaluate(() => {
+      const title = document.querySelector("#check-A4 .check-title")!.getBoundingClientRect();
+      const wrap = document.querySelector("#check-A4 .code-wrap")!.getBoundingClientRect();
+      return { titleLeft: title.left, wrapWidth: wrap.width };
+    });
+
+    await page.locator('#check-A4 .status-btn[data-choice="pass"]').click();
+    await page.waitForTimeout(50);
+
+    const after = await page.evaluate(() => {
+      const title = document.querySelector("#check-A4 .check-title")!.getBoundingClientRect();
+      const wrap = document.querySelector("#check-A4 .code-wrap")!.getBoundingClientRect();
+      const mismatches = Array.from(document.querySelectorAll(".code-wrap"))
+        .filter((w) => {
+          const pre = w.querySelector("pre.snippet");
+          if (!pre) return false;
+          const expected = pre.scrollWidth > pre.clientWidth + 1 ? "true" : "false";
+          return w.getAttribute("data-scrollable") !== expected;
+        })
+        .map((w) => w.querySelector("pre.snippet")?.id);
+      return { titleLeft: title.left, wrapWidth: wrap.width, mismatches };
+    });
+
+    expect(Math.abs(after.titleLeft - before.titleLeft), `${vp.width}px title shift`).toBe(0);
+    expect(Math.abs(after.wrapWidth - before.wrapWidth), `${vp.width}px code width shift`).toBe(0);
+    expect(after.mismatches, `${vp.width}px scrollable mismatches`).toEqual([]);
+  }
+});
+
+test("PR #34 review: /en/audit/ jump targets land tightly below the sticky jump bar without double offset", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(vp);
+    await page.goto("/en/audit/");
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const targetId of ["section-a", "section-b", "section-c"]) {
+      await page.locator(`.jump-tab[data-scroll-target="${targetId}"]`).click();
+      await page.waitForTimeout(80);
+      const gap = await page.evaluate((id) => {
+        const bar = document.querySelector(".jump-bar")!.getBoundingClientRect();
+        const target = document.getElementById(id)!.getBoundingClientRect();
+        return target.top - bar.bottom;
+      }, targetId);
+      expect(gap, `${vp.width}px ${targetId} min gap`).toBeGreaterThanOrEqual(0);
+      expect(gap, `${vp.width}px ${targetId} max gap`).toBeLessThanOrEqual(48);
+    }
+  }
+});
+
+test("PR #34 review: all 45 answer buttons have unique accessible names including check ID and title", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/audit/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const a11y = await page.evaluate(() => {
+    const groups = Array.from(document.querySelectorAll(".status-group")).map((g) => ({
+      label: g.getAttribute("aria-label") ?? "",
+      cardId: g.closest(".check-card")?.id.replace("check-", "") ?? "",
+      title: g.closest(".check-card")?.querySelector(".check-title")?.textContent?.trim() ?? "",
+    }));
+    const btns = Array.from(document.querySelectorAll(".status-btn")).map((b) => ({
+      text: b.textContent?.trim() ?? "",
+      label: b.getAttribute("aria-label") ?? "",
+      id: b.getAttribute("data-check") ?? "",
+    }));
+    return { groups, btns };
+  });
+
+  expect(a11y.groups).toHaveLength(15);
+  for (const g of a11y.groups) {
+    expect(g.label).toContain(`${g.cardId}:`);
+    expect(g.label).toContain(g.title);
+  }
+  expect(a11y.btns).toHaveLength(45);
+  expect(new Set(a11y.btns.map((b) => b.label)).size).toBe(45);
+  for (const b of a11y.btns) {
+    expect(b.label.startsWith(b.text), b.label).toBe(true);
+    expect(b.label).toContain(b.id);
+  }
+});
+
+test("PR #34 review: /en/rescue/ keeps single-line footer heading and original compact header on desktop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/rescue/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const metrics = await page.evaluate(() => {
+    const header = document.querySelector("header.rescue-header")!.getBoundingClientRect();
+    const h2 = document.querySelector("footer.rescue-footer h2")!;
+    const range = document.createRange();
+    range.selectNodeContents(h2);
+    return {
+      headerHeight: header.height,
+      footerHeadingLines: range.getClientRects().length,
+    };
+  });
+  expect(metrics.headerHeight).toBeLessThanOrEqual(60);
+  expect(metrics.footerHeadingLines).toBe(1);
+});
