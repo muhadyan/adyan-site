@@ -3,6 +3,7 @@ import "../../styles/global.css";
 import { SITE, waLink } from "../../config";
 import EnFooter from "../../components/EnFooter.astro";
 import EnHeader from "../../components/EnHeader.astro";
+import KitsDownsell from "../../components/KitsDownsell.astro";
 import WaIcon from "../../components/WaIcon.astro";
 import {
   CONTRA_URL,
@@ -225,6 +226,12 @@ const jsonLd = rescueJsonLd();
             Need ongoing help after the sprint? Follow-on engineering starts at <strong>$250/day</strong> ($32/hr
             floor). Paid as an individual invoice via Contra or Wise bank transfer.
           </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="kits-title">
+        <div class="wrap">
+          <KitsDownsell page="en-rescue" />
         </div>
       </section>
 

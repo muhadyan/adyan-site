@@ -3,6 +3,7 @@ import "../../styles/global.css";
 import { SITE, waLink } from "../../config";
 import EnFooter from "../../components/EnFooter.astro";
 import EnHeader from "../../components/EnHeader.astro";
+import KitsDownsell from "../../components/KitsDownsell.astro";
 import WaIcon from "../../components/WaIcon.astro";
 import {
   AUDIT_CONTRA_URL,
@@ -246,6 +247,11 @@ const jsonLd = auditJsonLd();
           </div>
         </aside>
       </div>
+
+      <!-- Self-serve path for builders who patch the flagged items themselves -->
+      <section class="kits-section" aria-labelledby="kits-title">
+        <KitsDownsell page="en-audit" />
+      </section>
 
       <!-- Sprint comparison and scope boundaries -->
       <section class="conversion-section" aria-labelledby="footer-title">
@@ -2189,6 +2195,12 @@ const jsonLd = auditJsonLd();
     text-align: center;
   }
 
+  .audit-page .kits-section {
+    margin-top: 32px;
+    padding-block: 36px;
+    border-top: 1px solid var(--rule);
+  }
+
   /* Conversion Comparison Section */
   .audit-page .conversion-section {
     padding-block: 36px 24px;
@@ -2416,6 +2428,7 @@ const jsonLd = auditJsonLd();
     .audit-page .scroll-hint,
     .audit-page .triage-actions,
     .audit-page .context-field,
+    .audit-page .kits-section,
     .audit-page .copy-feedback {
       display: none !important;
     }

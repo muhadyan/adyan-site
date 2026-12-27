@@ -1,0 +1,152 @@
+---
+import { KITS, KITS_CTA, KITS_HEADING, KITS_LEAD, KITS_NOTE } from "../data/kits";
+
+interface Props {
+  page: "en-audit" | "en-rescue";
+}
+
+const { page } = Astro.props;
+---
+
+<div class="kits">
+  <h2 id="kits-title">{KITS_HEADING}</h2>
+  <p class="kits-lead">{KITS_LEAD}</p>
+  <div class="kits-grid">
+    {
+      KITS.map((kit) => (
+        <article class="kit-card" aria-labelledby={`kit-${kit.id}`}>
+          <h3 id={`kit-${kit.id}`}>{kit.title}</h3>
+          <p><span class="chip">{kit.badge}</span></p>
+          <p class="kit-body">
+            {kit.body.split("`").map((part, i) => (i % 2 ? <code>{part}</code> : part))}
+          </p>
+          <div class="kit-links">
+            <a
+              class="button kit-btn"
+              href={kit.polarUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-describedby={`kit-${kit.id}`}
+              data-umami-event="polar-click"
+              data-umami-event-kit={kit.id}
+              data-umami-event-page={page}
+              data-umami-event-placement="downsell"
+            >
+              {KITS_CTA}
+            </a>
+            <a
+              class="kit-github"
+              href={kit.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="kit-github-click"
+              data-umami-event-kit={kit.id}
+              data-umami-event-page={page}
+              data-umami-event-placement="downsell"
+            >
+              {kit.githubLabel}
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+  <p class="kits-note">{KITS_NOTE}</p>
+</div>
+
+<style>
+  h2 {
+    font-size: var(--step-2);
+  }
+
+  .kits-lead {
+    margin-top: 10px;
+    max-width: 44rem;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+
+  .kits-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .kits-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .kit-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow-wrap: break-word;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    line-height: 1.2;
+  }
+
+  .kit-body {
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+
+  .kit-links {
+    display: grid;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .kit-card .kit-btn {
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1.5px solid var(--ledger);
+    background: transparent;
+    color: var(--ledger-deep);
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .kit-card .kit-btn:hover {
+      background: var(--ledger-tint);
+    }
+  }
+
+  .kit-card .kit-btn:active {
+    background: var(--ledger-tint);
+  }
+
+  .kit-github {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .kits-note {
+    margin-top: 16px;
+    max-width: 56rem;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+</style>
