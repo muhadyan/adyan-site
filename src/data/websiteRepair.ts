@@ -22,6 +22,7 @@ export const WEBSITE_REPAIR = {
         "Betulkan link WhatsApp rusak atau salah nomor",
         "Bersihkan link spam",
         "Rapikan akses domain & hosting atas nama pemilik",
+        "Garansi bug 90 hari untuk bagian yang diperbaiki",
       ],
       notes: ["Harga sesuai masalah yang perlu dibereskan."],
     },

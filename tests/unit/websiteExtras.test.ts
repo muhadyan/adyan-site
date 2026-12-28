@@ -14,6 +14,7 @@ describe("/website/ ads copy", () => {
   it("offers repair and redesign at the approved prices", () => {
     const [repair, redesign] = WEBSITE_REPAIR.offers;
     expect([repair.from, repair.to]).toEqual([750_000, 1_500_000]);
+    expect(repair.lines.at(-1)).toBe("Garansi bug 90 hari untuk bagian yang diperbaiki");
     expect(redesign.from).toBe(2_500_000);
     expect(redesign.lines.join(" ")).toMatch(/Garansi bug 90 hari.*Penawaran tertulis sebelum DP/);
   });
