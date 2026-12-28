@@ -55,7 +55,8 @@ async function catchUmami(context: BrowserContext, baseURL: string): Promise<Uma
       const response = await route.fetch({ url: new URL(url.pathname + url.search, baseURL).href });
       return route.fulfill({ response });
     }
-    if (url.href === SITE.umamiSrc) return route.continue();
+    // A saved copy of the live tracker (Umami v3), so tests never call stats.admos.id.
+    if (url.href === SITE.umamiSrc) return route.fulfill({ path: "tests/e2e/fixtures/umami-tracker.js" });
     if (url.origin === new URL(SITE.umamiSrc).origin) {
       const body = route.request().postDataJSON() as { payload: UmamiPayload } | null;
       if (body) caught.push(body.payload);

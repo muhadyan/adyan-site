@@ -5,6 +5,7 @@ import { WORK } from "../../src/data/work";
 import { OFFERS, RENEWAL, rupiah } from "../../src/data/offers";
 import { KASIR_HERO, LARIS_PRICING } from "../../src/data/kasirHero";
 import { ACCOUNTING_PRICING, QUICK_START } from "../../src/data/quickstart";
+import { WEBSITE_AREA_NOTE, WEBSITE_REPAIR } from "../../src/data/websiteRepair";
 import { RESCUE_FAQ, RESCUE_META, RESCUE_STEPS, RESCUE_TIERS, RESCUE_TRACK_RECORD } from "../../src/data/rescue";
 
 /** Collects "path:type" pairs so two copy trees can be compared by shape. */
@@ -259,6 +260,8 @@ describe("prices", () => {
       ...stripTitles(en),
       ...strings(QUICK_START),
       ...strings(KASIR_HERO),
+      ...strings(WEBSITE_REPAIR),
+      ...strings(WEBSITE_AREA_NOTE),
       ...strings(RESCUE_TIERS),
       ...strings(RESCUE_TRACK_RECORD),
       ...strings(RESCUE_STEPS),
@@ -360,7 +363,7 @@ describe("privacy and copy compliance", () => {
   ];
 
   it("contains zero em dashes, NDA leaks, or banned claims across all site copy", () => {
-    const all = [id, en, KASIR_HERO, QUICK_START, RESCUE_META, RESCUE_TIERS, RESCUE_TRACK_RECORD, RESCUE_STEPS, RESCUE_FAQ];
+    const all = [id, en, KASIR_HERO, QUICK_START, WEBSITE_REPAIR, WEBSITE_AREA_NOTE, RESCUE_META, RESCUE_TIERS, RESCUE_TRACK_RECORD, RESCUE_STEPS, RESCUE_FAQ];
     const text = all.flatMap(strings).join("\n");
     for (const pattern of BANNED) {
       expect(text, String(pattern)).not.toMatch(pattern);

@@ -1,15 +1,14 @@
 ---
-import type { Locale, Package } from "../content/types";
-import { OFFERS, rupiah } from "../data/offers";
-
 interface Props {
-  pkg: Package;
+  pkg: { title: string; lines: readonly string[]; notes: readonly string[] };
   from: string;
-  locale: Locale;
+  price: string;
+  /** For a price range: "sampai" and the top price. */
+  upTo?: { word: string; price: string };
 }
 
 // A printed slip: what the package holds, then the starting price as its total.
-const { pkg, from, locale } = Astro.props;
+const { pkg, from, price, upTo } = Astro.props;
 ---
 
 <article class="slip" aria-label={pkg.title}>
@@ -28,7 +27,10 @@ const { pkg, from, locale } = Astro.props;
   </ul>
   <p class="sum">
     <span>{from}</span>
-    <span class="total">{rupiah(OFFERS[pkg.offer].from, locale)}</span>
+    <span class="amount">
+      <span class="total">{price}</span>{" "}
+      {upTo && <span class="upto">{upTo.word} <span class="total">{upTo.price}</span></span>}
+    </span>
   </p>
   {pkg.notes.map((note) => <p class="note">{note}</p>)}
 </article>
@@ -76,8 +78,18 @@ const { pkg, from, locale } = Astro.props;
   }
 
   .sum {
+    flex-wrap: wrap;
     align-items: baseline;
     padding-top: 12px;
+  }
+
+  .amount {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .upto {
+    display: inline-block;
   }
 
   .sum .total {

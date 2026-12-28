@@ -17,6 +17,8 @@ import QuickStart from "./QuickStart.astro";
 import Faq from "./Faq.astro";
 import Footer from "./Footer.astro";
 import StickyWa from "./StickyWa.astro";
+import WebsiteRepair from "./WebsiteRepair.astro";
+import { WEBSITE_AREA_NOTE } from "../data/websiteRepair";
 import { ACCOUNTING_PRICING, QUICK_START } from "../data/quickstart";
 
 interface Props {
@@ -97,7 +99,7 @@ const pembukuanCustomLine =
         <h2 id="get-title">{price.heading}</h2>
         <div class:list={["packages-layout", { single: lane.packages.length === 1 }]}>
           <div class="slips">
-            {lane.packages.map((pkg) => <PriceCard pkg={pkg} from={price.from} locale={locale} />)}
+            {lane.packages.map((pkg) => <PriceCard pkg={pkg} from={price.from} price={rupiah(OFFERS[pkg.offer].from, locale)} />)}
           </div>
           <div class="packages-meta">
             <p class="final">{price.final}</p>
@@ -105,10 +107,13 @@ const pembukuanCustomLine =
             <ul class="terms">
               {price.all.map((term) => <li class="ruled">{term}</li>)}
             </ul>
+            {locale === "id" && lane.slug === "website" && <p class="final area-note">{WEBSITE_AREA_NOTE}</p>}
           </div>
         </div>
       </div>
     </section>
+
+    {locale === "id" && lane.slug === "website" && <WebsiteRepair from={price.from} />}
 
     {locale === "id" && lane.slug === "pembukuan" && (
       <QuickStart heading={QUICK_START.pembukuanTitle} showSaasNote={false} />
@@ -252,6 +257,10 @@ const pembukuanCustomLine =
 
   .packages-layout.single .final {
     margin-top: 0;
+  }
+
+  .packages-layout.single .area-note {
+    margin-top: 24px;
   }
 
   .packages-layout h3 {

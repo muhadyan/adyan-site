@@ -4,7 +4,7 @@
 
 const KEY = "pitch-code";
 const CODE = /^[a-z0-9]{1,16}$/;
-const REF_TAG = /\[ref:\s*[a-z0-9-]{1,32}\]/i;
+const REF_TAG = /\[ref:\s*[a-z0-9_-]{1,32}\]/i;
 
 export function pitchCodeFrom(search: string): string {
   const q = new URLSearchParams(search);
@@ -25,7 +25,12 @@ export function rememberPitchCode(search: string, store: Storage | null): string
 }
 
 export function appendPitchCodeToWa(href: string, code: string): string {
-  if (!CODE.test(code) || !href.startsWith("https://wa.me/")) return href;
+  return CODE.test(code) ? appendRefToWa(href, code) : href;
+}
+
+/** Adds [ref: <ref>] to a WhatsApp link, once. The caller has checked `ref`. */
+export function appendRefToWa(href: string, ref: string): string {
+  if (!href.startsWith("https://wa.me/")) return href;
   let url: URL;
   try {
     url = new URL(href);
@@ -34,7 +39,7 @@ export function appendPitchCodeToWa(href: string, code: string): string {
   }
   const current = url.searchParams.get("text") ?? "";
   if (REF_TAG.test(current)) return href;
-  const tag = `[ref: ${code}]`;
+  const tag = `[ref: ${ref}]`;
   const next = current.trim() ? `${current.trimEnd()} ${tag}` : tag;
   const pairs: string[] = [];
   for (const [k, v] of url.searchParams.entries()) {

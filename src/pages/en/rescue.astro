@@ -1,5 +1,6 @@
 ---
 import "../../styles/global.css";
+import GoogleAds from "../../components/GoogleAds.astro";
 import { SITE, waLink } from "../../config";
 import EnFooter from "../../components/EnFooter.astro";
 import EnHeader from "../../components/EnHeader.astro";
@@ -57,15 +58,16 @@ const jsonLd = rescueJsonLd();
       data-website-id={SITE.umamiId}
       data-domains="adyan.admos.id"
     ></script>
+    <GoogleAds />
     <script>
-      import { rememberPitchCode, tagClicks } from "../../lib/pitchCode";
+      import { startWaRef } from "../../lib/waRef";
       let store: Storage | null = null;
       try {
         store = window.sessionStorage;
       } catch {
         store = null;
       }
-      tagClicks(document, rememberPitchCode(location.search, store));
+      startWaRef(document, location.search, store);
     </script>
   </head>
   <body>

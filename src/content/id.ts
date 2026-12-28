@@ -44,7 +44,7 @@ export const id: Copy = {
         },
         hero: {
           title: "Website usaha yang bisa kamu update sendiri dari HP.",
-          lede: "Company profile, katalog, atau toko online. Rapi dibuka dari HP dan mudah ditemukan di Google.",
+          lede: "Company profile, katalog, atau toko online. Rapi dibuka dari HP dan mudah ditemukan di Google. Untuk usaha di Jogja, Sleman, Solo, Semarang, dan seluruh Indonesia.",
           scope: "untuk 5-7 halaman, domain & hosting 1 tahun",
           cta: "Minta sketsa struktur web gratis via WA",
           ctaNote: "Sketsa struktur halaman gratis sebelum DP.",

@@ -1,5 +1,6 @@
 ---
 import "../../styles/global.css";
+import GoogleAds from "../../components/GoogleAds.astro";
 import { SITE, waLink } from "../../config";
 import EnFooter from "../../components/EnFooter.astro";
 import EnHeader from "../../components/EnHeader.astro";
@@ -55,6 +56,7 @@ const jsonLd = auditJsonLd();
       data-website-id={SITE.umamiId}
       data-domains="adyan.admos.id"
     ></script>
+    <GoogleAds />
   </head>
   <body class="audit-page">
     <a class="skip" href="#main">Skip to content</a>
@@ -331,7 +333,7 @@ const jsonLd = auditJsonLd();
     <script>
       // @ts-nocheck
       import { waLink } from "../../config";
-      import { appendPitchCodeToWa, rememberPitchCode, tagClicks } from "../../lib/pitchCode";
+      import { startWaRef } from "../../lib/waRef";
 
       (function () {
         "use strict";
@@ -662,16 +664,14 @@ const jsonLd = auditJsonLd();
 
         var SECTION_TOTALS = { a: 43, b: 31, c: 26 };
 
-        var pitchCode = (function () {
+        var tagWa = (function () {
           var store = null;
           try {
             store = window.sessionStorage;
           } catch (err) {
             store = null;
           }
-          var code = rememberPitchCode(window.location.search, store);
-          tagClicks(document, code);
-          return code;
+          return startWaRef(document, window.location.search, store);
         })();
         var state = loadState();
 
@@ -1056,7 +1056,7 @@ const jsonLd = auditJsonLd();
           if (printSummaryEl) printSummaryEl.textContent = summary;
 
           var waMessage = summary.length > 1400 ? summary.slice(0, 1400) + "..." : summary;
-          var waUrl = appendPitchCodeToWa(waLink(waMessage), pitchCode);
+          var waUrl = tagWa(waLink(waMessage));
           document.getElementById("btn-wa-dynamic").setAttribute("href", waUrl);
           document.getElementById("btn-wa-footer").setAttribute("href", waUrl);
 

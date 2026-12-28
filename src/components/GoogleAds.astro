@@ -1,0 +1,28 @@
+---
+// Google Ads tag and WhatsApp conversion. Renders nothing unless both env vars are set at build time.
+import { googleAdsConfig } from "../lib/googleAds";
+
+const ads = googleAdsConfig(import.meta.env.PUBLIC_GOOGLE_ADS_ID, import.meta.env.PUBLIC_GOOGLE_ADS_WA_LABEL);
+---
+
+{
+  ads && (
+    <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ads.id}`} />
+      <script is:inline define:vars={{ id: ads.id, sendTo: ads.sendTo }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag("js", new Date());
+        window.gtag("config", id);
+        // Only listens: WhatsApp opens in its own tab, with or without Google.
+        document.addEventListener("click", (event) => {
+          if (event.target instanceof Element && event.target.closest('[data-umami-event="wa-click"]')) {
+            window.gtag("event", "conversion", { send_to: sendTo });
+          }
+        });
+      </script>
+    </>
+  )
+}

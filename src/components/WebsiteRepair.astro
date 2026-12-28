@@ -1,0 +1,65 @@
+---
+import { waLink } from "../config";
+import { rupiah } from "../data/offers";
+import { WEBSITE_REPAIR } from "../data/websiteRepair";
+import PriceCard from "./PriceCard.astro";
+import WaIcon from "./WaIcon.astro";
+
+interface Props {
+  /** "Mulai dari" */
+  from: string;
+}
+
+const { from } = Astro.props;
+---
+
+<section class="section" id="perbaikan" aria-labelledby="repair-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="repair-title">{WEBSITE_REPAIR.title}</h2>
+      <p>{WEBSITE_REPAIR.intro}</p>
+    </div>
+    <div class="slips">
+      {
+        WEBSITE_REPAIR.offers.map((offer) => (
+          <PriceCard
+            pkg={offer}
+            from={from}
+            price={rupiah(offer.from, "id")}
+            upTo={offer.to && { word: WEBSITE_REPAIR.to, price: rupiah(offer.to, "id") }}
+          />
+        ))
+      }
+    </div>
+    <a
+      class="button"
+      href={waLink(WEBSITE_REPAIR.wa)}
+      rel="noopener"
+      target="_blank"
+      data-umami-event="wa-click"
+      data-umami-event-spot="website-perbaikan"
+      data-umami-event-lane="website"
+    >
+      <WaIcon />
+      {WEBSITE_REPAIR.cta}
+    </a>
+  </div>
+</section>
+
+<style>
+  .slips {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (min-width: 720px) {
+    .slips {
+      grid-template-columns: repeat(auto-fit, minmax(0, 420px));
+    }
+  }
+
+  .button {
+    margin-top: 24px;
+  }
+</style>

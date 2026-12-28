@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import GoogleAds from "../components/GoogleAds.astro";
 import { SITE, waLink } from "../config";
 import { BUSINESS } from "../data/business";
 import { OFFERS } from "../data/offers";
@@ -75,6 +76,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
       data-website-id={SITE.umamiId}
       data-domains="adyan.admos.id"
     ></script>
+    <GoogleAds />
   </head>
   <body>
     <a class="skip" href="#main">Langsung ke isi</a>
@@ -427,7 +429,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
 
     <script>
       import { waLink } from "../config";
-      import { appendPitchCodeToWa, rememberPitchCode, tagClicks } from "../lib/pitchCode";
+      import { startWaRef } from "../lib/waRef";
       import {
         buildCekHppWaMessage,
         buildHppSummary,
@@ -448,8 +450,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
       } catch {
         store = null;
       }
-      const pitchCode = rememberPitchCode(window.location.search, store);
-      tagClicks(document, pitchCode);
+      const tagWa = startWaRef(document, window.location.search, store);
 
       const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".tab-btn"));
       const panels: Record<string, HTMLElement | null> = {
@@ -639,7 +640,7 @@ const DEFAULT_BEP_LABEL = DEFAULT_HPP.bepReachable
         lastMigText = buildMigrationSummary(result);
         if (summaryEl) summaryEl.textContent = lastMigText;
 
-        const waUrl = appendPitchCodeToWa(waLink(buildCekHppWaMessage(lastMigText)), pitchCode);
+        const waUrl = tagWa(waLink(buildCekHppWaMessage(lastMigText)));
         if (waBtn) waBtn.href = waUrl;
       }
 
