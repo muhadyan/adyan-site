@@ -3,6 +3,7 @@ import "../styles/global.css";
 import { SITE } from "../config";
 import { siteJsonLd } from "../data/business";
 import type { Locale } from "../content/types";
+import GoogleAds from "../components/GoogleAds.astro";
 
 interface Props {
   locale: Locale;
@@ -62,16 +63,17 @@ const ogImage = new URL(`/og-${card}.png`, SITE.url).href;
       data-website-id={SITE.umamiId}
       data-domains="adyan.admos.id"
     ></script>
-    <!-- Keeps a pitch link's code for the visit and adds it to every tracked click. -->
+    <GoogleAds />
+    <!-- Keeps a pitch code or Google Ads tag for the visit and adds it to every WhatsApp link. -->
     <script>
-      import { rememberPitchCode, tagClicks } from "../lib/pitchCode";
+      import { startWaRef } from "../lib/waRef";
       let store: Storage | null = null;
       try {
         store = window.sessionStorage;
       } catch {
         store = null;
       }
-      tagClicks(document, rememberPitchCode(location.search, store));
+      startWaRef(document, location.search, store);
     </script>
   </head>
   <body>

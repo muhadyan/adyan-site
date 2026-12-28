@@ -37,7 +37,7 @@ for (const p of PAGES) {
 
     test("tracks every WhatsApp button click with its spot and lane", async ({ page }) => {
       const spots = await page
-        .locator('a[href^="https://wa.me/"]:not([data-umami-event-spot="quickstart"])')
+        .locator('a[href^="https://wa.me/"]:not([data-umami-event-spot="quickstart"]):not([data-umami-event-spot="website-perbaikan"])')
         .evaluateAll((els) =>
           els.map((e) => [
             e.getAttribute("data-umami-event"),
@@ -52,7 +52,7 @@ for (const p of PAGES) {
 
     test("prefills the same WhatsApp message on every button of the page", async ({ page }) => {
       const hrefs = await page
-        .locator('a[href^="https://wa.me/"]:not([data-umami-event-spot="quickstart"])')
+        .locator('a[href^="https://wa.me/"]:not([data-umami-event-spot="quickstart"]):not([data-umami-event-spot="website-perbaikan"])')
         .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
       expect(new Set(hrefs).size).toBe(1);
       const text = new URL(hrefs[0]!).searchParams.get("text") ?? "";

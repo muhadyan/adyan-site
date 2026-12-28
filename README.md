@@ -52,6 +52,18 @@ bunx wrangler login   # once
 bun run deploy        # builds and uploads dist/ to the production branch
 ```
 
+### Google Ads (off by default)
+
+Set both for Production in Cloudflare Pages, then redeploy. They are read at build time.
+
+| Env var | Format |
+|---|---|
+| `PUBLIC_GOOGLE_ADS_ID` | `AW-` and digits |
+| `PUBLIC_GOOGLE_ADS_WA_LABEL` | conversion label: `A-Z a-z 0-9 _ -` |
+
+With one missing or malformed, the site ships no Google tag. Update `src/pages/privacy.astro` before you
+turn it on: it says the site is cookie-free, and the Google tag sets cookies.
+
 ### Domain
 
 `adyan.admos.id` is a CNAME at Hostinger (DNS for `admos.id`):
